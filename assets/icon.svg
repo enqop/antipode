@@ -1,1 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#1b1b1a"/><circle cx="32" cy="32" r="21" fill="#f0efec"/><circle cx="46" cy="18" r="13" fill="#1b1b1a"/><circle cx="18" cy="46" r="13" fill="#1b1b1a"/><circle cx="46" cy="18" r="8.5" fill="#ffd026"/><circle cx="18" cy="46" r="8.5" fill="#ffd026"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Antipode</title>
+  <rect width="64" height="64" rx="14" fill="#1b1b1a"/>
+  <!-- A whole globe with its equator, and a line through the middle to the point on the other side. -->
+  <g fill="none" stroke-width="5" transform="rotate(30 32 32)">
+    <circle cx="32" cy="32" r="22.5" stroke="#f0efec"/>
+    <path d="M32 9.5v45" stroke="#ffd026"/>
+    <path d="M9.5 32a22.5 9.5 0 0 0 45 0" stroke="#f0efec"/>
+    <g fill="#ffd026"><circle cx="32" cy="9.5" r="8"/><circle cx="32" cy="54.5" r="8"/></g>
+  </g>
+</svg>
