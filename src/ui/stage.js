@@ -9,7 +9,7 @@ import { answersView } from './views/answers.js';
 import { loadView } from './views/load.js';
 import { gatesView } from './views/gates.js';
 import { rowsView } from './views/rows.js';
-import { lanesView } from './views/lanes.js';
+import { lanesView, wallClock } from './views/lanes.js';
 import { billView } from './views/bill.js';
 import { logsView } from './views/logs.js';
 import { vectorsView } from './views/vectors.js';
@@ -86,7 +86,7 @@ export function stage() {
       after.replaceChildren();
       choose(keep);
       play.load(result.report, {
-        seconds: options.seconds, still,
+        seconds: options.seconds, still, say: options.wall ? wallClock(result.report, options.wall) : null,
         done: () => {
           numbers(result.read ?? []);
           if (result.after) after.innerHTML = md(result.after);

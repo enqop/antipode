@@ -79,6 +79,17 @@ export const facts = {
   'queues.once': { v: true, say: 'A message is delivered at least once. Now and then that means twice.', page: 'queues/reference/delivery-guarantees', q: 'messages are guaranteed to be delivered at least once, and in rare occasions, may be delivered more than once' },
   'queues.price': { v: 0.4, included: 1e6, say: 'The first million operations a month are included, then $0.40 per million. Most messages take three: write, read, delete.', page: 'queues/platform/pricing', file: 'partials/workers/queues_pricing.mdx', q: '1,000,000 operations/month included + $0.40/million operations' },
 
+  'queues.retry': { v: 3, say: 'A message that fails is tried three more times, unless you say otherwise. Then it goes to the dead letter queue, or it is deleted.', page: 'queues/configuration/batching-retries', q: 'You can set `max_retries` (defaults to 3)' },
+  'queues.batch': { v: true, say: 'If one message of a batch fails, the whole batch comes back, except for those you have acknowledged.', page: 'queues/configuration/batching-retries', q: 'the entire batch is retried, unless you have [explicitly acknowledged]' },
+  'queues.time': { v: 15, say: 'A consumer may work on one batch for 15 minutes.', page: 'queues/platform/limits', q: '15 minutes <sup>5</sup>' },
+  'workflows.price.steps': { v: 0.8, included: 500_000, say: 'Workflows: 500,000 steps a month included, then $0.80 per 100,000. A repeated try is not a new step.', page: 'workflows/reference/pricing', file: 'partials/workflows/workflows-pricing.mdx', q: '500,000 included per month + $0.80/ additional 100,000 per month' },
+  'workflows.idle': { v: true, say: 'A Workflow that sleeps or waits uses no processor time.', page: 'workflows/reference/pricing', q: 'paused as a result of calling `step.sleep`, or otherwise idle, does not incur CPU time' },
+  'workflows.sleep': { v: 5, say: 'A Workflow can sleep or wait for up to five years.', page: 'workflows/reference/limits', q: 'timeout duration             | 5 years' },
+  'workflows.retries': { v: 5, say: 'A step that fails is tried again up to five times: after 10 seconds, then 20, 40, 80 and 160.', page: 'workflows/build/sleeping-and-retrying', q: 'limit: 5, delay: 10000, backoff: "exponential"' },
+  'cron.utc': { v: true, say: 'Cron Triggers run on UTC, the clock of Greenwich without summer time.', page: 'workers/configuration/cron-triggers', q: 'Cron Triggers execute on UTC time.' },
+  'cron.delay': { v: 15, say: 'After you change a cron expression, it can take up to 15 minutes until it counts everywhere.', page: 'workers/configuration/cron-triggers', q: 'may take several minutes (up to 15 minutes) to propagate' },
+  'cron.free': { v: 5, say: 'The free plan allows 5 Cron Triggers for your account.', page: 'workers/platform/limits', q: 'per account | 5 | 1,000 |' },
+
   // ------------------------------------------------------------------ AI ---
   'ai.price': { v: 0.011, free: 10_000, say: 'Workers AI costs $0.011 per 1,000 neurons. The first 10,000 a day are free.', page: 'workers-ai/platform/pricing', q: 'is priced at **$0.011 per 1,000 Neurons**' },
   'vectorize.price.queried': { v: 0.01, included: 50e6, say: 'Vectorize: 50 million queried dimensions a month included, then $0.01 per million.', page: 'vectorize/platform/pricing', file: 'partials/vectorize/vectorize-pricing.mdx', q: 'First 50 million queried vector dimensions / month included + $0.01 per million' },

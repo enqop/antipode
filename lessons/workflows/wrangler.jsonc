@@ -1,0 +1,8 @@
+{
+  "name": "quieto",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workflows": [
+    { "name": "night", "binding": "NIGHT", "class_name": "Night" }
+  ]
+}

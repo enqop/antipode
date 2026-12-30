@@ -184,8 +184,14 @@ class Run {
           await own.pay();
           const span = trace.open('step', name, { at: this.at.id, attempt: p.tries });
           busy++;
+          let clock;
+          const limitOfTime = new Promise((_, no) => {
+            const ms = duration(options.timeout ?? '10 minutes');
+            clock = planet.clock.at(planet.now + ms, () => no(new Error(`Execution timed out after ${ms}ms`)), own);
+          });
           try {
-            const value = await fn({ attempt: p.tries, step: { name, count: 1 } });
+            const value = await Promise.race([fn({ attempt: p.tries, step: { name, count: 1 } }), limitOfTime]);
+            clock.off = true;
             await own.pay();
             await note(k, value);
             busy--;
@@ -193,6 +199,7 @@ class Run {
             trace.close(span);
             return value;
           } catch (e) {
+            clock.off = true;
             busy--;
             if (own.dead) return new Promise(() => {});
             trace.close(span, { failed: e.message });

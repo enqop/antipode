@@ -18,6 +18,7 @@ const LINES = [
   ['do.requests', 'do.price.requests', 1e6, 'Durable Objects: requests'],
   ['do.gbs', 'do.price.duration', 1e6, 'Durable Objects: time awake', 'GB-s'],
   ['queues.ops', 'queues.price', 1e6, 'Queues: operations'],
+  ['workflows.steps', 'workflows.price.steps', 1e5, 'Workflows: steps'],
   ['ai.neurons', 'ai.price', 1e3, 'Workers AI: neurons'],
   ['vectorize.queried', 'vectorize.price.queried', 1e6, 'Vectorize: dimensions queried'],
 ];

@@ -1,0 +1,9 @@
+{
+  "name": "quieto",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "triggers": {
+    //  minute  hour  day  month  weekday
+    "crons": ["30 18 * * *"]
+  }
+}

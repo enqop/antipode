@@ -1,0 +1,17 @@
+{
+  "name": "quieto",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "send_email": [{ "name": "EMAIL" }],
+  "queues": {
+    // This Worker puts messages in, as env.PHOTOS …
+    "producers": [{ "binding": "PHOTOS", "queue": "photos" }],
+    // … and it also takes them out.
+    "consumers": [{
+      "queue": "photos",
+      "max_batch_size": 10,
+      "max_batch_timeout": 5,
+      "dead_letter_queue": "not-developed"
+    }]
+  }
+}

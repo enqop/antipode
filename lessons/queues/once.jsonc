@@ -1,0 +1,14 @@
+{
+  "name": "quieto",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "send_email": [{ "name": "EMAIL" }],
+  "queues": {
+    "producers": [{ "binding": "PHOTOS", "queue": "photos" }],
+    "consumers": [{ "queue": "photos", "max_batch_size": 10, "max_batch_timeout": 5 }]
+  },
+  // The table "mailed" has one column: id TEXT PRIMARY KEY
+  "d1_databases": [
+    { "binding": "DB", "database_name": "gallery", "database_id": "0b9c6c0e-6d1a-4b56-9f0e-2d1c3b4a5e6f" }
+  ]
+}

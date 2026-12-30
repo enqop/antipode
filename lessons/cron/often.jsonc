@@ -1,0 +1,9 @@
+{
+  "name": "quieto",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "triggers": {
+    // Every ten minutes
+    "crons": ["*/10 * * * *"]
+  }
+}

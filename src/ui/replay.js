@@ -56,6 +56,7 @@ export function transport(draw) {
   let line = null;
   let f = 1;
   let playing = false;
+  let say = null;
   let last = 0;
   let frame = 0;
   let start = 0;
@@ -75,7 +76,7 @@ export function transport(draw) {
     const ms = line.at(f);
     range.value = String(Math.round(f * 1000));
     range.style.setProperty('--f', `${f * 100}%`);
-    clock.textContent = time(ms) || '0 ms';
+    clock.textContent = say?.(ms) ?? (time(ms) || '0 ms');
     range.setAttribute('aria-valuetext', clock.textContent);
     draw(f >= 1 ? Infinity : ms, ms);
   };
@@ -106,6 +107,7 @@ export function transport(draw) {
     /** Show a new run. Quiet people see its end at once and can press play. */
     load(report, options = {}) {
       line = timeline(report, options);
+      say = options.say;
       again = options.done ?? (() => {});
       start = report.start;
       marks.replaceChildren(...line.cuts.map((c) => h('span', { style: { left: `${c.x * 100}%`, width: `${c.width * 100}%` }, title: `${time(c.to - c.from)} in which nothing happens` })));

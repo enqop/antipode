@@ -9,7 +9,7 @@
 :root {
   --paper: #F7F6FB;
   --card: #FFFFFF;
-  --sunk: #ECEBF6;
+  --sunk: #ECEBF6; --night-wash: #DAD8EC;
   --ink: #161A3A;
   --soft: #4A4F78;
   --line: #D5D5EA;
@@ -42,11 +42,11 @@
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { color-scheme: dark;
-  --paper: #0D0F24; --card: #15183A; --sunk: #101330; --ink: #ECEBFA; --soft: #AEB2DA; --line: #2C3161; --blue: #8EA0FF; --blue-ink: #A9B7FF; --on-blue: #0D0F24; --blue-wash: #20275C; --ember: #FF9172; --ember-fill: #FF7A52; --ember-wash: #40202C; --good: #57D3AE; --good-wash: #12382F; --far: #FF7A52; --near: #8EA0FF; --code: #45CFA5;
+  --paper: #0D0F24; --card: #15183A; --sunk: #101330; --night-wash: #0A0C1E; --ink: #ECEBFA; --soft: #AEB2DA; --line: #2C3161; --blue: #8EA0FF; --blue-ink: #A9B7FF; --on-blue: #0D0F24; --blue-wash: #20275C; --ember: #FF9172; --ember-fill: #FF7A52; --ember-wash: #40202C; --good: #57D3AE; --good-wash: #12382F; --far: #FF7A52; --near: #8EA0FF; --code: #45CFA5;
   --sky-1: #0D0F24; --sky-2: #141A48; --sky-3: #1F2A74; --sky-4: #31409C; --sky-5: #6A4668; --sky-6: #B2543F; --sky-7: #E2623A; --ridge-1: #1A2052; --ridge-2: #121637; --ridge-3: #080A1A;
   --map-sea: #1A2050; --map-land: #6C7FEA; --map-night: #04050E; --map-rim: #8EA0FF; --map-plate: #4A3154; --map-plate-2: #33305F; --map-dot: #5E6BC0; --map-label: #ECEBFA; } }
 :root[data-theme='dark'] { color-scheme: dark;
-  --paper: #0D0F24; --card: #15183A; --sunk: #101330; --ink: #ECEBFA; --soft: #AEB2DA; --line: #2C3161; --blue: #8EA0FF; --blue-ink: #A9B7FF; --on-blue: #0D0F24; --blue-wash: #20275C; --ember: #FF9172; --ember-fill: #FF7A52; --ember-wash: #40202C; --good: #57D3AE; --good-wash: #12382F; --far: #FF7A52; --near: #8EA0FF; --code: #45CFA5;
+  --paper: #0D0F24; --card: #15183A; --sunk: #101330; --night-wash: #0A0C1E; --ink: #ECEBFA; --soft: #AEB2DA; --line: #2C3161; --blue: #8EA0FF; --blue-ink: #A9B7FF; --on-blue: #0D0F24; --blue-wash: #20275C; --ember: #FF9172; --ember-fill: #FF7A52; --ember-wash: #40202C; --good: #57D3AE; --good-wash: #12382F; --far: #FF7A52; --near: #8EA0FF; --code: #45CFA5;
   --sky-1: #0D0F24; --sky-2: #141A48; --sky-3: #1F2A74; --sky-4: #31409C; --sky-5: #6A4668; --sky-6: #B2543F; --sky-7: #E2623A; --ridge-1: #1A2052; --ridge-2: #121637; --ridge-3: #080A1A;
   --map-sea: #1A2050; --map-land: #6C7FEA; --map-night: #04050E; --map-rim: #8EA0FF; --map-plate: #4A3154; --map-plate-2: #33305F; --map-dot: #5E6BC0; --map-label: #ECEBFA; }
 
@@ -273,7 +273,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .lab { font: 400 12.5px var(--text); fill: var(--soft); }
 .lab.hot { fill: var(--ember); font-weight: 600; } .lab.strong { fill: var(--ink); font-weight: 650; }
 .inbar { font: 600 10.5px var(--text); fill: var(--card); }
-.t-near { fill: var(--near); background: var(--near); } .t-code { fill: var(--code); background: var(--code); } .t-wait { fill: var(--line); background: var(--line); } .t-bad { fill: var(--ember); background: var(--ember); }
+.t-near { fill: var(--near); background: var(--near); } .t-code { fill: var(--code); background: var(--code); } .t-wait { fill: var(--line); background: var(--line); } .t-bad { fill: var(--ember); background: var(--ember); } .t-night { fill: var(--night-wash); background: var(--night-wash); }
 .gates { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
 .gates li { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 1rem; padding: .7rem 0; border-bottom: 1px solid var(--line); }
 .gate strong { display: block; line-height: 1.3; } .gates small { color: var(--soft); line-height: 1.35; display: block; }

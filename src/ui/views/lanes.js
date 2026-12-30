@@ -5,7 +5,13 @@ import { nameOf } from './common.js';
 
 const TITLE = { visit: 'Visitors', queue: 'Queue', workflow: 'Workflow', cron: 'Cron', alarm: 'Alarm', object: 'Object', message: 'Messages' };
 
-export function lanesView(host, report, { hide = [] } = {}) {
+/** The clock on a wall somewhere, for stories that happen at a certain hour. */
+export const wallClock = (report, zone) => {
+  const f = new Intl.DateTimeFormat('en-GB', { timeZone: zone, hour: '2-digit', minute: '2-digit' });
+  return (t) => f.format(new Date(report.start + t));
+};
+
+export function lanesView(host, report, { hide = [], wall, dark, lanes: more } = {}) {
   const lanes = [];
   const put = (group, item) => {
     const mine = lanes.filter((l) => l.group === group);
@@ -14,19 +20,24 @@ export function lanesView(host, report, { hide = [] } = {}) {
     lane.items.push(item);
     lane.free = item.end;
   };
+  for (const { group, items } of more?.(report) ?? []) for (const i of items) put(group, i);
+  const nights = dark?.(report) ?? [];
   for (const t of [...report.visits, ...report.jobs]) {
     if (hide.includes(t.kind) || t.kind === 'message') continue;
     const end = t.end ?? Math.max(t.start, ...t.spans.map((s) => s.end ?? s.start));
     const bad = t.failed || t.status >= 500 || t.outcome === 'failed' || t.error;
     if (t.kind === 'workflow') {
-      for (const s of t.spans) if (s.end != null && s.kind !== 'cpu') put(`Workflow ${t.label ?? ''}`.trim(), { start: s.start, end: Math.max(s.end, s.start + 0.1), name: s.name, tone: s.failed ? 'bad' : s.kind === 'sleep' || s.kind === 'wait' ? 'wait' : 'code' });
+      // If the program has steps, they are the story. What happens inside them is not.
+      const steps = t.spans.some((s) => s.kind === 'step');
+      for (const s of t.spans) if (s.end != null && (steps ? ['step', 'sleep', 'wait', 'crash'].includes(s.kind) : s.kind !== 'cpu')) put(`Workflow ${(t.label ?? '').split(' ')[0]}`.trim(), { start: s.start, end: Math.max(s.end, s.start + 0.1), name: s.name, tone: s.failed ? 'bad' : s.kind === 'sleep' || s.kind === 'wait' ? 'wait' : 'code' });
       continue;
     }
-    put(t.kind === 'visit' ? 'Visitors' : t.label ? `${TITLE[t.kind] ?? t.kind}: ${t.label}` : TITLE[t.kind] ?? t.kind, { start: t.start, end: Math.max(end, t.start + 0.1), name: t.kind === 'visit' ? `${t.who ?? nameOf(t.from)} ${t.method} ${t.path}, ${t.status || t.failed}` : t.label ?? t.kind, tone: bad ? 'bad' : t.kind === 'visit' ? 'near' : 'code' });
+    put(t.kind === 'visit' ? 'Visitors' : t.label ? `${TITLE[t.kind] ?? t.kind}: ${t.label.replace(/^cron /, '')}` : TITLE[t.kind] ?? t.kind, { start: t.start, end: Math.max(end, t.start + 0.1), name: t.kind === 'visit' ? `${t.who ?? nameOf(t.from)} ${t.method} ${t.path}, ${t.status || t.failed}` : t.label ?? t.kind, tone: bad ? 'bad' : t.kind === 'visit' ? 'near' : 'code' });
   }
-  lanes.sort((a, b) => (a.group === b.group ? 0 : a.group === 'Visitors' ? -1 : b.group === 'Visitors' ? 1 : 0));
+  const order = (l) => (l.group === 'Visitors' ? 0 : 1);
+  if (!more) lanes.sort((a, b) => order(a) - order(b));
   const box = h('.answers');
-  host.replaceChildren(box, h('ul.legend', [['near', 'a visitor waits'], ['code', 'your code works'], ['wait', 'asleep or waiting'], ['bad', 'failed']].map(([t, w]) => h('li', h('span.swatch', { class: `t-${t}` }), w))));
+  host.replaceChildren(box, h('ul.legend', [['near', 'a visitor waits'], ['code', 'your code works'], ['wait', 'asleep or waiting'], ['bad', 'failed'], ...(nights.length ? [['night', 'dark outside']] : [])].filter(([t]) => t === 'night' || lanes.some((l) => l.items.some((i) => i.tone === t))).map(([t, w]) => h('li', h('span.swatch', { class: `t-${t}` }), w))));
   const end = Math.max(1, ...lanes.flatMap((l) => l.items.map((i) => i.end)));
   let hand;
   let bars = [];
@@ -40,6 +51,7 @@ export function lanesView(host, report, { hide = [] } = {}) {
     x = (t) => 8 + (Math.min(end, t) / end) * (W - 16);
     bars = [];
     const g = svg('g');
+    const sky = svg('g');
     let group = null;
     for (const l of shown) {
       if (l.group !== group) {
@@ -60,7 +72,12 @@ export function lanesView(host, report, { hide = [] } = {}) {
     if (lanes.length > shown.length) (g.append(svg('text', { x: 8, y: y + 12, class: 'lab' }, `and ${lanes.length - shown.length} more lanes`)), (y += 18));
     const H = y + 24;
     hand = svg('line', { y1: 0, y2: H - 20, stroke: 'var(--ink)', 'stroke-width': 1.5 });
-    box.replaceChildren(svg('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': `${report.visits.length} visits and ${report.jobs.length} pieces of work in ${time(end)}` }, g, ticks(end, W < 420 ? 3 : 6).map((t) => svg('text', { x: x(t), y: H - 5, class: 'lab', 'text-anchor': t === 0 ? 'start' : x(t) > W - 40 ? 'end' : 'middle' }, t ? time(t) : '0')), hand));
+    for (const [a, b] of nights) sky.append(svg('rect', { x: x(a), y: 0, width: x(b) - x(a), height: H - 18, class: 't-night' }));
+    const clock = wall && wallClock(report, wall);
+    // On a wall clock, marks belong to full hours.
+    const shift = wall ? (Number(clock(0).slice(3)) * 60_000) : 0;
+    const marks = ticks(end + shift, W < 420 ? 3 : 6).map((t) => t - shift).filter((t) => t >= 0);
+    box.replaceChildren(svg('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': `${report.visits.length} visits and ${report.jobs.length} pieces of work in ${time(end)}` }, sky, g, marks.map((t) => svg('text', { x: x(t), y: H - 5, class: 'lab', 'text-anchor': t === 0 ? 'start' : x(t) > W - 40 ? 'end' : 'middle' }, wall ? clock(t) : t ? time(t) : '0')), hand));
     box.dataset.w = W;
     draw(now);
   };

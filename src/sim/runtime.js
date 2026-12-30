@@ -62,7 +62,7 @@ export class Runtime {
     return this.#make('d1', name, (o) => new D1(this.planet, name, o));
   }
   queueOf(name) {
-    return this.#make('queues', name, () => new Queue(this.planet, name));
+    return this.#make('queues', name, (o) => new Queue(this.planet, name, o));
   }
   vectorsOf(name) {
     return this.#make('vectors', name, ({ seed = [], ...o }) => {

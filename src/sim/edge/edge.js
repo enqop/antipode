@@ -474,7 +474,7 @@ export class Edge {
       const there = runtime.resources.internet?.[url.hostname];
       if (!there) return arrived(page(1016, 530, 'edge'), url.href);
       const to = placeOf(there.at ?? 'IAD');
-      const r = await inv.trip('fetch', url.hostname, to, async () => {
+      const r = await inv.trip('fetch', `${url.hostname}${url.pathname.length > 1 && url.pathname.length < 24 ? url.pathname : ''}`, to, async () => {
         await planet.sleep((typeof there.ms === 'function' ? there.ms(planet) : there.ms) ?? 50);
         planet.meter('internet.calls');
         return (await there.handle?.(request, planet)) ?? new Response('ok');

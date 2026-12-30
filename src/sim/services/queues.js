@@ -11,8 +11,11 @@ export class Queue {
   waiting = [];
   running = 0;
   done = [];
-  constructor(planet, name) {
+  constructor(planet, name, { twice = [] } = {}) {
     this.planet = planet;
+    /** Which messages arrive a second time although all went well. Rare on Cloudflare, and never announced. */
+    this.twice = new Set(twice);
+    this.sent = 0;
     this.name = name;
     this.home = nearest(planet.home, HOMES);
     this.settings = { max_batch_size: 10, max_batch_timeout: 5, max_retries: 3, retry_delay: 0, max_concurrency: 250 };
@@ -37,7 +40,7 @@ export class Queue {
       return inv.trip('queue', `send to ${this.name}`, nearest(inv.at, HOMES), async (span) => {
         await planet.sleep(MODEL.queueWork);
         span.count = list.length;
-        for (const m of list) this.#add({ id: planet.id(), body: m.body, at: planet.now, attempts: 0 }, (m.delaySeconds ?? delivery_delay) * 1000);
+        for (const m of list) this.#add({ id: planet.id(), n: this.sent++, body: m.body, at: planet.now, attempts: 0 }, (m.delaySeconds ?? delivery_delay) * 1000);
       }, { store: this.name, write: true });
     };
     return {
@@ -130,6 +133,7 @@ export class Queue {
       const f = fate.get(m) ?? (failed ? { retry: settings.retry_delay } : 'ack');
       if (f === 'ack') {
         planet.meter('queues.ops'); // the delete
+        if (this.twice.delete(m.n)) this.#add({ ...m, attempts: 0 }, 2000);
         this.done.push({ body: m.body, attempts: m.attempts, at: planet.now, waited: planet.now - m.at });
       } else if (m.attempts > settings.max_retries) {
         planet.event('queue.gaveup', { queue: this.name, to: this.deadLetters?.name ?? null, body: m.body });
