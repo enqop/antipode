@@ -1,0 +1,9 @@
+node_modules/
+.wrangler/
+.dev.vars*
+!.dev.vars.example
+worker-configuration.d.ts
+infra/.terraform/
+infra/*.tfstate*
+infra/*.tfvars
+infra/tfplan

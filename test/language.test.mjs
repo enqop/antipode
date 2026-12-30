@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { tokenize, prepare, mistakes } from '../src/sim/code.js';
 import { jsonc, hcl, terraform, ConfigError } from '../src/sim/config.js';
+import { night, SENTENCES } from '../src/sim/night.js';
+import { resources } from '../src/sim/plan.js';
 import { compile, covers } from '../src/sim/edge/rules.js';
 import { Request } from '../src/sim/http.js';
 import { scene, go, run } from './help.mjs';
@@ -68,6 +70,48 @@ test('Terraform', () => {
   assert.deepEqual([b.labels, b.a, b.c], [['x', 'y'], [1, 'two', { b: true }], { ref: 'var.zone_id' }]);
 });
 
+test('Terraform works things out: variables, locals, for, for_each and count', () => {
+  const text = `
+variable "domain" { type = string }
+variable "team" {
+  type    = list(string)
+  default = ["ana@q.example", "rui@q.example"]
+}
+locals {
+  hosts = { app = "a.example.net", api = "b.example.net" }
+}
+resource "cloudflare_dns_record" "all" {
+  for_each = local.hosts
+  type     = "CNAME"
+  name     = "\${each.key}.\${var.domain}"
+  content  = each.value
+  proxied  = each.key == "app" ? true : false
+  ttl      = 1
+}
+resource "cloudflare_dns_record" "never" {
+  count = length(var.team) > 5 ? 1 : 0
+}
+resource "cloudflare_zero_trust_access_policy" "team" {
+  for_each = toset(["office"])
+  name     = upper(each.value)
+  decision = "allow"
+  include  = [for a in var.team : { email = { email = a } } if a != "rui@q.example"]
+}
+resource "cloudflare_zero_trust_access_application" "office" {
+  account_id   = var.account_id
+  destinations = [{ type = "public", uri = "\${var.domain}/office" }]
+  policies     = [{ id = cloudflare_zero_trust_access_policy.team["office"].id, precedence = 1 }]
+}`;
+  const { records, access } = terraform(text, 'x.tf', { domain: 'q.example' });
+  assert.deepEqual(records.map((r) => [r.name, r.content, r.proxied]), [['app.q.example', 'a.example.net', true], ['api.q.example', 'b.example.net', false]]);
+  assert.deepEqual([access[0].destinations[0].uri, access[0].policies[0].name, access[0].policies[0].include], ['q.example/office', 'OFFICE', [{ email: { email: 'ana@q.example' } }]]);
+  const { all } = resources(text);
+  assert.deepEqual(all.get('cloudflare_zero_trust_access_application.office').account_id, { ref: 'var.account_id' });
+  assert.equal(all.get('cloudflare_dns_record.all["app"]').name, 'app.\${var.domain}');
+  assert.throws(() => terraform('locals {\n a = local.b\n b = local.a\n}\nresource "x" "y" { z = local.a }'), /needs itself/);
+  assert.throws(() => hcl('a = 1 2'), /does not belong here/);
+});
+
 test('rules', () => {
   const r = (path, headers = {}, ip = '203.0.113.9') => ({ url: new URL(`https://q.example${path}`), request: new Request(`https://q.example${path}`, { headers }), ip, country: 'CL' });
   const is = (e, x) => compile(e)(x);
@@ -78,6 +122,16 @@ test('rules', () => {
   assert.ok(is('ip.src.country in {"CL" "PE"} or false', r('/')));
   assert.throws(() => compile('http.request.uri.path matches "^/a"', { regex: false }), /Business/);
   assert.ok(covers('2001:db8::/32', '2001:db8:7::1'));
+});
+
+test('a night in plain sentences: outages, services, and where the database stands', () => {
+  const n = night('at 10s, D1 breaks\nat 20s, D1 comes back\nthe database stands in Western Europe\nthere is a service at api.example.net that needs 300 ms and answers {"a": 1}\n5 people from Lisbon open /');
+  assert.equal(n.database, 'weur');
+  assert.equal(n.resources.internet['api.example.net'].ms, 300);
+  assert.equal(n.people.length, 5);
+  assert.throws(() => night('the moon explodes'));
+  // Every example that the page offers is a sentence that can be read.
+  for (const s of SENTENCES.flat(9).filter((x) => typeof x === 'string' && /^(at |\d+ |there is|the database)/.test(x))) assert.doesNotThrow(() => night(s), s);
 });
 
 test('a DNS record in Terraform has a type of its own', () => {

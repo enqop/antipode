@@ -1,0 +1,16 @@
+# The evening from the last lesson, for: lenticular run labs/comet
+there is no server
+there is a service at challenges.cloudflare.com that needs 20 ms and answers {"success": true}
+
+# People look at the picture and at the number.
+0s to 40s, 120 people from everywhere open / and /sky.svg and /api/evening
+
+# 20:00. Everybody presses the button.
+8s to 14s, 50 people from everywhere post {"id": "wish-number-{n}-000000", "name": "Guest {n}", "email": "guest-{n}@mail.example", "seats": 2, "token": "person-{n}"} to /api/book
+
+# One of them has a script.
+every 200 ms for 20s, a robot from Warsaw posts {"id": "robot-0000000000000001", "name": "Robot", "email": "robot@mail.example", "seats": 4} to /api/book
+
+# And in the middle of it, the queue has a bad moment.
+at 9s, the queue breaks
+at 25s, the queue comes back

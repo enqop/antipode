@@ -1,0 +1,3 @@
+# Copy this file to .dev.vars. It is only for your own computer, and never goes into git.
+# This secret belongs to everybody and says yes to everything.
+TURNSTILE_SECRET=1x0000000000000000000000000000000AA

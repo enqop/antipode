@@ -5,3 +5,8 @@ node_modules/
 .DS_Store
 .terraform/
 *.tfstate*
+*.tfvars
+!example.tfvars
+tfplan
+/my/
+worker-configuration.d.ts

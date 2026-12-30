@@ -52,6 +52,17 @@ export class OutOfTime extends Error {
   }
 }
 
+/** What a Worker reads when a service of Cloudflare has a bad night. */
+const OUT = {
+  d1: () => new Error('D1_ERROR: Network connection lost.'),
+  kv: (name) => new Error(`${name.split(' ').slice(0, 2).join(' ').toUpperCase()} failed: 500 Internal Server Error`),
+  r2: (name) => new Error(`${name.split(' ')[1]}: We encountered an internal error. Please try again. (10001)`),
+  queue: () => new Error('Queue send failed: Internal Server Error'),
+  do: () => Object.assign(new Error('Network connection lost.'), { retryable: true }),
+  vector: () => new Error('VECTOR_QUERY_ERROR (code = 40000): Internal error'),
+  workflow: () => new Error('internal error'),
+};
+
 /** One run of somebody's code: a request being answered, a batch, an alarm. */
 export class Invocation {
   /** Processor time used so far. */
@@ -106,6 +117,7 @@ export class Invocation {
     const way = roundTrip(this.at, to) / 2;
     await planet.sleep(way);
     try {
+      if (planet.broken?.[kind] && OUT[kind]) throw OUT[kind](name);
       return await there(span);
     } catch (e) {
       span.failed = e.message;

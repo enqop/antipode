@@ -10,7 +10,7 @@ const day = (s) => new Date(`${s}T12:00:00Z`).toLocaleDateString('en-GB', { day:
 const plain = (s) => s.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
 
 /** The words on their page, without the signs that only a computer needs. */
-const words = (q) => q.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/<br ?\/?>/g, ', ').replace(/[`*]/g, '').replace(/^\|\s*|\s*\|$/g, '').replace(/\s*\|\s*/g, ' · ').replace(/<\/?[A-Za-z][^>]*>/g, '').replace(/\s+/g, ' ').replace(/ ,/g, ',').trim();
+const words = (q) => q.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/<br ?\/?>/g, ', ').replace(/[`*]/g, '').replace(/^\|\s*|\s*\|$/g, '').replace(/\s*\|\s*/g, ' · ').replace(/<\/?[A-Za-z][^>]*>/g, '').replace(/\s+/g, ' ').replace(/ ,/g, ',').replace(/\[\^\d+\]|[[\]]/g, '').trim();
 
 export function factsPage() {
   const list = h('.ledger');

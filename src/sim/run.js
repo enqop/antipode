@@ -45,7 +45,7 @@ async function build(scene) {
   const tfFile = files['zone.tf'] == null ? Object.keys(files).find((f) => f.endsWith('.tf')) ?? 'zone.tf' : 'zone.tf';
   const text = scene.terraform ?? files[tfFile];
   if (text) {
-    const t = terraform(text, tfFile);
+    const t = terraform(text, tfFile, scene.variables);
     zone = {
       ...zone, ...t,
       records: t.records.length ? t.records : zone.records,

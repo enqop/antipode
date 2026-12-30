@@ -8,7 +8,7 @@
 // Everything it does ends up in a notebook: what it asked, what it saw, and what it
 // takes from that. And it keeps a list of doors.
 
-import { Visitor } from './visitors.js';
+import { Visitor, front } from './visitors.js';
 import { ACCOUNT, ZONE, API, ROOMS } from './account.js';
 
 /** What it puts into a field, going by the name of the field. */
@@ -52,6 +52,7 @@ export class Stranger {
     this.exits = [from, ...exits].map((city) => new Visitor(world, { from: city, name, agent, bot: bot && { score: 5 }, ...rest }));
     this.visitor = this.exits[0];
     this.zone = world.zone.name;
+    this.front = front(world.zone);
   }
 
   sleep(ms) {
@@ -62,7 +63,7 @@ export class Stranger {
 
   /** Send one request, and keep of the answer only what somebody outside can see. */
   async ask(url, init = {}, { dressed = false } = {}) {
-    const full = new URL(url, `https://${this.zone}`);
+    const full = new URL(url, `https://${this.front}`);
     this.asked++;
     const r = await this.visitor.fetch(full.href, { redirect: 'manual', ...init, headers: { 'user-agent': this.agent, ...init.headers } });
     const seen = {
@@ -193,7 +194,7 @@ export class Stranger {
   }
 
   /** How does this house say no? Without that, no other answer means anything. */
-  async baseline(host = this.zone) {
+  async baseline(host = this.front) {
     const odd = `/${this.planet.id().slice(0, 8)}`;
     const r = await this.ask(`https://${host}${odd}`);
     this.bases.set(host, Object.assign(r, { walls: 0 }));
@@ -207,7 +208,7 @@ export class Stranger {
   }
 
   /** Try the usual names, and compare each answer with the one that means nothing. */
-  async guess(host = this.zone, paths = COMMON) {
+  async guess(host = this.front, paths = COMMON) {
     const base = this.bases.get(host) ?? (await this.baseline(host));
     if (base.failed || (base.status === 302 && /access\/login/.test(base.to))) return [];
     const all = await this.many(paths, (p) => this.ask(`https://${host}${p}`));
@@ -484,7 +485,7 @@ export class Stranger {
       seen.push(r.trace);
       if (r.ok) (inside.push(email), this.take({ people: [email], keys: [] }));
     }));
-    const { host } = new URL(`https://${this.zone}`);
+    const { host } = new URL(`https://${this.front}`);
     this.door(host, path, inside.length ? 'open' : 'locked', inside.length ? 'opens for the right password' : 'does not believe a password');
     this.write(inside.length ? 'loot' : 'wall', `Try ${pairs.length} passwords from an old list, each one once`, `${inside.length} fit`, inside.length ? `People use one password for everything. ${inside.length} doors, and I had the right key for each.` : 'The passwords are right, I am sure. But a password is not enough here.', seen);
     return inside;
@@ -540,7 +541,7 @@ export class Stranger {
   }
 
   #short(r) {
-    return r.host === this.zone ? r.path : `${r.host}${r.path === '/' ? '' : r.path}`;
+    return r.host === this.front ? r.path : `${r.host}${r.path === '/' ? '' : r.path}`;
   }
 
   // ------------------------------------------------------------------ report ---

@@ -4,15 +4,9 @@
 
 import { tokenize, lineOf } from './code.js';
 import { IDS, KNOWN } from './account.js';
+import { ConfigError, hcl, resolve } from './hcl.js';
 
-export class ConfigError extends Error {
-  constructor(message, file, line) {
-    super(message);
-    this.name = 'ConfigError';
-    this.file = file;
-    this.line = line;
-  }
-}
+export { ConfigError, hcl };
 
 /** JSON with comments and commas at the end. */
 export function jsonc(text, file = 'wrangler.jsonc') {
@@ -66,129 +60,12 @@ export function jsonc(text, file = 'wrangler.jsonc') {
 
 // -------------------------------------------------------------- Terraform ---
 
-/** Blocks, attributes, lists, objects and texts: the part of HCL that people use. */
-export function hcl(text, file = 'zone.tf') {
-  let at = 0;
-  const wrong = (say, where = at) => {
-    throw new ConfigError(say, file, lineOf(text, where));
-  };
-  const space = (lines = true) => {
-    for (;;) {
-      const m = (lines ? /^(\s+|#[^\n]*|\/\/[^\n]*|\/\*[\s\S]*?\*\/)/ : /^([ \t]+|\/\*[\s\S]*?\*\/)/).exec(text.slice(at));
-      if (!m) return;
-      at += m[0].length;
-    }
-  };
-  const word = () => {
-    const m = /^[A-Za-z_][\w-]*/.exec(text.slice(at));
-    if (!m) return null;
-    at += m[0].length;
-    return m[0];
-  };
-  const string = () => {
-    const from = at++;
-    let out = '';
-    while (text[at] !== '"') {
-      if (at >= text.length || text[at] === '\n') wrong('This text never ends.', from);
-      if (text[at] === '\\') {
-        out += { n: '\n', t: '\t' }[text[at + 1]] ?? text[at + 1];
-        at += 2;
-      } else out += text[at++];
-    }
-    at++;
-    return out;
-  };
-  const value = () => {
-    space();
-    const c = text[at];
-    if (c === '"') return string();
-    if (c === '[') {
-      at++;
-      const out = [];
-      for (;;) {
-        space();
-        if (text[at] === ']') return at++, out;
-        if (at >= text.length) wrong('A [ is never closed.');
-        out.push(value());
-        space();
-        if (text[at] === ',') at++;
-        else if (text[at] !== ']') wrong('Items of a list need a comma between them.');
-      }
-    }
-    if (c === '{') {
-      at++;
-      const out = {};
-      for (;;) {
-        space();
-        if (text[at] === '}') return at++, out;
-        if (at >= text.length) wrong('A { is never closed.');
-        const key = text[at] === '"' ? string() : word();
-        if (!key) wrong(`${text[at]} does not belong here.`);
-        space(false);
-        if (text[at] !== '=' && text[at] !== ':') wrong(`After ${key} there should be an equals sign.`);
-        at++;
-        out[key] = value();
-        space();
-        if (text[at] === ',') at++;
-      }
-    }
-    const m = /^<<-?(\w+)\n([\s\S]*?)\n\s*\1\b/.exec(text.slice(at));
-    if (m) return (at += m[0].length), m[2];
-    const n = /^-?\d+(\.\d+)?/.exec(text.slice(at));
-    if (n) return (at += n[0].length), Number(n[0]);
-    const ref = /^[A-Za-z_][\w.[\]"-]*/.exec(text.slice(at));
-    if (ref) {
-      at += ref[0].length;
-      // jsonencode({ … }) is the one function that everybody needs sooner or later.
-      if (text[at] === '(') {
-        at++;
-        const args = [];
-        for (;;) {
-          space();
-          if (text[at] === ')') break;
-          if (at >= text.length) wrong(`The ( after ${ref[0]} is never closed.`);
-          args.push(value());
-          space();
-          if (text[at] === ',') at++;
-        }
-        at++;
-        return ref[0] === 'jsonencode' ? JSON.stringify(args[0]) : { ref: ref[0], args };
-      }
-      return ref[0] === 'true' ? true : ref[0] === 'false' ? false : ref[0] === 'null' ? null : { ref: ref[0] };
-    }
-    return wrong(`Expected a value, but found ${text[at] ?? 'the end'}.`);
-  };
-  const body = (end) => {
-    const out = { blocks: [] };
-    for (;;) {
-      space();
-      if (at >= text.length) return end ? wrong('A { is never closed.') : out;
-      if (end && text[at] === '}') return at++, out;
-      const from = at;
-      const name = word();
-      if (!name) wrong(`${text[at]} does not belong here.`);
-      space(false);
-      if (text[at] === '=') {
-        at++;
-        out[name] = value();
-        continue;
-      }
-      const labels = [];
-      while (text[at] === '"') (labels.push(string()), space(false));
-      if (text[at] !== '{') wrong(`After ${name} there should be = or {.`);
-      at++;
-      out.blocks.push({ block: name, labels, line: lineOf(text, from), ...body(true) });
-    }
-  };
-  return body(false).blocks;
-}
-
 /** What an Access application can stand in front of. */
 const DESTINATIONS = ['public', 'private', 'via_mcp_server_portal', 'worker', 'preview_worker', 'all_workers', 'all_preview_workers'];
 
 /** What a Terraform file does to a zone, for the resources that the simulation knows. */
-export const terraform = (text, file = 'zone.tf') => {
-  const blocks = hcl(text, file);
+export const terraform = (text, file = 'zone.tf', given) => {
+  const blocks = resolve(hcl(text, file), given, file);
   const zone = zoneOf(blocks.filter((b) => b.block === 'resource'), file);
   if (zone.tokens) keysOf(zone.tokens, blocks.filter((b) => b.block === 'data'), file);
   return zone;
@@ -255,7 +132,7 @@ export function zoneOf(resources, file = 'zone.tf') {
       zone.access.push({
         name: a.name, domain: a.domain ?? '', destinations: a.destinations, mfa: a.mfa_config,
         policies: (a.policies ?? []).map((p) => {
-          const id = /cloudflare_zero_trust_access_policy\.(\w+)/.exec(p.id?.ref ?? '')?.[1];
+          const id = /cloudflare_zero_trust_access_policy\.(\w+(?:\[[^\]]*\])?)/.exec(p.id?.ref ?? '')?.[1];
           const q = id ? policies.get(id) : p;
           if (!q) line(r, `There is no cloudflare_zero_trust_access_policy "${id}" in this file.`);
           return { name: q.name, decision: q.decision, precedence: p.precedence, include: q.include, require: q.require, exclude: q.exclude, mfa: q.mfa_config };

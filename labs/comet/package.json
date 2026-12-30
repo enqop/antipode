@@ -1,0 +1,19 @@
+{
+  "name": "comet",
+  "version": "1.0.0",
+  "private": true,
+  "description": "One evening, sixty seats, and a comet that comes once in 80,000 years.",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "test": "vitest run",
+    "check": "wrangler types && tsc --noEmit",
+    "deploy": "npm test && wrangler deploy"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.4.0",
+    "typescript": "^5.9.0",
+    "vitest": "^5.0.0",
+    "wrangler": "^4.100.0"
+  }
+}

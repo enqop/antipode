@@ -5,7 +5,7 @@
 // why a new name in the file means "destroy the old one, make a new one", unless a
 // moved block says otherwise, and why it never touches what others have made.
 
-import { hcl } from './config.js';
+import { hcl, resolve } from './hcl.js';
 
 /** Changing one of these is not possible. The old thing goes, and a new one comes. */
 const FIXED = {
@@ -15,7 +15,7 @@ const FIXED = {
 };
 
 export const resources = (text, file) => {
-  const blocks = hcl(text, file);
+  const blocks = resolve(hcl(text, file), {}, file);
   const all = new Map();
   for (const b of blocks) if (b.block === 'resource') {
     const { block, labels, line, blocks: inner, ...attributes } = b;

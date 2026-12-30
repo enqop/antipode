@@ -320,7 +320,7 @@ export function commands(files) {
   return out;
 }
 
-/** Files in, a report out. Also used by the command line: `lenticular run`. */
+/** Files in, a report out. The command line has its own, src/cli/run.js, because a folder can hold more. */
 export async function play({ files }, run) {
   let scene;
   try {
@@ -328,13 +328,13 @@ export async function play({ files }, run) {
     const worker = files['wrangler.jsonc'];
     if (worker && files['schema.sql']) {
       const { d1_databases: list = [] } = jsonc(worker);
-      for (const d of list) (scene.resources.d1 ??= {})[d.database_name ?? d.binding] = { schema: files['schema.sql'], location: 'enam' };
+      for (const d of list) (scene.resources.d1 ??= {})[d.database_name ?? d.binding] = { schema: files['schema.sql'], location: scene.database ?? 'enam' };
     }
   } catch (e) {
     if (e instanceof ConfigError) return { ok: false, mistake: { message: e.message, file: e.file, line: e.line } };
     throw e;
   }
-  const { visits, last, ...rest } = scene;
+  const { visits, last, database, ...rest } = scene;
   // Long enough for what comes later: queues that try again, alarms, a second look.
   const report = await run({ seed: 5, ...rest, files });
   if (!report.ok) return report;
@@ -345,7 +345,7 @@ const at = (list, q) => [...list].sort((a, b) => a - b)[Math.min(list.length - 1
 const ms = (n) => (n < 1000 ? `${Math.round(n)} ms` : n < 60_000 ? `${(n / 1000).toFixed(1)} s` : `${(n / 60_000).toFixed(1)} min`);
 
 /** What is worth saying about any night. */
-function reading(r) {
+export function reading(r) {
   const people = r.visits.filter((v) => !v.bot);
   const fine = people.filter((v) => !v.failed && v.status < 400);
   const wrong = people.filter((v) => v.failed || v.status >= 500);
@@ -371,7 +371,7 @@ function reading(r) {
   views.push('bill');
   const out = { read, views };
   const first = wrong[0];
-  if (first) out.after = `The first thing that went wrong: ${first.who ?? 'somebody'} ${first.failed ? `got no answer, ${first.failed}` : `got status ${first.status}`}${first.error?.code && first.error.code !== first.status ? `, error ${first.error.code}` : ''}${first.error?.message && !first.failed ? `. ${first.error.message.replace(/^./, (c) => c.toUpperCase())}` : ''}.`;
+  if (first) out.after = `The first thing that went wrong: ${first.who ?? 'somebody'} ${first.failed ? `got no answer, ${first.failed}` : `got status ${first.status}`}${first.error?.code && first.error.code !== first.status ? `, error ${first.error.code}` : ''}${first.error?.message && !first.failed ? `. ${first.error.message.replace(/^./, (c) => c.toUpperCase()).replace(/\.$/, '')}` : ''}.`;
   if (r.notes.length) out.after = `${out.after ?? ''}\n\nOne of the visitors stumbled: ${r.notes[0].message}`;
   return out;
 }

@@ -1,10 +1,10 @@
 // Would Terraform take it? Runs `terraform validate` with Cloudflare's own provider on
-// every .tf file of the lessons, before and after the solution.
+// every .tf file of the lessons, before and after the solution, and on labs/comet.
 //
 //   terraform providers mirror /tmp/mirror      once, in a folder that uses cloudflare/cloudflare v5
 //   MIRROR=/tmp/mirror node tools/real/terraform.mjs [lesson …]
 
-import { mkdtemp, mkdir, writeFile, rm, symlink, copyFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, readFile, writeFile, rm, symlink, copyFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import { execFile } from 'node:child_process';
@@ -34,6 +34,8 @@ for (const { id } of lessons.filter((l) => !wanted.length || wanted.includes(l.i
 if (!wanted.length) {
   for (const e of errors) for (const [i, [name, text]] of [e.was, e.now].entries()) if (name.endsWith('.tf')) add(`error ${e.id}${i ? ', repaired' : ''}`, { [name]: text });
   for (const b of beginnings) add(`playground: ${b.id}`, b.files);
+  const comet = new URL('../../labs/comet/infra/main.tf', import.meta.url);
+  add('labs/comet', { 'main.tf': await readFile(comet, 'utf8') });
 }
 
 const run = (args, cwd) => new Promise((done) => execFile(terraform, args, { cwd, env: { ...process.env, CHECKPOINT_DISABLE: '1' } }, (error, out, err) => done({ error, out, err })));

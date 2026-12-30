@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The comet, tonight at the Quieto Observatory</title>
+  <meta name="description" content="A comet that comes once in 80,000 years, and sixty seats next to the big telescope.">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" type="module"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <img src="/sky.svg" alt="The comet over the mountain, one minute ago at most" width="1200" height="640">
+      <h1>Once in 80,000 years</h1>
+    </header>
+    <section>
+      <p class="lead">The comet is here tonight, and then it is gone. Sixty people can stand next to the big telescope. Everybody else can look at the picture above. The telescope takes a new one every minute.</p>
+      <p class="left" role="status"><b id="left">…</b> <span id="word">seats left</span></p>
+      <form id="book" novalidate>
+        <label>Name <input name="name" autocomplete="name" maxlength="80" required></label>
+        <label>Email <input name="email" type="email" autocomplete="email" maxlength="200" required></label>
+        <fieldset><legend>How many of you?</legend>
+          <label><input type="radio" name="seats" value="1" checked> 1</label><label><input type="radio" name="seats" value="2"> 2</label><label><input type="radio" name="seats" value="3"> 3</label><label><input type="radio" name="seats" value="4"> 4</label>
+        </fieldset>
+        <div id="person"></div>
+        <button>Book</button>
+        <p id="say" role="alert"></p>
+      </form>
+      <details>
+        <summary>You cannot come?</summary>
+        <form id="back"><label>The code from your letter <input name="code" required></label><button>Give it back</button><p id="thanks" role="status"></p></form>
+      </details>
+    </section>
+  </main>
+</body>
+</html>

@@ -51,6 +51,9 @@ export class Dns {
 }
 
 
+/** Where /about is: at the name of the site, or at the one name that a Worker has. */
+export const front = (zone) => zone.front ?? zone.name;
+
 export class Visitor {
   connections = new Map();
   kept = new Map(); // the cache of the browser
@@ -96,7 +99,7 @@ export class Visitor {
   async fetch(path, init = {}) {
     const { planet, world } = this;
     // "//admin" is an odd path here, not the name of another computer.
-    const start = new URL(path.startsWith('//') ? `https://${world.zone.name}${path}` : path, `https://${world.zone.name}`);
+    const start = new URL(path.startsWith('//') ? `https://${front(world.zone)}${path}` : path, `https://${front(world.zone)}`);
     const trace = new Trace(planet, 'visit', { from: this.city.id, who: this.name, method: init.method ?? 'GET', path: start.pathname + start.search, host: start.hostname, tag: init.tag, bot: Boolean(this.bot) || undefined });
     let url = start;
     let method = init.method ?? 'GET';
