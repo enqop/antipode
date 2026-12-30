@@ -271,7 +271,7 @@ jobs:
   build: # runs foreign code. No key here.
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - run: npm ci # exactly what is in package-lock.json
       - run: npm test
       - run: npx wrangler deploy --dry-run --outdir dist
@@ -282,7 +282,7 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with: { name: worker, path: dist }
       - run: npx wrangler@4.177.0 deploy dist/index.js --no-bundle

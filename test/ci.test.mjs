@@ -17,7 +17,7 @@ env:
 jobs:
   build:
     steps:
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@v7
       with: { name: x, path: "a, b" }
     - run: |
         npm ci
@@ -28,7 +28,7 @@ jobs:
     name: 'Every night',
     on: { schedule: [{ cron: '0 6 * * *' }], push: { branches: ['main', 'next one'] } },
     env: { A: '${{ secrets.A }}' },
-    jobs: { build: { steps: [{ uses: 'actions/checkout@v6', with: { name: 'x', path: 'a, b' } }, { run: 'npm ci\nnpm test\n' }, 'plain'] }, empty: null },
+    jobs: { build: { steps: [{ uses: 'actions/checkout@v7', with: { name: 'x', path: 'a, b' } }, { run: 'npm ci\nnpm test\n' }, 'plain'] }, empty: null },
   });
 });
 

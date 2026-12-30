@@ -9,7 +9,7 @@
   "bin": { "lenticular": "bin/lenticular.mjs" },
   "scripts": {
     "start": "node bin/lenticular.mjs open",
-    "test": "node --test",
+    "test": "node --test \"test/*.test.mjs\"",
     "facts": "node tools/check-facts.mjs"
   }
 }

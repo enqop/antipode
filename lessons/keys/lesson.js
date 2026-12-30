@@ -323,7 +323,7 @@ jobs:
     runs-on: self-hosted # a computer with a fixed address
     environment: production # somebody has to say yes
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - run: npm ci
       - run: npm test
       - run: npx wrangler deploy
