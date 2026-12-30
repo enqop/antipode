@@ -408,7 +408,8 @@ export class Edge {
 
     // Open a connection unless one is still open from before.
     const conn = `${at.id}/${server.ip}`;
-    const cold = !(planet.now - (this.warm.get(conn) ?? -Infinity) < 90_000);
+    // On a busy site it always is: `warm` in the scene says so.
+    const cold = !zone.warm && !(planet.now - (this.warm.get(conn) ?? -Infinity) < 90_000);
     const via = tunnel ? nearest(server.at, planet.colos) : null;
     const rtt = tunnel ? roundTrip(at, via) + roundTrip(via, server.at) : roundTrip(at, server.at);
     if (cold && !tunnel) {

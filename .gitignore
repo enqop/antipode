@@ -1,12 +1,7 @@
 node_modules/
 .wrangler/
 .dev.vars
-.env
-.env.*
-.terraform/
-*.tfstate
-*.tfstate.*
-*.tfplan
+*.local
 .DS_Store
-dist/
-.lenticular/
+.terraform/
+*.tfstate*

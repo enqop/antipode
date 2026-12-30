@@ -1,0 +1,71 @@
+import { h, icon } from './dom.js';
+import { homePage } from './home.js';
+import { lessonsPage } from './lessons.js';
+import { lessonPage } from './lesson.js';
+import { lesson, lessons } from '../content/curriculum.js';
+import { tips } from './tips.js';
+
+const main = document.getElementById('main');
+const PAGES = {
+  home: ['Lenticular', homePage],
+  lessons: ['Lessons', lessonsPage],
+  atlas: ['Atlas', async () => (await import('./atlas.js')).atlasPage()],
+  errors: ['Errors', async () => (await import('./errors.js')).errorsPage()],
+  playground: ['Playground', async () => (await import('./playground.js')).playgroundPage()],
+  claude: ['With Claude', async () => (await import('./claude.js')).claudePage()],
+  facts: ['Facts', async () => (await import('./facts.js')).factsPage()],
+};
+const MENU = ['lessons', 'atlas', 'errors', 'playground', 'claude'];
+
+function top() {
+  const theme = () => document.documentElement.dataset.theme ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  const button = h('button.icon', { type: 'button', 'aria-label': 'Switch between light and dark', onclick: () => {
+    const t = theme() === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = t;
+    try {
+      localStorage.setItem('lenticular.theme', t);
+    } catch {
+      // Then only for now.
+    }
+    paint();
+  } });
+  const paint = () => button.replaceChildren(icon(theme() === 'dark' ? 'sun' : 'moon'));
+  paint();
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', paint);
+  document.getElementById('top').replaceChildren(h('.wrap.wide',
+    h('a.brand', { href: '#home' }, 'Lenticular'),
+    h('nav', { 'aria-label': 'Main' }, MENU.map((id) => h('a', { href: `#${id}`, 'data-id': id }, PAGES[id][0]))),
+    button));
+  document.getElementById('foot').replaceChildren(h('.wrap.wide',
+    h('p', 'Lenticular is an independent project. It is not made or endorsed by Cloudflare.'),
+    h('p', h('a', { href: '#facts' }, 'Where the numbers come from'))));
+}
+
+let turn = 0;
+async function show() {
+  const mine = ++turn;
+  const id = location.hash.slice(1) || 'home';
+  const page = lesson(id) ? [lesson(id).title, () => lessonPage(id), 'lessons'] : PAGES[id];
+  let el;
+  try {
+    el = page ? await page[1]() : lost();
+  } catch (e) {
+    console.error(e);
+    el = h('.wrap', h('.idle', h('div', h('p', 'This page could not be opened.'), h('p.small', e.message), h('p', h('a', { href: '#lessons' }, 'Back to the lessons')))));
+  }
+  if (mine !== turn) return;
+  document.title = page && id !== 'home' ? `${page[0]} · Lenticular` : 'Lenticular';
+  main.replaceChildren(el);
+  for (const a of document.querySelectorAll('.top nav a')) {
+    if (a.dataset.id === (page?.[2] ?? id)) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  }
+  scrollTo({ top: 0, behavior: 'instant' });
+  if (turn > 1) main.focus({ preventScroll: true });
+}
+const lost = () => h('.wrap', h('.idle', h('div', h('p', 'There is nothing at this address.'), h('p', h('a', { href: '#lessons' }, `Here are all ${lessons.length} lessons.`)))));
+
+top();
+tips();
+addEventListener('hashchange', show);
+show();
