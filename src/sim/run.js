@@ -15,6 +15,7 @@ import * as tf from './plan.js';
 import { bill } from './bill.js';
 import { place, MOUNTAIN } from './geo.js';
 import { arrive, lookup } from './mail.js';
+import { Account } from './account.js';
 
 const DOMAIN = 'quieto.example';
 
@@ -40,9 +41,10 @@ const asBlock = ([address, attributes]) => ({ labels: address.split('.'), line: 
 async function build(scene) {
   const files = scene.files ?? {};
   let zone = { name: DOMAIN, ssl: 'full', ...scene.zone };
-  const text = scene.terraform ?? files['zone.tf'];
+  const tfFile = files['zone.tf'] == null ? Object.keys(files).find((f) => f.endsWith('.tf')) ?? 'zone.tf' : 'zone.tf';
+  const text = scene.terraform ?? files[tfFile];
   if (text) {
-    const t = terraform(text);
+    const t = terraform(text, tfFile);
     zone = {
       ...zone, ...t,
       records: t.records.length ? t.records : zone.records,
@@ -96,7 +98,13 @@ async function build(scene) {
   }
   world.dns = new Dns(planet, edge, zone);
   // Not Object.assign, which would copy the time as it is now instead of the clock.
-  return Object.defineProperties(world, Object.getOwnPropertyDescriptors(hands(world)));
+  Object.defineProperties(world, Object.getOwnPropertyDescriptors(hands(world)));
+  // The keys to the account itself, if the settings have any.
+  if (zone.tokens || scene.account) {
+    world.account = new Account(world, scene.account);
+    servers.find((s) => s.name === 'api.cloudflare.com').handle = (...a) => world.account.handle(...a);
+  }
+  return world;
 }
 
 /**
@@ -138,7 +146,8 @@ function preview(c, name) {
 /** Computers and domains that belong to somebody else. Visitors can go there, and Workers can call them. */
 function others(scene, zone, planet, servers) {
   zone.elsewhere = {};
-  for (const [i, [host, e]] of Object.entries(scene.elsewhere ?? {}).entries()) {
+  const all = { ...(zone.tokens || scene.account ? { 'api.cloudflare.com': { ip: '104.16.132.10', ms: 60, at: 'chicago' } } : {}), ...scene.elsewhere };
+  for (const [i, [host, e]] of Object.entries(all).entries()) {
     const ip = e.ip ?? `198.51.100.${100 + i}`;
     zone.elsewhere[host] = { ms: 30, at: 'berlin', ...e, ip };
     if (!e.origin) servers.push(new Server(planet, { ms: 30, at: 'berlin', ...e, ip, name: host, hands: 500, uplink: 10_000, foreign: true }));
@@ -330,6 +339,7 @@ function report(world, scene) {
     gateways: Object.fromEntries([...runtime.ai.gateways].map(([n, g]) => [n, g.log])),
     outbox: planet.outbox,
     letters: world.letters ?? [],
+    account: world.account?.toJSON(),
     points: planet.points,
     plans: world.plans,
     blocked: edge.blocked,

@@ -1,0 +1,13 @@
+{
+  "name": "quieto",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+
+  // Our Worker, as the other company knows it. None of these numbers is a secret.
+  // "federated_credentials": [{
+  //   "binding": "CLAUDE",
+  //   "provider": "anthropic",
+  //   "organization_id": "00000000-0000-0000-0000-000000000000",
+  //   "federation_rule_id": "fdrl_01example"
+  // }]
+}

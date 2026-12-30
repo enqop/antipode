@@ -24,7 +24,7 @@ for (const [i, s] of lesson.steps.entries()) {
   show(await perform({ id, step: i, knobs }), s);
   if (s.answer) {
     console.log('  with the solution');
-    show(await perform({ id, step: i, files: await filesAt(lesson, i, true) }), s);
+    show(await perform({ id, step: i, files: await filesAt(lesson, i, true), knobs: s.best }), s);
   }
   if (s.knobs && !pairs.length) for (const k of s.knobs) for (const v of (k.options?.map((o) => o.value ?? o) ?? k.values ?? [k.min, k.max])) {
     console.log(`  ${k.id} = ${JSON.stringify(v)}`);

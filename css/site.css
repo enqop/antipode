@@ -577,6 +577,25 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .notes .saw { font-size: .94rem; color: var(--soft); overflow-wrap: anywhere; }
 .notes .so { font: 500 1.1rem/1.4 var(--head); }
 li.door-note .so, .notes .loot .so { color: var(--ember); }
+/* A key and its doors */
+.keyring { display: grid; gap: 1rem; }
+.keyring .key { background: #12152F; color: #ECEBFA; border-radius: 14px; padding: 1rem 1.1rem 1.1rem; }
+.keyring header { display: flex; align-items: center; gap: .9rem; }
+.keyring h4 { font: 600 1rem/1.3 var(--mono); }
+.the-key { color: #FF9172; stroke: currentColor; flex: none; transition: color .2s; }
+.keyring .dead { margin-left: .6rem; padding: .1rem .55rem; border-radius: 7px; background: #ECEBFA; color: #12152F; font: 650 .85rem/1.5 var(--body); }
+.keyring .gone .the-key { color: #6E78C4; }
+.keyring .gone .doors { opacity: .45; }
+.keyring .limits { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .1rem .9rem; margin: .8rem 0 1rem; }
+.keyring dt { color: #B3B9E8; } .keyring dd { margin: 0; font-weight: 650; overflow-wrap: anywhere; } .keyring dd.wide { color: #FFB59E; }
+.keyring .doors { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+.keyring .door { width: auto; line-height: 1.3; font-size: .95rem; }
+.keyring .door.shut { color: #B3B9E8; }
+.keyring details { margin-top: .9rem; border-top: 1px solid #38418C; padding-top: .3rem; }
+.keyring summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+.keyring .uses { list-style: none; margin: 0; padding: 0; max-height: 220px; overflow-y: auto; }
+.keyring .uses li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; padding: .3rem 0; font-size: .92rem; }
+.keyring .uses span { color: #B3B9E8; font-family: var(--mono); font-size: .85rem; } .keyring .uses .bad b { font-weight: 400; color: #B3B9E8; }
 /* Who is worth a visit */
 .v-worth .view { container-type: inline-size; }
 .worth { --name: 11.5rem; }

@@ -1,0 +1,8 @@
+{
+  "name": "quieto",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "d1_databases": [{ "binding": "DB", "database_name": "quieto", "database_id": "7c1e" }],
+  // Set with "wrangler secret put". Only the names are written here.
+  "secrets": { "required": ["HOOK_KEY_NEW"] }
+}

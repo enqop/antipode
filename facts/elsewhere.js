@@ -34,6 +34,10 @@ export const elsewhere = {
 
   'seen.scams': { say: 'In 2025, people in the United States reported a loss of 893 million dollars to frauds that used AI: copied voices, false pictures, letters written by programs.', who: 'FBI Internet Crime Report, reported by Malwarebytes', when: '2026-06', url: 'https://www.malwarebytes.com/blog/news/2026/06/americans-lost-nearly-900-million-to-ai-powered-scams-fbi-says' },
 
+  // ---------------------------------------------------------------- keys ---
+  'seen.key8': { say: 'Researchers left working keys in public packages. The fastest one was tried 7.86 seconds after it had been published.', who: 'Stony Brook University, reported by Malwarebytes', when: '2026-11-24', url: 'https://www.malwarebytes.com/blog/ai/2026/11/a-bot-tested-an-aws-key-within-8-seconds-of-exposure' },
+  'seen.secrets': { say: 'In 2025, people put 28.65 million new keys into public code. Of those from 2022, more than 64 percent still worked in January 2026.', who: 'GitGuardian', when: '2026', url: 'https://blog.gitguardian.com/the-state-of-secrets-sprawl-2026/' },
+
   // --------------------------------------------------- models, and packages ---
   'seen.trifecta': { say: 'Private data, words from strangers, and a way to send something out: whoever gives all three to a language model has built a leak.', who: 'Simon Willison', when: '2025-06-16', url: 'https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/' },
   'seen.second': { say: 'Researchers tried twelve published defences against orders hidden in text. With patience they got past most of them more than 90 percent of the time.', who: 'Nasr and others, USENIX Security', when: '2025-10-10', url: 'https://arxiv.org/abs/2510.09023' },

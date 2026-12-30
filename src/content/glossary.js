@@ -155,6 +155,7 @@ export const glossary = {
   dmarc: 'A line in your DNS that says what to do with mail that claims to be from you and is not: nothing, put it in the spam folder, or refuse it. It can also send you reports.',
   'content security policy': 'A list that you send with a page. It tells the browser where scripts and pictures may come from and where data may go. The browser refuses everything else.',
   xss: 'Somebody gets their own script into your page. It runs in the browser of your visitors, with their rights.',
+  'api token': 'A key for programs. Whoever has it can change the things in your account, without a password.',
   'least privilege': 'Everybody and everything gets the rights that they need for their work, and not one more.',
   'blast radius': 'How much is lost if exactly this one key is stolen.',
   'audit log': 'A list of who has changed what in your account, when, and from where.',

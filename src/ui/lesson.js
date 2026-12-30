@@ -66,6 +66,7 @@ export async function lessonPage(id) {
       progress.save(id, { work: rest });
     };
     const knobs = knobsOf(s);
+    const rows = [];
     let tries = 0;
     let hinted = 0;
     const verdict = h('p.verdict', { role: 'status' });
@@ -143,13 +144,13 @@ export async function lessonPage(id) {
 
     if (s.knobs) {
       let wait;
-      const rows = s.knobs.map((k) => knob(k, (v) => {
+      rows.push(...s.knobs.map((k) => knob(k, (v) => {
         knobs[k.id] = v;
         if (k.file) code?.replace(turnKnobs(s, files, knobs));
         clearTimeout(wait);
         wait = setTimeout(() => run({ quick: k.still ? 'still' : true }), k.options ? 0 : 220);
         tries++;
-      }));
+      })));
       parts.push(h('.knobs', rows));
     }
 
@@ -168,6 +169,8 @@ export async function lessonPage(id) {
         const solved = await filesAt(lesson, i, true);
         code.replace(solved);
         for (const p of Object.keys(solved)) if (solved[p] !== base[p]) keep(p, solved[p]);
+        // Some solutions also need a switch.
+        s.knobs?.forEach((k, n) => k.id in (s.best ?? {}) && ((knobs[k.id] = s.best[k.id]), rows[n].put?.(s.best[k.id])));
         hints.append(h('p.hintline', { html: 'This is one way to do it. The changed lines are marked. Read them before you go on.' }));
         solve.remove();
         run();
@@ -225,7 +228,7 @@ function sorting({ bins, items }) {
       why.innerHTML = `<strong>${verdict === 'right' ? 'Yes. ' : verdict === 'almost' ? 'That works, too. ' : 'Not the best place. '}</strong>${inline(item.also?.[id] ?? item.why[id])}`;
       if (verdict !== 'wrong') (done.add(i), say());
     } }, label));
-    return h('li', h('p', { id: `sort-${i}` }, item.say), h('.seg', { role: 'group', 'aria-labelledby': `sort-${i}` }, buttons), why);
+    return h('li', h('p', { id: `sort-${i}`, html: inline(item.say) }), h('.seg', { role: 'group', 'aria-labelledby': `sort-${i}` }, buttons), why);
   });
   say();
   return h('.sorting', h('ol', list), count);
@@ -241,7 +244,9 @@ function knob(k, change) {
         change(value);
       } }, o.label ?? String(o));
     });
-    return h('.knob', h('span.name', k.label), h('.seg', { role: 'group', 'aria-label': k.label }, buttons));
+    const row = h('.knob', h('span.name', k.label), h('.seg', { role: 'group', 'aria-label': k.label }, buttons));
+    row.put = (v) => buttons.forEach((b, i) => b.setAttribute('aria-pressed', String((k.options[i].value ?? k.options[i]) === v)));
+    return row;
   }
   // Steps may be uneven: 1, 10, 60, 3600.
   const scale = k.values;

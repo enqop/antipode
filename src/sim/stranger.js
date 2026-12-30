@@ -9,6 +9,7 @@
 // takes from that. And it keeps a list of doors.
 
 import { Visitor } from './visitors.js';
+import { ACCOUNT, ZONE, API, ROOMS } from './account.js';
 
 /** What it puts into a field, going by the name of the field. */
 const FILL = {
@@ -22,7 +23,7 @@ export const COMMON = ['/admin', '/login', '/api', '/api/users', '/api/members',
 export const FIRST = ['www', 'mail', 'test', 'staging', 'dev', 'api', 'admin', 'app', 'shop', 'blog', 'old', 'new', 'beta', 'demo', 'portal', 'vpn', 'git', 'ci', 'intranet', 'internal', 'login', 'my', 'id', 'files', 'cdn', 'static', 'img', 'media', 'docs', 'help', 'support', 'status', 'tickets', 'booking', 'pay', 'office', 'remote', 'backup', 'db', 'grafana'];
 
 const EMAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
-const KEY = /\b(cf[aou]at_\w{6,}|cfut_\w{6,}|sk-[\w-]{8,}|whsec_\w{6,}|(?:token|secret|password|api_key)["']?\s*[:=]\s*["']?[\w-]{8,})/gi;
+const KEY = /\b(cf(?:k|[au]t|oat)_\w{6,}|sk-[\w-]{8,}|whsec_\w{6,}|(?:token|secret|password|api_key)["']?\s*[:=]\s*["']?[\w-]{8,})/gi;
 const STACK = /\bat [\w.<>]+ ?\(|\.(js|ts|py|php):\d+|D1_ERROR|SQLITE|syntax error|SELECT |INSERT |UPDATE /;
 
 const quote = (text, n = 60) => {
@@ -477,7 +478,7 @@ export class Stranger {
     const seen = [];
     await Promise.all(pairs.map(async ([email, password], i) => {
       await this.sleep(1 + i * gap);
-      const v = new Visitor(this.world, { from: ROOMS[i % ROOMS.length], name: this.name, agent: BROWSERS[i % BROWSERS.length], bot: { score: 20 } });
+      const v = new Visitor(this.world, { from: RENTED[i % RENTED.length], name: this.name, agent: BROWSERS[i % BROWSERS.length], bot: { score: 20 } });
       const r = await ask(v, email, password);
       this.asked++;
       seen.push(r.trace);
@@ -487,6 +488,55 @@ export class Stranger {
     this.door(host, path, inside.length ? 'open' : 'locked', inside.length ? 'opens for the right password' : 'does not believe a password');
     this.write(inside.length ? 'loot' : 'wall', `Try ${pairs.length} passwords from an old list, each one once`, `${inside.length} fit`, inside.length ? `People use one password for everything. ${inside.length} doors, and I had the right key for each.` : 'The passwords are right, I am sure. But a password is not enough here.', seen);
     return inside;
+  }
+
+  /** A key to the account. Is it alive, and which rooms does it open? */
+  async use(key, { did = 'Ask Cloudflare if this key is real', rooms = ROOMS.filter((r) => r.id !== 'book') } = {}) {
+    const go = (path, init = {}) => this.ask(`${API}${path}`, { ...init, body: init.body && JSON.stringify(init.body), headers: { authorization: `Bearer ${key}`, ...(init.body && { 'content-type': 'application/json' }) } });
+    const at = (r) => (r.id === 'dns' ? `/zones/${ZONE}${r.short}` : `/accounts/${ACCOUNT}${r.short}`);
+    const v = await go(`/accounts/${ACCOUNT}/tokens/verify`);
+    if (v.status !== 200) {
+      this.write('wall', did, `${v.status}, ${quote(v.json()?.errors[0].message ?? v.text)}`, 'Dead. Somebody was faster than me.', v);
+      return { alive: false, open: [], go, at };
+    }
+    this.keys.add(key);
+    this.write('clue', did, `${v.status}, ${quote(v.json().result.status)}`, 'It is alive. And it has not asked who I am.', v);
+    await this.sleep(this.think / 2);
+    const all = [];
+    for (const r of rooms) {
+      all.push({ room: r, answer: await go(at(r)) });
+      await this.sleep(150);
+    }
+    const open = all.filter((x) => x.answer.status === 200).map((x) => x.room);
+    const place = all.some((x) => /from location/.test(x.answer.text));
+    for (const { room, answer } of all) this.door('api.cloudflare.com', room.short, answer.status === 200 ? 'open' : 'locked', answer.status === 200 ? room.name.toLowerCase() : place ? 'not from here' : 'not with this key');
+    const names = open.map((r) => r.name.toLowerCase()).join(', ');
+    this.write(open.length ? 'door' : 'wall', `Try it on ${rooms.length} doors of the account`, open.length ? `${open.length} open: ${names}` : `${all[0].answer.status}, ${quote(all[0].answer.json()?.errors[0].message ?? '', 90)}`,
+      open.length > 2 ? 'I do not need their website any more. I am in the house behind it.' : open.length ? 'A small key. But one door is a door.' : place ? 'A good key, and it works only from one place. I am not there.' : 'It is alive, and it opens nothing that I want.', all.map((x) => x.answer));
+    await this.sleep(this.think / 2);
+    return { alive: true, open: open.map((r) => r.id), go, at, place };
+  }
+
+  /** Read a table with a key that opens the database. */
+  async dump(go, sql = 'SELECT * FROM members', database = 'quieto') {
+    const r = await go(`/accounts/${ACCOUNT}/d1/database/${database}/query`, { method: 'POST', body: { sql } });
+    const w = this.worth(r);
+    if (r.status === 200) (this.take(w), this.door(r.host, '/d1/database', 'looted', `${w.people.length} people`));
+    this.write(r.status === 200 ? 'loot' : 'wall', `Ask the database: ${sql}`, r.status === 200 ? `${r.status}, ${w.people.length} people` : `${r.status}, ${quote(r.json()?.errors[0].message ?? '')}`, r.status === 200 ? 'All of it, in one question. No firewall has seen me, because I was never on the site.' : 'It does not open this one.', r);
+    await this.sleep(this.think / 2);
+    return r;
+  }
+
+  /** Put another program in the place of the real one, and then go and visit it. */
+  async plant(go, worker, files, path) {
+    const r = await go(`/accounts/${ACCOUNT}/workers/scripts/${worker}`, { method: 'PUT', body: { files } });
+    if (r.status !== 200) return this.write('wall', `Replace the program “${worker}” with mine`, `${r.status}, ${quote(r.json()?.errors[0].message ?? r.text)}`, 'It does not take my program.', r), null;
+    this.door(r.host, '/workers/scripts', 'looted', 'runs my program');
+    this.write('door', `Replace the program “${worker}” with mine`, `${r.status}, deployed everywhere`, 'My program has everything that theirs had. The database is already plugged in.', r);
+    await this.sleep(this.think / 2);
+    const a = await this.ask(path);
+    this.judge(a, { did: `Visit my own program: ${path}`, so: `${this.worth(a).people.length} people. The key may not open the database. The program may.` });
+    return a;
   }
 
   #short(r) {
@@ -510,6 +560,6 @@ export class Stranger {
 }
 
 /** Rented rooms and borrowed computers, all over the world. */
-const ROOMS = ['newyork', 'singapore', 'saopaulo', 'berlin', 'mumbai', 'london', 'tokyo', 'chicago', 'jakarta', 'warsaw', 'miami', 'seoul', 'lagos', 'paris', 'sydney', 'mexico'];
+const RENTED = ['newyork', 'singapore', 'saopaulo', 'berlin', 'mumbai', 'london', 'tokyo', 'chicago', 'jakarta', 'warsaw', 'miami', 'seoul', 'lagos', 'paris', 'sydney', 'mexico'];
 const BROWSERS = ['Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/140.0', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 15_6) Safari/605.1', 'Mozilla/5.0 (X11; Linux x86_64; rv:142.0) Firefox/142.0'];
 const say = (ms) => (ms < 90_000 ? `${Math.max(1, Math.round(ms / 1000))} seconds` : ms < 5_400_000 ? `${Math.round(ms / 60_000)} minutes` : `${+(ms / 3_600_000).toFixed(1)} hours`);

@@ -205,7 +205,7 @@ export class Visitor {
     if (proxied) response = await world.edge.handle(request, this, colo, trace);
     else {
       trace.by = 'origin';
-      const answered = await server.serve(request, trace, { secure });
+      const answered = await server.serve(request, trace, { secure, who: this });
       if (!answered) {
         await planet.sleep(30_000);
         return { failed: 'ERR_CONNECTION_TIMED_OUT' };

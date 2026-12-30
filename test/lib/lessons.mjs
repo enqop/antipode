@@ -76,7 +76,7 @@ const one = (l) =>
           }
         }
         if (s.answer) {
-          const r = await perform({ id: l.id, step: i, files: await filesAt(lesson, i, true) });
+          const r = await perform({ id: l.id, step: i, files: await filesAt(lesson, i, true), knobs: s.best });
           assert.ok(r.ok, r.mistake && `solution: ${r.mistake.file}:${r.mistake.line} ${r.mistake.message}`);
           assert.equal(r.goal.met, true, `the solution does not reach the goal: ${r.goal.why}`);
         } else if (s.goal) assert.ok(tried.some((r) => r.goal?.met), 'no setting of the knobs reaches the goal');

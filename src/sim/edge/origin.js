@@ -23,7 +23,7 @@ export class Server {
   }
 
   /** Answer one request. Returns the response and how long its last byte takes to leave. */
-  async serve(request, trace, { secure = true, hidden = false } = {}) {
+  async serve(request, trace, { secure = true, hidden = false, who } = {}) {
     const { planet } = this;
     this.requests++;
     if (!this.foreign) planet.meter('origin.requests');
@@ -48,7 +48,7 @@ export class Server {
       const work = typeof this.ms === 'function' ? this.ms(request, this) : this.ms;
       await planet.sleep(work);
       try {
-        response = (await this.handle?.(request, this)) ?? standard(request);
+        response = (await this.handle?.(request, this, who)) ?? standard(request);
       } catch (e) {
         response = new Response(`Internal Server Error: ${e.message}`, { status: 500 });
       }

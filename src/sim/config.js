@@ -3,6 +3,7 @@
 // as they are, so what works in a lesson works on a real account.
 
 import { tokenize, lineOf } from './code.js';
+import { IDS, KNOWN } from './account.js';
 
 export class ConfigError extends Error {
   constructor(message, file, line) {
@@ -186,7 +187,40 @@ export function hcl(text, file = 'zone.tf') {
 const DESTINATIONS = ['public', 'private', 'via_mcp_server_portal', 'worker', 'preview_worker', 'all_workers', 'all_preview_workers'];
 
 /** What a Terraform file does to a zone, for the resources that the simulation knows. */
-export const terraform = (text, file = 'zone.tf') => zoneOf(hcl(text, file).filter((b) => b.block === 'resource'), file);
+export const terraform = (text, file = 'zone.tf') => {
+  const blocks = hcl(text, file);
+  const zone = zoneOf(blocks.filter((b) => b.block === 'resource'), file);
+  if (zone.tokens) keysOf(zone.tokens, blocks.filter((b) => b.block === 'data'), file);
+  return zone;
+};
+
+/**
+ * What a key may do, from where, and until when. A permission is written with its
+ * number, or with the name of a "data" block that looks the number up.
+ */
+function keysOf(tokens, data, file) {
+  const names = new Map(data.map((d) => [d.labels.join('.'), d]));
+  for (const t of tokens) {
+    const wrong = (say) => {
+      throw new ConfigError(say, file, t.line);
+    };
+    const groups = (t.policies ?? []).flatMap((p) => (p.effect === 'deny' ? [] : p.permission_groups ?? []));
+    if (!groups.length) wrong(`The key "${t.name}" may do nothing at all. It needs policies = [{ effect = "allow", permission_groups = [ … ], resources = … }].`);
+    t.permissions = groups.map((g) => {
+      if (typeof g.id === 'string') return IDS[g.id] ?? wrong(`There is no permission with the number ${g.id}.`);
+      const d = names.get(/^data\.([\w-]+\.[\w-]+)/.exec(g.id?.ref ?? '')?.[1]);
+      if (!d) wrong(`${g.id?.ref ?? 'A permission'} is not in this file.`);
+      if (!KNOWN.includes(d.name)) {
+        const near = KNOWN.filter((k) => k.split(' ')[0] === String(d.name).split(' ')[0]);
+        throw new ConfigError(`There is no permission called "${d.name}".${near.length ? ` There is ${near.map((k) => `"${k}"`).join(', ')}.` : ''}`, file, d.line);
+      }
+      return d.name;
+    });
+    const ip = t.condition?.request_ip ?? {};
+    Object.assign(t, { ips: ip.in ?? [], not: ip.not_in ?? [], until: t.expires_on ?? null, from: t.not_before ?? null });
+    if (t.until && Number.isNaN(Date.parse(t.until))) wrong(`expires_on is a moment, written like this: "2027-01-31T00:00:00Z".`);
+  }
+}
 
 export function zoneOf(resources, file = 'zone.tf') {
   const zone = { records: [], rulesets: [], access: [], unknown: [] };
@@ -233,7 +267,7 @@ export function zoneOf(resources, file = 'zone.tf') {
     } else if (type === 'cloudflare_leaked_credential_check') zone.leaked_check = a.enabled === true;
     else if (type === 'cloudflare_account_token') {
       for (const k of ['account_id', 'name', 'policies']) if (a[k] == null) line(r, `cloudflare_account_token "${name}" needs ${k}.`);
-      (zone.tokens ??= []).push({ ...a, key: name });
+      (zone.tokens ??= []).push({ ...a, key: name, line: at });
     } else if (type === 'cloudflare_zero_trust_tunnel_cloudflared_config') {
       const list = a.config?.ingress ?? [];
       if (!list.length) line(r, 'A tunnel needs config = { ingress = [ … ] }: which name leads to which program.');

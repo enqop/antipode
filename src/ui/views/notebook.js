@@ -21,7 +21,7 @@ const clock = (ms) => {
 const breaks = (path) => path.split(/(?<=\/)(?=.)/).flatMap((x, i) => (i ? [document.createElement('wbr'), x] : [x]));
 
 /** One door, 60 by 76. The state is drawn and also written under it. */
-function door(state) {
+export function door(state) {
   const light = state === 'open' || state === 'looted';
   return svg('svg', { viewBox: '0 0 60 76', 'aria-hidden': 'true' },
     light ? svg('path', { d: 'M14 66h32l10 10H4z', class: 'beam' }) : state === 'ajar' ? svg('path', { d: 'M39 66h7l8 10H41z', class: 'beam' }) : null,
