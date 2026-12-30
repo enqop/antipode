@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/components/lib/cn';
 import { PageHeader } from '@/components/ui/page-header';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Play, RotateCcw } from 'lucide-react';
+import { DraftingCompass, GraduationCap, Hammer, type LucideIcon, Newspaper, PencilLine, Play, Rocket, RotateCcw, SearchCode, ShieldCheck, Siren } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { REPOSITORY, skills, spoken } from '../content/skills.js';
 import { talks } from '../content/talks.js';
@@ -126,10 +126,12 @@ function Talks() {
     return () => watch.disconnect();
   }, []);
   return (
-    <section ref={el} aria-labelledby="talks" className="border-separator border-y bg-card"><div className="page flex min-h-96 flex-col gap-6 py-12">
-      <h2 id="talks" className="type-heading">It does not guess. It tries.</h2>
-      <p className="measure text-muted-foreground">Three conversations. The words are written in advance, as an example. The numbers are not: the planet works them out in your browser, now.</p>
+    <section ref={el} aria-labelledby="talks" className="border-separator border-y bg-card"><div className="page grid min-h-96 grid-cols-1 items-start gap-x-14 gap-y-8 py-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.9fr)]">
+      <div className="flex flex-col gap-5 lg:sticky lg:top-24">
+      <h2 id="talks" className="type-title">It does not guess. It tries.</h2>
+      <p className="text-muted-foreground">Three conversations. The words are written in advance, as an example. The numbers are not: the planet works them out in your browser, now.</p>
       <OneOf label="Which conversation?" items={talks.map((t: any) => ({ value: t, label: t.tab }))} value={t} onChange={open} />
+      </div>
       {t && <Talk key={t.tab} t={t} />}
     </div></section>
   );
@@ -152,6 +154,12 @@ const INSTEAD: [string, string][] = [
   ['A team of agents for everything', 'Three helpers, for the rare moments when it is an advantage to **not** know the conversation.'],
 ];
 
+const SIGNS: Record<string, LucideIcon> = { mentor: GraduationCap, architect: DraftingCompass, 'break-it': Hammer, 'in-my-code': SearchCode, 'threat-model': ShieldCheck, ship: Rocket, 'on-call': Siren, 'whats-new': Newspaper, 'new-lesson': PencilLine };
+const Sign = ({ id }: { id: string }) => {
+  const Icon = SIGNS[id] ?? GraduationCap;
+  return <span aria-hidden="true" className="tile plain"><Icon /></span>;
+};
+
 const Part = ({ title, children }: { title: string; children: React.ReactNode }) => <section className="page flex flex-col gap-5 py-9"><h2 className="type-heading">{title}</h2>{children}</section>;
 
 export function MentorPage() {
@@ -161,19 +169,19 @@ export function MentorPage() {
     <div className="pb-10">
       <div className="page pt-10 lg:pt-14"><PageHeader title="Somebody to ask" description="This repository makes Claude Code a mentor for Cloudflare, an architect, and somebody who breaks what you have built before others do. It can put your project on the simulated planet, let a thousand people in, switch the database off, and look at what happens." /></div>
       <Talks />
-      <Part title="How to begin">
+      <section className="page grid grid-cols-1 items-start gap-x-14 gap-y-6 py-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.9fr)]"><div className="flex flex-col gap-4"><h2 className="type-heading">How to begin</h2>
         <Prose>{'You need [Claude Code](https://code.claude.com/docs/en/overview) and Node.js 22 or newer. You do not need an account at Cloudflare.'}</Prose>
-        <Where />
+        </div><div className="flex min-w-0 flex-col gap-4"><Where />
         <p>{say}</p>
-        <Listing path="terminal" title={null} code={code} className="max-w-4xl" />
-      </Part>
+        <Listing path="terminal" title={null} code={code} />
+      </div></section>
       <Part title="What you can say">
         <p className="measure">You can also just ask. Then Claude chooses by itself. Only “ship” waits until you call it by its name.</p>
         <dl>
           {skills.map((s: any) => (
-            <div key={s.id} className="grid grid-cols-1 gap-x-10 gap-y-2 border-separator border-t py-6 md:grid-cols-[15rem_minmax(0,1fr)]">
-              <dt className="type-subheading">{s.name}</dt>
-              <dd className="flex max-w-[74ch] flex-col gap-3"><p><Say>{s.gives}</Say></p><Line text={spoken(`/${s.id} ${s.say}`, own)} /></dd>
+            <div key={s.id} className="grid grid-cols-1 gap-x-10 gap-y-2 border-separator border-t py-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.9fr)] lg:gap-x-14">
+              <dt className="flex items-center gap-4 self-start"><Sign id={s.id} /><span className="type-subheading">{s.name}</span></dt>
+              <dd className="flex min-w-0 flex-col gap-3"><p><Say>{s.gives}</Say></p><Line text={spoken(`/${s.id} ${s.say}`, own)} /></dd>
             </div>
           ))}
         </dl>

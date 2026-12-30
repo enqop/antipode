@@ -6,6 +6,7 @@
 @import "./pages.css";
 @import "./views.css";
 @import "./diagram.css";
+@import "./map.css";
 
 :root {
   /* Short names for the pictures. Each one is a color of the theme, so another theme of Livery changes all of them. */

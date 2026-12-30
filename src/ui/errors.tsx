@@ -4,7 +4,7 @@ import { ButtonLink } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { cn } from '@/components/lib/cn';
 import { PageHeader } from '@/components/ui/page-header';
-import { ArrowLeft, ArrowRight, Check, Play, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, Building2, Cable, Check, CodeXml, PanelTop, Play, Server, X, type LucideIcon } from 'lucide-react';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { lesson } from '../content/curriculum.js';
 import { error, errors } from '../content/errors.js';
@@ -43,13 +43,13 @@ function Chain({ e, fixed }: { e: any; fixed: boolean }) {
   );
 }
 
-const ROOMS: [string, string, string[]][] = [
-  ['Before anybody has called', 'Nothing in your logs, because nobody arrived.', ['name']],
-  ['Cloudflare says no', 'Your visitor arrived, and one of your own settings sent them away.', ['403', '1015', '1027']],
-  ['Your Worker', 'The question reached your code, and your code is the problem.', ['1101', '1102']],
-  ['The way to your server', 'Cloudflare is fine and your server may be fine. They do not find together.', ['522', '525', '526', '1016', '1033', 'loop']],
-  ['Your server', 'Cloudflare delivers bad news. It did not make it.', ['521', '520', '524', '502']],
-  ['No number at all', 'The page opens. It is only the wrong one.', ['old', 'stranger']],
+const ROOMS: [string, string, string[], LucideIcon, string][] = [
+  ['Before anybody has called', 'Nothing in your logs, because nobody arrived.', ['name'], BookOpen, 'near'],
+  ['Cloudflare says no', 'Your visitor arrived, and one of your own settings sent them away.', ['403', '1015', '1027'], Building2, 'near'],
+  ['Your Worker', 'The question reached your code, and your code is the problem.', ['1101', '1102'], CodeXml, 'code'],
+  ['The way to your server', 'Cloudflare is fine and your server may be fine. They do not find together.', ['522', '525', '526', '1016', '1033', 'loop'], Cable, 'plain'],
+  ['Your server', 'Cloudflare delivers bad news. It did not make it.', ['521', '520', '524', '502'], Server, 'far'],
+  ['No number at all', 'The page opens. It is only the wrong one.', ['old', 'stranger'], PanelTop, 'plain'],
 ];
 const ORDER = ROOMS.flatMap(([, , ids]) => ids);
 
@@ -59,9 +59,20 @@ export const ErrorsPage = ({ at }: { at?: string }) => (at && error(at) ? <Exhib
 const Wall = () => (
   <div className="page py-10 lg:py-14">
     <PageHeader title="Errors" description={`${errors.length} things that go wrong on real sites, usually at night. Here you can cause each of them on purpose, look at it from all sides, and repair it. The first question is always the same: where does the chain break?`} />
-    {ROOMS.map(([title, say, ids]) => (
+    <Card className="mb-6 gap-5 p-5 lg:p-6">
+      <div><h2 className="type-heading">Where does it break?</h2><p className="mt-1 text-muted-foreground">A request goes from left to right, and each number belongs to one place on its way. Press the place.</p></div>
+      <nav aria-label="Where it breaks"><ol className="line">
+        {ROOMS.map(([title, , ids, Icon, tone], i) => (
+          <li key={title}><a className="stop" href={`#break-${i}`} onClick={(e) => (e.preventDefault(), document.getElementById(`break-${i}`)?.scrollIntoView({ block: 'start' }), document.getElementById(`break-${i}`)?.focus({ preventScroll: true }))}>
+            <span aria-hidden="true" className={cn('tile', tone)}><Icon /></span>
+            <span className="about"><strong className="type-label">{title}</strong><span className="type-small text-ember">{ids.map((id) => error(id)!.code).filter((c) => /^\d+$/.test(c)).join(', ') || `${ids.length} without a number`}</span></span>
+          </a></li>
+        ))}
+      </ol></nav>
+    </Card>
+    {ROOMS.map(([title, say, ids, Icon, tone], i) => (
       <section key={title} className="grid grid-cols-1 gap-x-10 gap-y-5 border-separator border-t py-8 lg:grid-cols-[16rem_minmax(0,1fr)]">
-        <div><h2 className="type-heading">{title}</h2><p className="mt-1.5 text-muted-foreground">{say}</p></div>
+        <div className="flex gap-4 lg:flex-col lg:gap-3"><span aria-hidden="true" className={cn('tile', tone)}><Icon /></span><div><h2 id={`break-${i}`} tabIndex={-1} className="type-heading scroll-mt-28">{title}</h2><p className="mt-1.5 text-muted-foreground">{say}</p></div></div>
         <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,15.5rem),1fr))] gap-4">
           {ids.map((id) => error(id)!).map((e) => (
             <li key={e.id}><a href={`#errors-${e.id}`} className="pressable block h-full rounded-surface">

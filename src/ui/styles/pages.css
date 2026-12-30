@@ -15,28 +15,6 @@
   .walls-in { display: grid; height: 100%; align-content: space-evenly; padding: .8rem 1.3rem; } .walls-in div { position: relative; display: grid; grid-template-columns: repeat(8, 1fr); height: 1.9rem; } .walls-in b { justify-self: center; width: 4px; border-radius: 2px; background: var(--border); position: relative; } .walls-in b.holds { background: var(--good); } .walls-in i { position: absolute; left: 0; top: calc(50% - 1.5px); height: 3px; border-radius: 2px; background: var(--ember); }
   .night { font: 400 .8125rem/2 var(--mono); padding: 1.2rem 1.3rem; } .night::first-line { color: var(--foreground); } .room .night { color: var(--soft); }
   .talk { display: grid; gap: .6rem; padding: 1.1rem; font-size: .875rem; line-height: 1.45; } .talk p { border-radius: var(--surface-radius); padding: .55rem .85rem; max-width: 88%; } .talk p:first-child { justify-self: end; background: var(--secondary); } .talk p:last-child { border: 1px solid var(--border); background: var(--card); color: var(--soft); }
-  .cut { @apply surface; padding: 1.4rem clamp(.9rem, 2.5vw, 1.8rem); margin-bottom: 1rem; }
-  .cut .lane { display: flex; align-items: center; justify-content: space-between; gap: .4rem; }
-  .cut .end { color: var(--muted-foreground); font-size: .875rem; line-height: 1.3; max-width: 8.5em; }
-  .cut .end:last-child { text-align: right; }
-  .cut .arrow { width: 22px; height: 12px; color: var(--muted-foreground); flex: none; }
-  .place { display: grid; align-content: center; min-height: 60px; padding: .5rem .7rem; border-radius: var(--control-radius); background: var(--muted); color: var(--foreground); text-decoration: none; line-height: 1.25; }
-  .place:hover { background: var(--secondary); }
-  .place strong { font: 500 1rem/1.25 var(--text); }
-  .place span { font-size: .8125rem; color: var(--muted-foreground); }
-  .place:hover span { color: var(--foreground); }
-  .behind { display: grid; gap: .35rem; }
-  .behind .place, .beside .place { display: flex; justify-content: space-between; align-items: center; gap: .8rem; min-height: 44px; }
-  .cut .beside { margin-top: 1.1rem; padding-top: 1.1rem; border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr); }
-  @media (max-width: 1000px) {
-    .cut .lane:not(.beside) { flex-direction: column; align-items: stretch; gap: .3rem; }
-    .cut .arrow { transform: rotate(90deg); margin: .1rem auto; }
-    .cut .end, .cut .end:last-child { text-align: center; max-width: none; }
-    .place { display: flex; justify-content: space-between; align-items: center; min-height: 46px; }
-    .behind { grid-template-columns: repeat(3, 1fr); }
-    .cut .beside { grid-template-columns: 1fr 1fr; gap: .4rem; }
-  }
-  @media (max-width: 480px) { .behind .place { flex-direction: column; gap: 0; padding-inline: .4rem; } .cut .beside .place { padding-inline: .6rem; } .place strong { font-size: 1.02rem; } }
   .screen { padding: 0 1rem 1rem; }
   .screen p { font-size: 1.12rem; }
   .screen .dots { display: flex; align-items: center; gap: 6px; height: 30px; margin-inline: -1rem; padding-inline: .9rem; margin-bottom: .9rem; border-bottom: 1.5px solid var(--line); }
@@ -68,8 +46,8 @@
   .matrix td i { position: absolute; inset: 0 3px; }
   .key { display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; } .key span { display: inline-flex; align-items: center; gap: .55rem; } .key i { width: 30px; height: 20px; position: relative; }
   .matrix .goes i::before, .key .goes::before { content: ''; position: absolute; left: -6px; right: -6px; top: calc(50% - 1.5px); height: 3px; background: var(--ember); }
-  .matrix .stops i, .key .stops, .stand .stops i { background: var(--blue); } .matrix .stops.yours i, .stand .stops.yours i { background: var(--code); }
-  .matrix .helps i, .key .helps, .stand .helps i { background: radial-gradient(circle at center, var(--blue) 0 1.9px, transparent 2.2px) 0 0 / 6px 6px; } .matrix .helps.yours i, .stand .helps.yours i { background-image: radial-gradient(circle at center, var(--code) 0 1.9px, transparent 2.2px); }
+  .matrix .stops i, .key .stops, .stand .stops i { background: var(--near); } .matrix .stops.yours i, .stand .stops.yours i { background: var(--code); }
+  .matrix .helps i, .key .helps, .stand .helps i { background: radial-gradient(circle at center, var(--near) 0 1.9px, transparent 2.2px) 0 0 / 6px 6px; } .matrix .helps.yours i, .stand .helps.yours i { background-image: radial-gradient(circle at center, var(--code) 0 1.9px, transparent 2.2px); }
   .matrix .end i::after { content: ''; position: absolute; left: -6px; width: 6px; top: calc(50% - 1.5px); height: 3px; background: var(--ember); }
   .matrix tr.past { opacity: .32; } .matrix tr.past:hover, .matrix tr.past:focus-within { opacity: 1; }
   .stand { list-style: none; margin: 0; padding: 0; display: grid; gap: .8rem; } .stand li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: .9rem; } .stand i { border-radius: 2px; min-height: 100%; } .stand p { margin: 0; line-height: 1.4; } .stand strong { font: 500 1.12rem/1.3 var(--head); } .stand small, .stand .plan { color: var(--soft); font-size: .93rem; }

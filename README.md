@@ -32,6 +32,10 @@ Each of the 51 lessons begins with something that goes wrong there. You **feel**
 | ![Three doors of an attacker, two of them still open, and a list of things that you can do in an order that you choose](docs/pictures/inside.webp) | ![Eight ways into a site, and eight switches for eight walls](docs/pictures/security.webp) |
 | **Somebody is inside.** It is 02:45, there are two of you, and the order is yours. | **One stranger, eight walls.** Build one, and the whole night happens again. |
 
+![The way of a request as stops on a line: from a visitor through domains, security, rules, code and cache to your server. A yellow line leads from the code down to the database.](docs/pictures/atlas.webp)
+
+**The Atlas** shows where 143 Cloudflare products stand on the way of a request. Follow a photo, a page or an attack through it, and press a stop to see its products.
+
 <details>
 <summary><b>All 51 lessons</b></summary>
 

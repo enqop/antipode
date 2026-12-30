@@ -8,7 +8,7 @@ const P = (name, docs, is, want, not, more = {}) => ({ id: name.toLowerCase().re
 export const atlas = [
   {
     id: 'way-in',
-    title: 'Finding you',
+    title: 'Domains and encryption',
     say: 'Names, addresses and certificates. What happens before the first byte of your site.',
     products: [
       P('DNS', '/dns/', 'The phone book for your domain. It turns a name into an address.', 'You have a domain. Everything else here begins with this.', 'You never quite leave it alone. But a record that is not proxied (a grey cloud) gets the phone book and nothing else: no cache, no firewall.', { like: 'Amazon Route 53', lesson: 'dns', words: 'domain nameserver records' }),
@@ -26,7 +26,7 @@ export const atlas = [
   },
   {
     id: 'fast',
-    title: 'Making it fast',
+    title: 'Cache and speed',
     say: 'Fewer trips, shorter trips, smaller parcels.',
     products: [
       P('Cache / CDN', '/cache/', 'Keeps copies of your answers in the cities where people ask for them.', 'The same thing is asked for more than once. It is the largest win for the least work.', 'Every answer is different for every person. Then cache the parts that are not.', { like: 'Amazon CloudFront, Fastly', lesson: 'cache', words: 'cdn content delivery copies' }),
@@ -45,7 +45,7 @@ export const atlas = [
   },
   {
     id: 'rules',
-    title: 'Changing requests on the way',
+    title: 'Rules',
     say: 'Small changes without a program. If a rule can do it, you have less to maintain.',
     products: [
       P('Redirect Rules', '/rules/url-forwarding/', 'Sends visitors from an old address to a new one.', 'You moved a page, or `www` should lead to the name without it.', 'The answer depends on data. Then it is a Worker.', { words: '301 302 url forwarding moved' }),
@@ -60,7 +60,7 @@ export const atlas = [
   },
   {
     id: 'guard',
-    title: 'Keeping strangers out',
+    title: 'Security for your site',
     say: 'For sites that everybody may visit. For tools that only your team may visit, look further down.',
     products: [
       P('WAF', '/waf/', 'The guard at the door. Reads every request and stops those that look like an attack, or that match your own rules.', 'You have a site on the internet. The scanners come on the first day.', 'Never. But it is no excuse for code that trusts what it is sent.', { like: 'AWS WAF, ModSecurity', lesson: 'rules', words: 'firewall sql injection xss custom rules managed' }),
@@ -85,7 +85,7 @@ export const atlas = [
   },
   {
     id: 'code',
-    title: 'Running your code',
+    title: 'Code',
     say: 'Start with a Worker. Come here again when you know what it is missing.',
     products: [
       P('Workers', '/workers/', 'Your program, started in the city where the question arrives. No server to look after.', 'You write anything new: an API, a site, a small thing between two others.', 'It needs gigabytes of memory, a program written for Linux, or many minutes of pure calculation for one answer.', { like: 'AWS Lambda, Deno Deploy, Vercel Functions', lesson: 'worker', words: 'serverless function edge javascript typescript python' }),
@@ -109,7 +109,7 @@ export const atlas = [
   },
   {
     id: 'store',
-    title: 'Remembering things',
+    title: 'Storage and databases',
     say: 'The question is never “which is best?” but “who asks, how often, and does everybody have to agree?”',
     products: [
       P('KV', '/kv/', 'A list of names and values, copied to every city. Quick to read anywhere, up to a minute behind after a change.', 'Settings, translations, redirects: read all the time, changed now and then.', 'Two people may change it in the same second, or a counter. It will lose one of them.', { like: 'a read-only Redis near everybody', lesson: 'kv', words: 'key value config cache redis' }),
@@ -128,7 +128,7 @@ export const atlas = [
   },
   {
     id: 'mind',
-    title: 'Models and agents',
+    title: 'AI and agents',
     say: 'Begin with one question to one model. Most products need nothing further from this list.',
     products: [
       P('Workers AI', '/workers-ai/', 'Open models on Cloudflare’s own graphics cards, one line away from your Worker.', 'You want to sort, summarise, translate, transcribe, or search by meaning.', 'You need the very best model for hard thinking. Call that one, through AI Gateway.', { like: 'Amazon Bedrock, Replicate', lesson: 'ai', words: 'llm inference gpu llama whisper image generation' }),
@@ -145,7 +145,7 @@ export const atlas = [
   },
   {
     id: 'live',
-    title: 'Video and live sound',
+    title: 'Video and live media',
     say: 'Things that move while you watch them.',
     products: [
       P('Stream', '/stream/', 'You give it a video, it plays everywhere.', 'You have videos, recorded or live, and no wish to learn about codecs.', 'It is a ten second loop on the front page. Put that file in R2.', { like: 'Mux, Vimeo', words: 'video player live streaming hls encode' }),
@@ -157,7 +157,7 @@ export const atlas = [
   },
   {
     id: 'people',
-    title: 'Your own people and tools',
+    title: 'Zero Trust for your team',
     say: 'What used to be the office network and a VPN. Cloudflare sells it together as “Cloudflare One”, and the free plan is enough for a small team.',
     products: [
       P('Tunnel', '/tunnel/', 'A connection from the inside out. Your server calls Cloudflare, and nobody can knock on its door.', 'You have a server of your own, at home, in the office or in a cloud.', 'You have no server.', { like: 'ngrok, Tailscale Funnel', lesson: 'tunnel', words: 'cloudflared expose localhost home server private origin' }),
@@ -178,7 +178,7 @@ export const atlas = [
   },
   {
     id: 'network',
-    title: 'Whole networks',
+    title: 'Company networks',
     say: 'For companies that own networks, not only websites. If you are reading this to build an app, you can skip it with a good conscience.',
     products: [
       P('Magic Transit', '/magic-transit/', 'All traffic to your data center goes through Cloudflare first, whatever kind it is.', 'You own addresses and a building with machines in it, and it gets attacked.', 'You have a website.', { note: 'Enterprise', words: 'ddos bgp data center gre' }),
@@ -192,7 +192,7 @@ export const atlas = [
   },
   {
     id: 'run',
-    title: 'Keeping it running',
+    title: 'Operations and monitoring',
     say: 'Changing things without fear, and knowing what happened.',
     products: [
       P('Load Balancing', '/load-balancing/', 'Sends visitors to a server that works, and shares the work between several.', 'You have two servers, and one of them will stop some night.', 'You have one server, or only Workers. They need no such thing.', { note: 'costs extra', like: 'AWS ELB, HAProxy', lesson: 'failover', words: 'failover pool origin high availability' }),
@@ -217,7 +217,7 @@ export const atlas = [
   },
   {
     id: 'everybody',
-    title: 'For everybody, and for the curious',
+    title: 'Free for everybody',
     say: 'Free things for people without a website, and building blocks for privacy.',
     products: [
       P('1.1.1.1', '/1.1.1.1/', 'A phone book of the internet that you can use at home. It is quick, and it promises to forget what you asked.', 'You would rather not have your internet provider know every name you look up.', 'At work, where names inside the company come from the company’s own phone book.', { like: 'Google 8.8.8.8, Quad9', lesson: 'dns', words: 'resolver dns home family' }),

@@ -121,7 +121,7 @@ function Holds() {
     <section aria-labelledby="holds" className="flex min-w-0 flex-col gap-6 border-separator border-t pt-12">
       <h2 id="holds" className="type-heading">What holds what</h2>
       <Prose>{`${threats.length} things that happen to real sites. Each one comes from the left and goes on until something stops it. No column stops everything, and that is the most important thing on this page.`}</Prose>
-      <CheckboxGroup label="What do you have?" className="[&>div:last-child]:grid [&>div:last-child]:grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))]" items={HAVE.map((x: any) => ({ value: x.id, label: x.say }))} value={have} onValueChange={(v) => (own(v), store.set('have', v))} />
+      <CheckboxGroup label="What do you have?" className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-x-8 [&>div:first-child]:col-span-full" items={HAVE.map((x: any) => ({ value: x.id, label: x.say }))} value={have} onValueChange={(v) => (own(v), store.set('have', v))} />
       <Fieldset legend="Pick one wall. What does it hold?">
         <OneOf label="One wall" className="w-fit" items={[{ value: '', label: 'All' }, ...LAYERS.map((x: any) => ({ value: x.id, label: x.name }))]} value={layer} onChange={pick} />
       </Fieldset>

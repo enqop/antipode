@@ -1,24 +1,22 @@
 // Everything that Cloudflare offers, in the order in which a request meets it.
 
 import { Accordion } from '@/components/ui/accordion';
+import { Badge } from '@/components/ui/badge';
 import { Button, ButtonLink } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { PageHeader } from '@/components/ui/page-header';
-import { Play, Search } from 'lucide-react';
-import { Fragment, useEffect, useState } from 'react';
+import { Check, GraduationCap, Search, Play } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { alike, atlas, find, products } from '../content/atlas.js';
 import { diagrams } from '../content/diagrams.js';
 import { lesson } from '../content/curriculum.js';
 import { Diagram } from './diagram';
 import { Say } from './parts';
+import { progress } from './progress.js';
+import { GROUPS, ORDER, RequestMap } from './request-map';
 
 const TRY = ['S3', 'Kafka', 'captcha', 'VPN', 'wordpress', 'postgres', 'send email', 'feature flags'];
-
-/** Where the groups stand. The first row is the way of one request, from left to right. */
-const WAY = [['way-in', 'Finding you'], ['guard', 'The guards'], ['rules', 'Small changes'], ['fast', 'Copies'], ['code', 'Your code']];
-const BEHIND = [['store', 'Memory'], ['mind', 'Models'], ['live', 'Video']];
-const BESIDE = [['run', 'Keeping it running'], ['people', 'Your own team'], ['network', 'Whole networks'], ['everybody', 'For everybody']];
 
 const goTo = (id: string) => {
   const to = document.getElementById(`atlas-${id}`);
@@ -35,19 +33,27 @@ export function AtlasPage({ at }: { at?: string }) {
   }, []);
   return (
     <div className="page py-10 lg:py-14">
+      <div className="mb-8 grid grid-cols-1 items-start gap-x-14 gap-y-2 lg:grid-cols-2">
       <PageHeader title="Atlas" description={`${products.length} things that Cloudflare offers, each in plain words. Nobody needs all of them. Most sites need five.`} />
-      <div className="mb-8 flex max-w-2xl flex-col gap-3">
+      <div className="flex flex-col gap-3 lg:pt-2">
         <Field label="What are you looking for?"><Input type="search" leading={<Search />} value={text} onValueChange={search} placeholder="A name, a need, or what you use today" autoComplete="off" spellCheck={false} /></Field>
         <div className="flex flex-wrap gap-2">{TRY.map((t) => <Button key={t} size="sm" variant="secondary" onClick={() => search(t)}>{t}</Button>)}</div>
         <p role="status" className="text-muted-foreground empty:hidden">{!want ? '' : found.length ? `${found.length} ${found.length === 1 ? 'fits' : 'fit'}, the best first.` : 'Nothing fits. Try one word that says what you want to do.'}</p>
       </div>
-      <Map go={(id) => (search(''), requestAnimationFrame(() => goTo(id)))} />
+      </div>
+      <RequestMap go={(id) => (search(''), requestAnimationFrame(() => goTo(id)))} />
       {want ? found.length > 0 && <Entries key={want} list={found.slice(0, 24)} open={found[0].id} /> : (
         <>
-          {atlas.map((g) => (
+          {ORDER.map((id) => atlas.find((g) => g.id === id)!).map((g) => (
             <section key={g.id} id={`atlas-${g.id}`} aria-labelledby={`shelf-${g.id}`} className="scroll-mt-20 pt-10 pb-4">
-              <h2 id={`shelf-${g.id}`} tabIndex={-1} className="type-heading">{g.title}</h2>
-              <p className="measure mt-1.5 mb-5 text-muted-foreground">{g.say}</p>
+              <div className="mb-5 flex items-start gap-4">
+                <Tile id={g.id} />
+                <div className="min-w-0 flex-1">
+                  <h2 id={`shelf-${g.id}`} tabIndex={-1} className="type-heading">{g.title}</h2>
+                  <p className="measure mt-1 text-muted-foreground">{g.say}</p>
+                </div>
+                <span className="type-small mt-1.5 text-muted-foreground max-sm:hidden">{g.products.length} products</span>
+              </div>
               <Entries list={g.products} open={at} />
             </section>
           ))}
@@ -58,14 +64,23 @@ export function AtlasPage({ at }: { at?: string }) {
   );
 }
 
+const Tile = ({ id }: { id: string }) => {
+  const { icon: Icon, tone } = GROUPS[id]!;
+  return <span aria-hidden="true" className={`tile ${tone}`}><Icon /></span>;
+};
+
+/** A product with a lesson can be tried here. */
+const Try = ({ id }: { id: string }) => (progress.part(id) === 1 ? <Badge tone="success"><Check />Lesson done</Badge> : <Badge><GraduationCap />Has a lesson</Badge>);
+
 function Entries({ list, open }: { list: any[]; open?: string }) {
   return (
     <Accordion className="entries" defaultValue={open ? [open] : []} items={list.map((p) => ({
       value: p.id,
       title: (
-        <span id={`atlas-${p.id}`} className="grid flex-1 grid-cols-1 items-baseline gap-x-7 gap-y-0.5 md:grid-cols-[15.5rem_minmax(0,1fr)]">
+        <span id={`atlas-${p.id}`} className="grid flex-1 grid-cols-1 items-baseline gap-x-7 gap-y-0.5 md:grid-cols-[15.5rem_minmax(0,1fr)_auto]">
           <span className="type-subheading">{p.name}{p.note && <small className="type-caption block font-sans text-muted-foreground">{p.note}</small>}</span>
           <span className="measure font-normal"><Say>{p.is}</Say></span>
+          {p.lesson && <span className="mt-1.5 md:mt-0"><Try id={p.lesson} /></span>}
         </span>
       ),
       content: <Inside p={p} />,
@@ -90,25 +105,6 @@ function Inside({ p }: { p: any }) {
         <ButtonLink variant="ghost" href={`https://developers.cloudflare.com${p.docs}`} target="_blank" rel="noopener">Cloudflare’s documentation</ButtonLink>
       </div>
     </div>
-  );
-}
-
-const Arrow = () => <svg className="arrow" viewBox="0 0 22 12" aria-hidden="true"><path d="M1 6h18M14.5 1.5 20 6l-5.5 4.5" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" /></svg>;
-
-/** A cut through the planet: the visitor on the left, your own things on the right. */
-function Map({ go }: { go: (id: string) => void }) {
-  const place = ([id, short]: string[]) => (
-    <a key={id} className={`place pressable p-${id}`} href={`#atlas-${id}`} onClick={(e) => (e.preventDefault(), go(id))}><strong>{short}</strong><span>{atlas.find((g) => g.id === id)!.products.length}</span></a>
-  );
-  return (
-    <nav className="cut" aria-label="Where these things stand">
-      <div className="lane">
-        <span className="end">A visitor</span><Arrow />
-        {WAY.map((p) => <Fragment key={p[0]}>{place(p)}<Arrow /></Fragment>)}
-        <div className="behind">{BEHIND.map(place)}</div><Arrow /><span className="end">Your server, if you have one</span>
-      </div>
-      <div className="lane beside">{BESIDE.map(place)}</div>
-    </nav>
   );
 }
 
