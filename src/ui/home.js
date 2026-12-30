@@ -1,9 +1,77 @@
 import { h, svg, calm } from './dom.js';
 import { PlanetMap } from './planet.js';
 import { cities, colos, MOUNTAIN, nearest, roundTrip, LAST_MILE, km } from '../sim/geo.js';
+import { parts, lessons } from '../content/curriculum.js';
+import { progress } from './progress.js';
+import { constellation, pairs } from './sky.js';
+import { stage } from './stage.js';
+import { perform } from './runner.js';
+import { CHECKED, facts } from '../../facts/facts.js';
 
-/** The first thing anybody sees: the planet above the mountain, and it answers when touched. */
-export const homePage = () => poster();
+export const homePage = () => h('.home', poster(), demo(), sky(), rooms(), honest());
+
+/** A real step of a real lesson, small enough to understand without having read anything. */
+function demo() {
+  const right = stage();
+  const said = h('p.quiet', { 'aria-live': 'polite' });
+  let path = null;
+  const WORDS = {
+    '/photo?id=carina': 'Cloudflare does not know what this is. It could be different for everybody. So it asks the mountain, every single time, and the cable is full.',
+    '/photos/carina.jpg': 'The name ends in .jpg. Cloudflare takes that as a file that is the same for everybody, and keeps a copy in every city that has asked.',
+  };
+  const buttons = Object.keys(WORDS).map((p) => h('button', { type: 'button', 'aria-pressed': 'false', onclick: () => set(p) }, p));
+  const set = async (p, still) => {
+    path = p;
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.textContent === p)));
+    said.textContent = WORDS[p];
+    right.busy(true);
+    const result = await perform({ kind: 'step', lesson: 'cache', step: 1, knobs: { path: p } });
+    right.busy(false);
+    if (result.ok && path === p) right.show(result, { still });
+  };
+  right.reset({ views: ['planet', 'journey'], seconds: 7 });
+  const el = h('section.demo', h('.wrap.wide', h('.words',
+    h('h2', 'Change one thing. See what the planet does.'),
+    h('p', 'A photo of the Carina Nebula is suddenly famous. Forty people want to see it at the same moment, and there is one cable up to the mountain. Both addresses lead to the same photo.'),
+    h('.seg', { role: 'group', 'aria-label': 'The address of the photo' }, buttons), said,
+    h('p', 'Every lesson works like this. You feel a problem, you fix it in real code, you see what it costs, and then you try to break it. ', h('a', { href: '#cache' }, 'This one is from “The photo everyone wants”.'))), right.el));
+  new IntersectionObserver((seen, watch) => {
+    if (!seen.some((s) => s.isIntersecting)) return;
+    watch.disconnect();
+    if (!path) set('/photo?id=carina');
+  }, { threshold: 0.25 }).observe(el);
+  return el;
+}
+
+/** Eight constellations: the way from the first question to a site that runs for real. */
+function sky() {
+  const next = progress.next();
+  const begun = lessons.some((l) => progress.part(l.id));
+  return h('section.heaven', pairs(h('.wrap.wide',
+    h('h2', 'From “what is a server?” to the night when everything happens at once'),
+    h('p.lead', `${lessons.length} lessons in eight constellations. Each is about seven minutes long, and each belongs to the same story: a small observatory in the desert that the whole world wants to visit.`),
+    h('ol.constellations', parts.map((p) => h('li', constellation(p), h('h3', p.title), h('p', p.say)))),
+    h('p', h('a.btn', { href: begun && next ? `#${next.id}` : '#lessons' }, begun && next ? `Go on with “${next.title}”` : 'See the lessons')))));
+}
+
+const rooms = () => h('section.rooms', h('.wrap', h('h2', 'When you do not need a lesson'), h('dl',
+  [['atlas', 'Atlas', 'Everything that Cloudflare offers, in plain words: what it is, when you would want it, what it replaces, and when to leave it alone.'],
+    ['errors', 'Errors', 'You see “522” on your screen, and people are waiting. Cause it here on purpose, watch what happens, and see how it is repaired.'],
+    ['playground', 'Playground', 'An empty planet, a Worker, and every tool from the lessons. Build your own night, and send somebody the link.'],
+    ['claude', 'Claude', 'This repository teaches Claude Code how to be your mentor, your architect, and the person who tries to break what you have built.']]
+    .map(([id, name, say]) => h('div', h('dt', h('a', { href: `#${id}` }, name)), h('dd', say))))));
+
+const honest = () => h('section.honest', h('.wrap',
+  h('h2', 'What is real here, and what is not'),
+  h('.pair',
+    h('div', h('h3', 'Real'), h('ul',
+      h('li', 'The code. What you write is JavaScript for Cloudflare Workers, and it runs, here in your browser.'),
+      h('li', 'The settings. The `wrangler.jsonc` and the Terraform files work on a real account.'.replaceAll('`', '')),
+      h('li', 'The rules, limits and prices. ', h('a', { href: '#facts' }, `All ${Object.keys(facts).length} numbers`), ` lead to the page of Cloudflare’s documentation that says so. Last compared on ${new Date(`${CHECKED}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}.`))),
+    h('div', h('h3', 'Made up'), h('ul',
+      h('li', 'The planet. Distances are right, but the network between them is a model. Real networks are less regular, and more surprising.'),
+      h('li', 'The time. A night takes a few seconds, and the same night always goes the same way.'),
+      h('li', 'The language model. It follows simple rules, so that lessons about it are not a matter of luck.'))))));
 
 export function poster() {
   const canvas = h('canvas', { 'aria-label': 'A map of the world. Press a place to ask the observatory for a page from there.', role: 'img' });
