@@ -48,8 +48,9 @@ function layout(d: any, way: any, width: number, small: boolean) {
   const bowed = (row: number) => bows.some((s: any) => { const [a, b] = [spot(d.at[s.from]), spot(d.at[s.to])]; return a[1] === b[1] && a[1] === row; });
   const last = rows - 1;
   const under = (row: number) => row === last && row > 0; // the lowest row has its arcs below
-  const top = !small && bowed(0) && !under(0) ? 88 : small ? 4 : 20;
-  const bottom = last && bowed(last) ? 84 : small ? 4 : 16;
+  const busy = !small && rows === 1 && way.steps.length > 4 && d.parts.length === 2; // several words above and below one arrow
+  const top = busy ? 48 : !small && bowed(0) && !under(0) ? 88 : small ? 4 : 20;
+  const bottom = busy ? 48 : last && bowed(last) ? 84 : small ? 4 : 16;
   const left = bows.some((s: any) => { const [a, b] = [spot(d.at[s.from]), spot(d.at[s.to])]; return a[0] === b[0] && !a[0]; }) && cols > 1 ? 40 : 0;
   const full = Math.max(width, cols * 104 + left); // a phone can push the picture to the side
   const w = Math.min(full, cols * (cols < 3 ? 400 : 330)) - left;
@@ -140,7 +141,7 @@ const PLACE: Record<Drawn['side'], (p: P, room: number) => CSSProperties> = {
   left: ([x, y], room) => ({ left: x - 15, top: y, maxWidth: Math.min(room, 180), translate: '-100% -50%', textAlign: 'right' }),
 };
 
-const up = (s: string) => s.replace(/^(?!https?\b|npm |fetch|get\(|put\(|workers\.|id=)[a-z]/, (c) => c.toUpperCase());
+const up = (s: string) => s.replace(/^(?!https?\b|npm |fetch|get\(|put\(|workers\.)[a-z]/, (c) => c.toUpperCase());
 
 /** Only the picture. `at` is the step that is shown, counted from 0. Without it, all of them are. */
 export function Picture({ d, way, at, small = false, label }: { d: any; way: any; at?: number | null; small?: boolean; label: string }) {
@@ -174,11 +175,18 @@ export function Picture({ d, way, at, small = false, label }: { d: any; way: any
           {l.arrows.map((a, i) => {
             const live = at != null && a.steps.includes(at);
             const dim = at != null && !live;
-            const words = live ? up(way.steps[at!].label) : [...new Set(a.steps.map((n) => up(way.steps[n].label)).filter(Boolean))].join(' · ');
+            // Several steps on one arrow: each has its own line, with its number, so that nobody reads them as one sentence.
+            const said = a.steps.filter((n) => way.steps[n].label);
+            // Without the room for that, only the numbers are there, and the words of the step that is shown.
+            const several = new Set(said.map((n) => way.steps[n].label)).size > 1;
+            const lines = several && !small && !l.quiet && a.room >= 145;
+            const words = lines
+              ? said.map((n) => <span key={n} className={cn('line', n === at && 'live', live && n !== at && 'dim')}><b className={cn(n === at && 'live')}>{n + 1}</b>{up(way.steps[n].label)}</span>)
+              : several && !live ? '' : up(way.steps[live ? at! : said[0] ?? a.steps[0]].label);
             return (
               <div key={i} aria-hidden="true" className={cn('mark', live && 'live', dim && 'dim')}>
                 {live && !a.stopped && <i className="runner" style={{ offsetPath: `path("${path(a.curve)}")` }} />}
-                {!small && a.steps.map((n, k) => <b key={n} className={cn(n === at && 'live')} style={{ left: a.mid[0] + (Math.abs(a.angle) < 45 || Math.abs(a.angle) > 135 ? (k - (a.steps.length - 1) / 2) * 23 : 0), top: a.mid[1] + (Math.abs(a.angle) >= 45 && Math.abs(a.angle) <= 135 ? (k - (a.steps.length - 1) / 2) * 23 : 0) }}>{n + 1}</b>)}
+                {!small && (lines ? a.steps.filter((n) => !said.includes(n)) : a.steps).map((n, k) => <b key={n} className={cn(n === at && 'live')} style={{ left: a.mid[0] + (Math.abs(a.angle) < 45 || Math.abs(a.angle) > 135 ? (k - (a.steps.length - 1) / 2) * 23 : 0), top: a.mid[1] + (Math.abs(a.angle) >= 45 && Math.abs(a.angle) <= 135 ? (k - (a.steps.length - 1) / 2) * 23 : 0) }}>{n + 1}</b>)}
                 {a.stopped && <em style={{ left: a.tail[0], top: a.tail[1] }}><I.X /></em>}
                 {words && a.room >= 44 && (!l.quiet || live) && <span style={small ? { ...PLACE[a.side](a.words, a.room), ...(a.side === 'up' ? { top: a.mid[1] - 4 } : a.side === 'right' ? { left: a.mid[0] + 7 } : a.side === 'left' ? { left: a.mid[0] - 7 } : {}) } : PLACE[a.side](a.words, a.room)}>{words}</span>}
               </div>
@@ -242,6 +250,7 @@ export function Diagram({ of, title, names, as: As = 'h2', way: chosen, onWay, c
           <ol className={cn('grid grid-cols-1 gap-1', !beside && 'md:grid-cols-2 xl:grid-cols-3')}>
             {way.steps.map((s: any, i: number) => (
               <li key={`${n} ${i}`}>
+                {s.group && <p className={cn('type-small px-3 pb-1 text-muted-foreground', i > 0 && 'pt-3')}>{s.group}</p>}
                 <Button variant="ghost" aria-pressed={i === at} onClick={() => (play(false), go(i === at ? null : i))}
                   className={cn('diagram-step h-auto min-h-11 w-full items-start justify-start gap-3 whitespace-normal rounded-field px-3 py-2 text-start font-normal', i === at && 'bg-accent')}>
                   <b aria-hidden="true" className={cn(i === at && 'live', s.stopped && 'stopped')}>{i + 1}</b>

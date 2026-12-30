@@ -14,6 +14,8 @@
 .diagram b.live, .diagram-step b.live { background: var(--signal); color: var(--signal-foreground); }
 .diagram em { position: absolute; translate: -50% -50%; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; corner-shape: round; background: var(--ember); color: var(--card); } .diagram em svg { position: static !important; width: 15px; height: 15px; stroke-width: 3; }
 .diagram .mark > span { position: absolute; z-index: 1; width: max-content; font: 500 .8125rem/1.2 var(--text); color: var(--foreground); background: color-mix(in srgb, var(--card) 88%, transparent); border-radius: .3rem; padding: 0 .2rem; min-width: min-content; text-wrap: balance; pointer-events: none; }
+.diagram .mark .line { display: flex; align-items: center; gap: .35rem; padding: .1rem 0; text-align: start; transition: opacity .2s; } .diagram .mark .line.dim { opacity: .45; }
+.diagram .mark .line b { position: static; translate: none; box-shadow: none; width: 18px; height: 18px; font-size: .7rem; }
 .diagram.small .mark > span { font-size: .75rem; color: var(--muted-foreground); }
 .diagram .runner { position: absolute; width: 11px; height: 11px; border-radius: 50%; corner-shape: round; background: var(--signal); box-shadow: 0 0 0 4px color-mix(in srgb, var(--signal) 30%, transparent); offset-rotate: 0deg; animation: runner 1.3s cubic-bezier(.5, 0, .4, 1) infinite; }
 @media (prefers-reduced-motion: reduce) { .diagram .runner { display: none; } }
