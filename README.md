@@ -209,6 +209,6 @@ What that does is the lesson “The parts that never change”.
 
 Found something that is wrong, or that you did not understand? Both are bugs. [CONTRIBUTING.md](CONTRIBUTING.md) says how to change a lesson, add one, or repair a number that has changed.
 
-Antipode is an independent project. It is not made, endorsed or checked by Cloudflare. The names of the products belong to their owners. [MIT license](LICENSE). The database is [SQLite](vendor/sqlite.LICENSE), the map is from [Natural Earth](https://www.naturalearthdata.com), the look comes from the design system [Enqop UI](https://github.com/enqop/ui), and the typefaces are [Jost, Atkinson Hyperlegible Next and Atkinson Hyperlegible Mono](assets/fonts/README.md).
+Antipode is an independent project. It is not made, endorsed or checked by Cloudflare. The names of the products belong to their owners. [MIT license](LICENSE). The database is [SQLite](vendor/sqlite.LICENSE), the map is from [Natural Earth](https://www.naturalearthdata.com), the look comes from the design system [Livery](https://github.com/enqop/livery), and the typefaces are [Jost, Atkinson Hyperlegible Next and Atkinson Hyperlegible Mono](assets/fonts/README.md).
 
 *The antipode is the point on exactly the other side of the planet. For this observatory in Chile it is in the south of China, 20,000 kilometers away. Light in a cable needs a tenth of a second to get there, and nobody can make it faster. Everything here is about not having to go that far.*

@@ -4,21 +4,21 @@
  * the tokens, our own theme, and the rules that mark what is current and what can be pressed. They come from the
  * package word for word. HERE below says which of our elements get which rule.
  *
- *   git clone https://github.com/enqop/ui && cd ui && bun install && bun run build
+ *   git clone https://github.com/enqop/livery && cd livery && bun install && bun run build
  *   node tools/make-design.mjs <that folder>
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const from = resolve(process.argv[2] ?? '../ui');
+const from = resolve(process.argv[2] ?? '../livery');
 const { createTheme, checkTheme, readTokens, recipes } = await import(pathToFileURL(join(from, 'dist/theme/index.js')));
 const { version } = JSON.parse(readFileSync(join(from, 'package.json')));
 const read = (name) => readFileSync(join(from, 'src/styles', name), 'utf8');
 
 /** What the design system is called, and where it lives. Change it here if that changes. */
-const SYSTEM = 'Enqop UI';
-const HOME = 'https://github.com/enqop/ui';
+const SYSTEM = 'Livery';
+const HOME = 'https://github.com/enqop/livery';
 
 /** Our theme: the blue of the hour after sunset, and the amber of a lantern for "you are here". */
 export const THEME = {
