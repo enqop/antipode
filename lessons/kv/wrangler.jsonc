@@ -1,0 +1,9 @@
+{
+  "name": "quieto",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  // From here on, the code can use env.NOTICES.
+  "kv_namespaces": [
+    { "binding": "NOTICES", "id": "3b1f0c7a9d2e4f6a8b0c1d2e3f4a5b6c" }
+  ]
+}

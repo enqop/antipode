@@ -1,0 +1,12 @@
+{
+  "name": "quieto",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "catalog",
+      "database_id": "7c1e0b52-9f0d-4b1c-a6a1-0c5b1d1e2f3a"
+    }
+  ]
+}

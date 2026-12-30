@@ -156,13 +156,14 @@ export function statements(sql) {
     if (/^begin$/i.test(t.text) && /create\s+trigger/i.test(text)) deep++;
     if (/^end$/i.test(t.text) && deep) deep--;
     if (t.text === ';' && !deep) {
-      if (text.trim()) out.push(text.trim());
+      if (says(text)) out.push(text.trim());
       text = '';
     } else text += t.text;
   }
-  if (text.trim()) out.push(text.trim());
+  if (says(text)) out.push(text.trim());
   return out;
 }
+const says = (text) => text.replace(/\/\*[\s\S]*?\*\//g, '').trim() !== '';
 
 /** The JavaScript tokenizer reads SQL too, once its comments look like ours. */
 const words = (sql) => tokenize(sql.replace(/--([^\n]*)/g, (_, c) => `/*${c.replace(/\*\//g, '')}*/`));

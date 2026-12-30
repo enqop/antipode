@@ -1,0 +1,9 @@
+{
+  "name": "quieto",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "kv_namespaces": [{ "binding": "KV", "id": "3b1f0c7a9d2e4f6a8b0c1d2e3f4a5b6c" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "quieto", "database_id": "7c1e0b52-9f0d-4b1c-a6a1-0c5b1d1e2f3a" }],
+  "durable_objects": { "bindings": [{ "name": "TONIGHT", "class_name": "Tonight" }] },
+  "exports": { "Tonight": { "type": "durable-object", "storage": "sqlite" } }
+}

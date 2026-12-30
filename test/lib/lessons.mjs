@@ -4,13 +4,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdir } from 'node:fs/promises';
-import { loadLesson, perform, filesAt } from '../src/lesson.js';
-import { lessons } from '../src/content/curriculum.js';
-import { glossary } from '../src/content/glossary.js';
-import { facts } from '../facts/facts.js';
+import { loadLesson, perform, filesAt } from '../../src/lesson.js';
+import { lessons } from '../../src/content/curriculum.js';
+import { glossary } from '../../src/content/glossary.js';
+import { facts } from '../../facts/facts.js';
 
 const VIEWS = ['planet', 'journey', 'answers', 'load', 'gates', 'rows', 'lanes', 'bill', 'logs', 'vectors'];
-const made = (await readdir(new URL('../lessons/', import.meta.url), { withFileTypes: true })).filter((d) => d.isDirectory()).map((d) => d.name);
+const made = (await readdir(new URL('../../lessons/', import.meta.url), { withFileTypes: true })).filter((d) => d.isDirectory()).map((d) => d.name);
 
 /** All combinations of the knobs, but not more than fifty. */
 function* settings(step) {
@@ -27,7 +27,11 @@ function words(x, path = '') {
   } else if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) words(v, `${path}.${k}`);
 }
 
-for (const l of lessons.filter((x) => made.includes(x.id))) {
+/** The lessons are split over several files, because Node runs files side by side. */
+export const check = (part, parts) => {
+  for (const l of lessons.filter((x) => made.includes(x.id)).filter((_, i) => i % parts === part)) one(l);
+};
+const one = (l) =>
   test(`${l.id}: ${l.title}`, async (t) => {
     const lesson = await loadLesson(l.id);
     assert.equal(lesson.id, l.id);
@@ -38,8 +42,9 @@ for (const l of lessons.filter((x) => made.includes(x.id))) {
     for (const [i, s] of lesson.steps.entries()) {
       await t.test(s.title, async () => {
         for (const v of s.views ?? []) assert.ok(VIEWS.includes(v), `no view ${v}`);
-        assert.ok(s.scene || s.choose || s.alone, 'nothing to do');
+        assert.ok(s.scene || s.choose || s.sort, 'nothing to do');
         if (s.choose) assert.ok(s.choose.options.some((o) => o.good === true));
+        for (const x of s.sort?.items ?? []) for (const [id] of s.sort.bins) assert.ok(x.why[id] ?? x.also?.[id], `${x.say}: no reason for ${id}`);
         await filesAt(lesson, i, true);
         if (!s.scene) return;
         const start = await perform({ id: l.id, step: i });
@@ -70,4 +75,3 @@ for (const l of lessons.filter((x) => made.includes(x.id))) {
       });
     }
   });
-}

@@ -22,7 +22,7 @@ export function rowsView(host, report, { rows = 400 } = {}) {
     const order = [];
     for (let k = 0; k < Math.min(lit, shown); k++) order.push(jump ? (k * 37 + 113) % shown : k);
     order.forEach((i, k) => cells.push([grid.children[i], q, k / Math.max(1, order.length)]));
-    return h('.query', h('code.sql', q.sql), grid, h('p.small', h('strong', `${q.read.toLocaleString('en')} rows read`), `, ${q.returned.toLocaleString('en')} returned${q.written ? `, ${q.written} written` : ''}. `, h('span.quiet', [q.plan].flat().map((p) => p?.detail ?? p).filter(Boolean).join('; '))));
+    return h('.query', h('code.sql', q.sql), grid, h('p.small', h('strong', `${q.read.toLocaleString('en')} rows read`), `, ${q.returned.toLocaleString('en')} returned${q.written ? `, ${q.written} written` : ''}. `, h('span.quiet', [q.plan].flat().map((p) => (p?.how === 'scan' ? 'It looked at the whole table.' : p?.how ? `It used the index ${p.index ?? ''}.`.replace(' .', '.') : '')).filter(Boolean).join(' '))));
   }));
   return { draw: (t) => cells.forEach(([el, q, f]) => el.classList.toggle('on', t >= q.start + (q.end - q.start) * f)) };
 }

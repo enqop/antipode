@@ -1,0 +1,9 @@
+{
+  "name": "quieto",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "hyperdrive": [
+    { "binding": "ARCHIVE", "id": "9a7b1c3d5e7f4a2b8c6d0e1f2a3b4c5d" }
+  ]
+}

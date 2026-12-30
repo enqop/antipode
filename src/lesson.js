@@ -70,7 +70,7 @@ export async function perform({ id, step, files, knobs }) {
   const lesson = await loadLesson(id);
   const s = lesson.steps[step];
   const k = { ...knobsOf(s), ...knobs };
-  files = { ...(await filesAt(lesson, step)), ...files };
+  files = files ? { ...(await filesAt(lesson, step)), ...files } : turnKnobs(s, await filesAt(lesson, step), k);
   const scene = await s.scene({ k, files });
   const report = await run({ seed: 5, files: scene.files === undefined ? files : undefined, ...scene });
   if (!report.ok) return { ok: false, mistake: report.mistake };

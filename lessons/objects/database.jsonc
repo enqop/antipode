@@ -1,0 +1,8 @@
+{
+  "name": "quieto",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "d1_databases": [
+    { "binding": "DB", "database_name": "bookings", "database_id": "5d0b8c11-7a55-4f0e-8a6b-93a3c5b1d2e4" }
+  ]
+}

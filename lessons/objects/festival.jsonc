@@ -1,0 +1,11 @@
+{
+  "name": "quieto",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "durable_objects": {
+    "bindings": [{ "name": "NIGHT", "class_name": "Night" }]
+  },
+  "exports": {
+    "Night": { "type": "durable-object", "storage": "sqlite" }
+  }
+}

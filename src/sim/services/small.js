@@ -137,7 +137,8 @@ export class Postgres {
         // TCP, TLS and the login of Postgres: seven round trips to the database.
         await inv.pay();
         const span = inv.trace.open('pg', 'connect to the database', { at: inv.at.id, to: pg.at.id, note: '7 round trips' });
-        await planet.sleep(7 * roundTrip(inv.at, pg.at));
+        const trip = roundTrip(inv.at, pg.at);
+        await planet.sleep(4 * trip);
         if (pg.open >= pg.connections) {
           pg.refused++;
           inv.trace.close(span, { failed: 'too many clients' });
@@ -146,6 +147,8 @@ export class Postgres {
         pg.open++;
         pg.most = Math.max(pg.most, pg.open);
         this.opened = true;
+        // The place is taken from now on, although nothing has been asked yet.
+        await planet.sleep(3 * trip);
         inv.trace.close(span);
       }
       async query(sql, params = []) {
@@ -173,8 +176,10 @@ export class Postgres {
         });
       }
       async end() {
-        if (this.opened) pg.open--;
+        if (!this.opened) return;
         this.opened = false;
+        await planet.sleep(roundTrip(planet.clock.owner?.at ?? pg.at, pg.at) / 2);
+        pg.open--;
       }
     };
   }

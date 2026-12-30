@@ -1,0 +1,1 @@
+-- Make a sorted list of all names, so that nobody has to look at every star.

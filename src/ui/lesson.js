@@ -41,7 +41,7 @@ export async function lessonPage(id) {
       h('li', h('button', { type: 'button', class: i < (progress.of(id).reached ?? 0) || progress.of(id).finished ? 'seen' : '', 'aria-current': i === at ? 'step' : null, 'aria-label': `${i + 1} of ${steps.length + 1}: ${s.title}`, title: s.title, onclick: () => go(i) }))));
     back.style.visibility = at ? '' : 'hidden';
     next.replaceChildren(...(at === last ? [following ? `Next: ${following.title}` : 'All lessons', icon('next')] : ['Next', icon('next')]));
-    grid.classList.toggle('alone', at === last || Boolean(steps[at]?.alone));
+    grid.classList.toggle('alone', at === last || !steps[at].scene);
     if (at === last) (right.reset({ none: true }), words.replaceChildren(...ending(lesson)));
     else await step(steps[at], mine);
     if (focus) {
@@ -91,7 +91,7 @@ export async function lessonPage(id) {
           reveal?.(result);
           if (result.goal) {
             verdict.className = `verdict ${result.goal.met ? 'met' : ''}`;
-            verdict.replaceChildren(...(result.goal.met ? [icon('check'), h('span', { html: inline(s.goal.met ?? 'That works. The goal is reached.') })] : quick && !tries ? [] : [h('span', { html: inline(result.goal.why) })]));
+            verdict.replaceChildren(...(result.goal.met ? [icon('check'), h('span', { html: inline(s.goal.met ?? 'That works. The goal is reached.') }, s.because ? h('span.and', { html: inline(s.because) }) : null)] : quick && !tries ? [] : [h('span', { html: inline(result.goal.why) })]));
             if (result.goal.met) (progress.save(id, { solved: { ...progress.of(id).solved, [i]: true } }), meteor());
             help?.(result.goal.met);
           }
@@ -128,6 +128,7 @@ export async function lessonPage(id) {
     }
 
     if (s.choose) parts.push(choice(s.choose));
+    if (s.sort) parts.push(sorting(s.sort));
 
     const paths = s.show ?? Object.keys(files);
     if (paths.length && s.show !== null && Object.keys(files).length) {
@@ -155,6 +156,7 @@ export async function lessonPage(id) {
     if (code) parts.push(code.el);
 
     if (s.goal || (s.scene && !s.guess && !s.knobs)) {
+      const edits = s.goal && code && !s.locked;
       const hints = h('.hints');
       const more = s.hints?.length ? h('button.btn.plain', { type: 'button', onclick: () => {
         if (hinted < s.hints.length) hints.append(h('p.hintline', { html: inline(s.hints[hinted++]) }));
@@ -164,14 +166,14 @@ export async function lessonPage(id) {
         const solved = await filesAt(lesson, i, true);
         code.replace(solved);
         for (const p of Object.keys(solved)) if (solved[p] !== base[p]) keep(p, solved[p]);
-        hints.append(h('p.hintline', { html: inline(s.because ?? 'This is one way to do it. The changed lines are marked. Read them before you go on.') }));
+        hints.append(h('p.hintline', { html: 'This is one way to do it. The changed lines are marked. Read them before you go on.' }));
         solve.remove();
         run();
       } }, 'Show me the solution') : null;
       help = (met) => met && (more?.remove(), solve?.remove());
       parts.push(h('.actions',
-        h('button.btn', { class: s.goal && code ? 'hot' : '', type: 'button', onclick: () => run() }, icon('play'), s.run ?? (s.goal && code ? 'Deploy to the planet' : 'Play it again')),
-        s.goal && code ? h('button.btn.plain', { type: 'button', onclick: () => (forget(), code.replace({ ...base }, { mark: false }), run({ quick: true })) }, 'Start over') : null,
+        h('button.btn', { class: edits ? 'hot' : '', type: 'button', onclick: () => run() }, icon('play'), s.run ?? (edits ? 'Deploy to the planet' : 'Play it again')),
+        edits ? h('button.btn.plain', { type: 'button', onclick: () => (forget(), code.replace({ ...base }, { mark: false }), run({ quick: true })) }, 'Start over') : null,
         more ?? solve), hints);
     }
     if (s.goal || s.break || s.knobs || s.scene) parts.push(verdict);
@@ -204,6 +206,27 @@ function choice({ ask, options, note }) {
     return [b, why];
   });
   return h('fieldset.guess', h('legend', ask), list, note ? h('p.quiet.small', { html: inline(note) }) : null);
+}
+
+/** Eight things, four shelves. Every choice gets a reason, also the wrong ones. */
+function sorting({ bins, items }) {
+  const count = h('p.quiet.small', { role: 'status' });
+  const done = new Set();
+  const say = () => (count.textContent = `${done.size} of ${items.length} found their place.`);
+  const list = items.map((item, i) => {
+    const why = h('p.why', { hidden: true });
+    const buttons = bins.map(([id, label]) => h('button', { type: 'button', 'aria-pressed': 'false', onclick: (e) => {
+      const verdict = id === item.best ? 'right' : item.also?.[id] ? 'almost' : 'wrong';
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === e.currentTarget)));
+      e.currentTarget.className = verdict;
+      why.hidden = false;
+      why.innerHTML = `<strong>${verdict === 'right' ? 'Yes. ' : verdict === 'almost' ? 'That works, too. ' : 'Not the best place. '}</strong>${inline(item.also?.[id] ?? item.why[id])}`;
+      if (verdict !== 'wrong') (done.add(i), say());
+    } }, label));
+    return h('li', h('p', { id: `sort-${i}` }, item.say), h('.seg', { role: 'group', 'aria-labelledby': `sort-${i}` }, buttons), why);
+  });
+  say();
+  return h('.sorting', h('ol', list), count);
 }
 
 function knob(k, change) {
@@ -265,7 +288,7 @@ function ending(lesson) {
       const f = fact(n);
       return h('li', f.say, ' ', h('a.source', { href: link(f), target: '_blank', rel: 'noopener', 'aria-label': 'Source: Cloudflare’s documentation' }, 'docs'));
     }))) : null,
-    e.real ? h('div', h('h3', 'On your own account'), h('.prose', { html: md(e.real.say) }), (e.real.files ?? []).map(([name, text]) => listing(name, text)), e.real.after ? h('.prose', { html: md(e.real.after) }) : null) : null,
+    e.real ? h('div', h('h3', e.real.title ?? 'On your own account'), h('.prose', { html: md(e.real.say) }), (e.real.files ?? []).map(([name, text]) => listing(name, text)), e.real.after ? h('.prose', { html: md(e.real.after) }) : null) : null,
     questions.length ? h('div', h('h3', 'Do you remember?'), questions) : null,
     e.connects ? h('div', h('h3', 'How it connects'), h('.prose', { html: md(e.connects) })) : null,
     e.ask ? h('div', h('h3', 'Ask Claude Code'), h('p', 'In the folder of this repository, the mentor knows this lesson. Try:'), listing('', e.ask, { label: null })) : null,
