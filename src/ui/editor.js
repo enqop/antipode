@@ -23,6 +23,7 @@ export function paint(path, text) {
   const rules = /\.(jsonc?|tf|hcl)$/.test(path)
     ? /(\/\/[^\n]*|#[^\n]*)|("(?:[^"\\\n]|\\.)*")(\s*:)?|\b(true|false|null|resource|variable|provider|data|output)\b|\b(\d[\d_.]*)\b/g
     : /(#[^\n]*|(?<=^|\n)--[^\n]*|(?<=;\s*)--[^\n]*)|("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')()|\b(SELECT|FROM|WHERE|INSERT|INTO|VALUES|CREATE|TABLE|INDEX|ON|UPDATE|SET|DELETE|ORDER|BY|LIMIT|AND|OR|npx|npm|curl)\b|\b(\d[\d_.]*)\b/g;
+  if (/\.ya?ml$|npmrc$/.test(path)) return settings(text);
   const out = [];
   let at = 0;
   for (const m of text.matchAll(rules)) {
@@ -31,6 +32,18 @@ export function paint(path, text) {
     else if (m[2]) out.push(span(m[3] ? 'c-key' : 'c-str', m[2]), m[3] ?? '');
     else if (m[4]) out.push(span('c-key', m[4]));
     else out.push(span('c-num', m[5]));
+    at = m.index + m[0].length;
+  }
+  out.push(text.slice(at));
+  return out;
+}
+
+/** Workflow files and .npmrc: a name, then a value, and comments behind a #. */
+function settings(text) {
+  const out = [];
+  let at = 0;
+  for (const m of text.matchAll(/((?:^|(?<=\s))#[^\n]*)|('[^'\n]*'|"[^"\n]*")|((?<=^|\n|[\s{-])[\w.-]+(?:\[\])?(?=:(?:\s|$)|=))/g)) {
+    out.push(text.slice(at, m.index), span(m[1] ? 'c-com' : m[2] ? 'c-str' : 'c-key', m[0]));
     at = m.index + m[0].length;
   }
   out.push(text.slice(at));

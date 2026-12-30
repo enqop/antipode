@@ -50,7 +50,7 @@ export async function open(visitor, path, init) {
   const url = `https://${main.trace.host}${main.trace.path}`;
   const csp = policy(main.headers.get?.('content-security-policy'));
   const html = main.text;
-  const seen = { at: planet.now, who: visitor.name, url, status: main.status, blocks: [], said: [] };
+  const seen = { at: planet.now, who: visitor.name, url, status: main.status, blocks: [], said: [], sent: [] };
   (planet.screens ??= []).push(seen);
   const block = (kind, what) => void seen.said.push({ kind, what: what === 'inline' ? 'a script inside the page' : what });
   /** What the page itself asks for. The browser says no before anything leaves the computer. */
@@ -90,6 +90,8 @@ export async function open(visitor, path, init) {
   const form = { addEventListener: (type, fn) => type === 'submit' && listeners.push(fn), elements: fields };
   const send = (to, options = {}) => get('connect-src', to, { ...options, body: options.body instanceof Form ? new URLSearchParams([...options.body]).toString() : options.body }).then((r) => {
     if (!r) throw new TypeError('Failed to fetch');
+    const host = new URL(to, url).hostname;
+    if (host !== new URL(url).hostname) seen.sent.push({ at: r.trace.start, to: host });
     return { ok: r.ok, status: r.status, text: async () => r.text, json: async () => r.json() };
   });
   class Form {
@@ -108,7 +110,7 @@ export async function open(visitor, path, init) {
     }
   }
   const world = {
-    $turn: planet.turn, document: { querySelector: (q) => (/form/.test(q) ? form : null), cookie: '' }, location: new URL(url), FormData: Form, fetch: send,
+    $turn: planet.turn, document: { querySelector: (q) => (/form/.test(q) && /<form\b/i.test(html) ? form : null), cookie: '', body: { append: (...t) => void seen.blocks.push(...t.map((text) => ({ kind: 'bubble', text: String(text) }))) } }, location: new URL(url), FormData: Form, fetch: send,
     navigator: { sendBeacon: (to, body) => (send(to, { method: 'POST', body }).catch(() => {}), true) }, console: { log() {}, warn() {}, error() {} },
   };
   await Promise.all(later);
@@ -135,6 +137,7 @@ export async function open(visitor, path, init) {
     /** Fill in the form and send it. The scripts of the page hear about it first. */
     async submit(values, { to } = {}) {
       Object.assign(fields, values);
+      seen.typed = { at: planet.now, values };
       const waiting = listeners.map((fn) => fn({ preventDefault() {}, target: form }));
       await Promise.allSettled(waiting);
       const action = to ?? attribute(/<form\b[^>]*>/i.exec(html)?.[0] ?? '', 'action') ?? url;

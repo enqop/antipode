@@ -1,0 +1,13 @@
+{
+  "name": "quieto",
+  "private": true,
+  "dependencies": {
+    "moon-phase": "^1.4.0",
+    "night-login": "^3.2.1",
+    "seat-map": "^2.1.0"
+  },
+  "devDependencies": {
+    "vitest": "^4.0.0",
+    "wrangler": "^4.177.0"
+  }
+}

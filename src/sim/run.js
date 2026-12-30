@@ -16,6 +16,7 @@ import { bill } from './bill.js';
 import { place, MOUNTAIN } from './geo.js';
 import { arrive, lookup } from './mail.js';
 import { Account } from './account.js';
+import { build as buildAll } from './ci.js';
 
 const DOMAIN = 'quieto.example';
 
@@ -238,6 +239,8 @@ function hands(world) {
      * gets a certificate for exactly this name.
      */
     certificates: () => [zone.name, `*.${zone.name}`, ...(zone.routes ?? []).filter((r) => r.own).map((r) => r.pattern.split('/')[0])],
+    /** The computer that builds and publishes begins its work. */
+    build: (options) => buildAll(world, options),
     /** A letter arrives. Other people's DNS is in scene.txt. */
     letter(l) {
       const r = { at: planet.now, ...arrive(l, lookup(zone, world.scene.txt)) };
@@ -320,7 +323,7 @@ function report(world, scene) {
   return {
     ok: true,
     start: planet.start,
-    end: Math.max(scene.show ?? 0, ...(world.letters ?? []).map((l) => l.at + 400), ...visits.map((v) => v.end ?? 0), ...jobs.map((j) => j.end ?? 0), scene.for ?? 0),
+    end: Math.max(scene.show ?? 0, ...(world.letters ?? []).map((l) => l.at + 400), ...visits.map((v) => v.end ?? 0), ...jobs.map((j) => j.end ?? 0), ...(world.builds ?? []).map((b) => (b.end ?? 0) + 500), scene.for ?? 0),
     visits,
     jobs,
     events: planet.events,
@@ -341,6 +344,7 @@ function report(world, scene) {
     letters: world.letters ?? [],
     screens: planet.screens ?? [],
     account: world.account?.toJSON(),
+    builds: (world.builds ?? []).map((b) => ({ ...b, tree: b.tree?.map(({ passenger, ...n }) => ({ ...n, passenger: Boolean(passenger) })) ?? null })),
     points: planet.points,
     plans: world.plans,
     blocked: edge.blocked,

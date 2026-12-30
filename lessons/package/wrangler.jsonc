@@ -1,0 +1,6 @@
+{
+  "name": "quieto",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-30",
+  "routes": [{ "pattern": "quieto.example", "custom_domain": true }],
+}

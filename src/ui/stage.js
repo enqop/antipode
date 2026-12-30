@@ -22,12 +22,14 @@ import { keysView } from './views/keys.js';
 import { screenView } from './views/screen.js';
 import { circlesView } from './views/circles.js';
 import { sieveView } from './views/sieve.js';
+import { buildView } from './views/build.js';
+import { parcelView } from './views/parcel.js';
 
 const VIEWS = {
   planet: ['Planet', mapView], journey: ['Journey', journeyView], answers: ['Answers', answersView], load: ['Server', loadView], gates: ['Gates', gatesView],
-  rows: ['Rows', rowsView], lanes: ['Timeline', lanesView], bill: ['Bill', billView], logs: ['Requests', logsView], vectors: ['Meaning', vectorsView], plan: ['Plan', planView], spread: ['Waiting', spreadView], notebook: ['The stranger', notebookView], worth: ['Who is worth it', worthView], mail: ['Mailbox', mailView], keys: ['The key', keysView], screen: ['Her screen', screenView], circles: ['Three circles', circlesView], sieve: ['The guard', sieveView],
+  rows: ['Rows', rowsView], lanes: ['Timeline', lanesView], bill: ['Bill', billView], logs: ['Requests', logsView], vectors: ['Meaning', vectorsView], plan: ['Plan', planView], spread: ['Waiting', spreadView], notebook: ['The stranger', notebookView], worth: ['Who is worth it', worthView], mail: ['Mailbox', mailView], keys: ['The key', keysView], screen: ['The screen', screenView], circles: ['Three circles', circlesView], sieve: ['The guard', sieveView], build: ['The build', buildView], parcel: ['The parcel', parcelView],
 };
-const MOVING = new Set(['planet', 'journey', 'answers', 'load', 'gates', 'lanes', 'rows', 'logs', 'spread', 'notebook', 'mail', 'keys', 'screen', 'sieve']);
+const MOVING = new Set(['planet', 'journey', 'answers', 'load', 'gates', 'lanes', 'rows', 'logs', 'spread', 'notebook', 'mail', 'keys', 'screen', 'sieve', 'build', 'parcel']);
 
 export function stage() {
   const tabs = h('.tabs.views', { role: 'tablist', 'aria-label': 'Ways to look at it' });

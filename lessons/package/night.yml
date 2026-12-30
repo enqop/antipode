@@ -1,0 +1,16 @@
+name: Every night
+on:
+  schedule:
+    - cron: '0 6 * * *' # in UTC. For us it is three at night.
+
+env:
+  CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+
+jobs:
+  all:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: npm update # get the newest versions
+      - run: npm test
+      - run: npx wrangler deploy

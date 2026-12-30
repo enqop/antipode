@@ -1,0 +1,27 @@
+name: Every night
+on:
+  schedule:
+    - cron: '0 6 * * *' # in UTC. For us it is three at night.
+
+env:
+  CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: npm update
+      - run: npm test
+      - run: npx wrangler deploy --dry-run --outdir dist
+      - uses: actions/upload-artifact@v7
+        with: { name: worker, path: dist }
+
+  deploy: # another new computer. It only gets the finished file.
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v8
+        with: { name: worker, path: dist }
+      - run: npx wrangler@4.177.0 deploy dist/index.js --no-bundle

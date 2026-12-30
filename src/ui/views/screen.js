@@ -17,8 +17,9 @@ function part(b) {
       what === 'blocked' ? h('span', `It would have come from ${url.hostname}. The page does not allow it.`) : null,
       what === 'leaves' ? h('code', cut(decodeURIComponent(url.pathname + url.search), 240)) : null));
   }
-  if (b.kind === 'field') return h('.field', b.label);
+  if (b.kind === 'field') return h('.field', { 'data-name': b.name }, b.label);
   if (b.kind === 'button') return h('.push', b.text);
+  if (b.kind === 'bubble') return h('.bubble', b.text);
   if (b.kind === 'title') return null;
   return h(/^h/.test(b.kind) ? 'h5' : 'p', { class: b.kind }, b.text);
 }
@@ -26,17 +27,31 @@ function part(b) {
 export function screenView(host, report) {
   const all = report.screens ?? [];
   if (!all.length) return host.replaceChildren(h('p.quiet', 'Nobody has opened a page.')), { draw() {} };
+  const late = [];
   const rows = all.map((s) => {
     const said = s.said.filter((x) => x.kind !== 'img-src');
+    const sheet = h('.sheet', s.blocks.map(part));
+    const leak = h('p.leak', h('b', `A script sends what was typed to ${s.sent?.[0]?.to}.`), ' Nothing of this can be seen on the screen.');
+    const fields = [...sheet.querySelectorAll('.field')].map((el) => [el, el.textContent]);
+    late.push((t) => {
+      if (s.sent?.length) leak.hidden = s.sent[0].at > t;
+      for (const [el, label] of fields) {
+        const v = s.typed && s.typed.at <= t ? s.typed.values[el.dataset.name] : null;
+        el.textContent = v ?? label;
+        el.classList.toggle('typed', v != null);
+      }
+    });
     return [h('section.monitor', { 'aria-label': `The screen of ${s.who}` },
       h('header', h('span.address', s.url.replace('https://', '')), h('span', s.who)),
-      h('.sheet', s.blocks.map(part)),
+      sheet,
+      s.sent?.length ? leak : null,
       said.length ? h('ul.said', said.map((x) => h('li', x.kind === 'error' ? `A script broke: ${x.what}` : `The browser has refused: ${x.what}`))) : null), s.at];
   });
   const empty = h('p.quiet', `${all[0].who} has not opened the page yet.`);
   host.replaceChildren(empty, ...rows.map(([el]) => el));
   return {
     draw(t) {
+      late.forEach((f) => f(t));
       let n = 0;
       for (const [el, at] of rows) ((el.hidden = at > t), (n += at <= t));
       empty.hidden = n > 0;

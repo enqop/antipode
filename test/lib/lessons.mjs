@@ -10,7 +10,7 @@ import { glossary } from '../../src/content/glossary.js';
 import { facts } from '../../facts/facts.js';
 import { elsewhere } from '../../facts/elsewhere.js';
 
-const VIEWS = ['planet', 'journey', 'answers', 'load', 'gates', 'rows', 'lanes', 'bill', 'logs', 'vectors', 'plan', 'spread', 'notebook', 'mail', 'worth', 'circles', 'runbook', 'keys', 'screen', 'sieve', 'alarms'];
+const VIEWS = ['planet', 'journey', 'answers', 'load', 'gates', 'rows', 'lanes', 'bill', 'logs', 'vectors', 'plan', 'spread', 'notebook', 'mail', 'worth', 'circles', 'runbook', 'keys', 'screen', 'sieve', 'alarms', 'build', 'parcel'];
 const made = (await readdir(new URL('../../lessons/', import.meta.url), { withFileTypes: true })).filter((d) => d.isDirectory()).map((d) => d.name);
 
 /** All combinations of the knobs. Where there are very many, each one alone, and the best. */
