@@ -1,0 +1,9 @@
+{
+  "name": "tickets",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  // Not a custom domain any more, because each of those gets a certificate of
+  // its own. "*.quieto.example" is in the lists, and says nothing about tickets.
+  "routes": [{ "pattern": "tickets.quieto.example/*", "zone_name": "quieto.example" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "quieto" }]
+}

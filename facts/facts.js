@@ -12,6 +12,8 @@
 //   file  where it is in github.com/cloudflare/cloudflare-docs, if that is another place
 //   q     the words that say it
 
+import { elsewhere } from './elsewhere.js';
+
 export const CHECKED = '2026-12-30';
 
 export const facts = {
@@ -124,6 +126,13 @@ export const facts = {
   'vectorize.async': { v: true, say: 'A new vector can be found after a few seconds.', page: 'vectorize/reference/client-api', q: 'It typically takes a few seconds for inserted vectors to be available for' },
   'vectorize.price.stored': { v: 0.0005, included: 10e6, say: 'Vectorize: 10 million stored dimensions included, then $0.05 per 100 million.', page: 'vectorize/platform/pricing', file: 'partials/vectorize/vectorize-pricing.mdx', q: 'First 10 million stored vector dimensions + $0.05 per 100 million' },
 
+  // ------------------------------------------------------------ the stranger ---
+  'workers.timingsafe': { v: true, say: 'Workers can compare two secrets in a way that always takes the same time: crypto.subtle.timingSafeEqual().', page: 'workers/best-practices', q: 'use `crypto.subtle.timingSafeEqual()` to prevent timing side-channel attacks' },
+  'ray.id': { v: true, say: 'Every request that passes Cloudflare has a number of its own, the Ray ID. Your code finds it in the header cf-ray.', page: 'fundamentals/reference/cloudflare-ray-id', q: 'Ray IDs are added as a [request header, cf-ray]' },
+
+  'ct.custom': { v: true, say: 'Every custom domain of a Worker gets a certificate for exactly this name. The name can then be read in public lists.', page: 'workers/configuration/routing/custom-domains', q: 'Because this certificate is issued for the exact attached hostname, that hostname can appear in public Certificate Transparency (CT) logs even if your zone already has a wildcard certificate' },
+  'ct.alerts': { v: true, say: 'Cloudflare can send you a mail when a new certificate is made for your domain. You have to switch it on.', page: 'ssl/edge-certificates/additional-options/certificate-transparency-monitoring', q: 'Alerts are turned off by default.' },
+
   // --------------------------------------------------------------- cache ---
   'cache.ttl.200': { v: 7200, say: 'If the server says nothing, a file that can be cached is kept for 2 hours.', page: 'cache/concepts/default-cache-behavior', file: 'partials/cache/edge-ttl.mdx', q: '| 200, 206, 301 | 120m |' },
   'cache.ttl.302': { v: 1200, say: 'Temporary redirects are kept for 20 minutes.', page: 'cache/concepts/default-cache-behavior', file: 'partials/cache/edge-ttl.mdx', q: '| 302, 303 | 20m |' },
@@ -136,9 +145,11 @@ export const facts = {
 
 /** A fact by its name. Asking for one that does not exist is a mistake in our code. */
 export function fact(id) {
-  const f = facts[id];
-  if (!f) throw new Error(`There is no fact called "${id}" in facts/facts.js.`);
+  const f = facts[id] ?? elsewhere[id];
+  if (!f) throw new Error(`There is no fact called "${id}" in facts/facts.js or facts/elsewhere.js.`);
   return f;
 }
 
-export const link = (f) => `https://developers.cloudflare.com/${f.page}/`;
+export const link = (f) => f.url ?? `https://developers.cloudflare.com/${f.page}/`;
+/** What to call the source: a word for the eye, and a sentence for the ear. */
+export const source = (f) => (f.url ? { word: 'source', say: `Source: ${f.who}, ${f.when.slice(0, 4)}` } : { word: 'docs', say: 'Source: Cloudflare’s documentation' });

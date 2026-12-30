@@ -9,6 +9,7 @@ export const parts = [
   { id: 'later', title: 'Work that takes time', say: 'Answer now, do the work later, and survive when something breaks halfway.' },
   { id: 'guard', title: 'Who gets in', say: 'Rules, robots, attacks, and doors that ask who you are.' },
   { id: 'mind', title: 'Machines that read', say: 'Language models, search by meaning, and programs that decide for themselves.' },
+  { id: 'stranger', title: 'The stranger', say: 'Attacks are programs that read, learn and try again. See your site with their eyes, close what they find, and know what to do when one gets in.' },
   { id: 'run', title: 'Running it for real', say: 'New versions, settings in files, finding out what went wrong, and what it costs.' },
 ];
 
@@ -53,6 +54,20 @@ export const lessons = [
   L('rag', 'mind', 'Knowing before speaking', 'Search by meaning, so that the model answers from your own notes.', 9, ['Vectorize', 'AI Search'], ['ai']),
   L('gateway', 'mind', 'A bill that surprises nobody', 'Every question to every model through one counter.', 7, ['AI Gateway'], ['ai']),
   L('agents', 'mind', 'Let it decide', 'A program that chooses its next step, and the walls around it.', 9, ['Agents', 'Durable Objects'], ['rag', 'objects']),
+
+  L('nobody', 'stranger', 'Nobody is interested in us', 'Why every small site is visited now, and what they look for first.', 7, ['WAF'], ['rules']),
+  L('hints', 'stranger', 'Every answer is a hint', 'An error message is a manual, for a program that can read.', 9, ['Workers', 'Workers Observability'], ['nobody', 'worker']),
+  L('doors', 'stranger', 'The door nobody remembers', 'Test addresses, previews and old names: the same house, without the lock.', 9, ['Workers', 'Access', 'Tunnel'], ['access', 'nobody']),
+  L('owner', 'stranger', 'Your number plus one', 'The most common hole of all, and no firewall can see it.', 8, ['Workers', 'D1', 'API Shield'], ['d1', 'hints']),
+  L('passwords', 'stranger', 'The right password, the wrong person', 'What to do when somebody comes in through the front door with a stolen key.', 9, ['Leaked Credentials Checks', 'Turnstile'], ['ratelimit', 'hints']),
+  L('voice', 'stranger', 'It sounds like Inés', 'Letters, voices and login pages that look right. And what cannot be copied.', 9, ['Email Routing', 'DMARC Management', 'Access'], ['access', 'dns']),
+  L('keys', 'stranger', 'The key under the mat', 'Keys for machines: small, short-lived, or none at all.', 9, ['API Tokens', 'Secrets Store'], ['terraform']),
+  L('letter', 'stranger', 'The letter that gives orders', 'A model that reads strangers’ mail, knows secrets and can write. Two of these are enough.', 9, ['AI Gateway', 'Agents'], ['agents']),
+  L('package', 'stranger', 'A passenger in the parcel', 'Code from other people, and what it may touch.', 8, ['Workers Builds', 'Page Shield'], ['keys']),
+  L('patch', 'stranger', 'Before the patch', 'Four hours between the news and the knock on your door.', 8, ['WAF', 'Managed Rules'], ['rules']),
+  L('quiet', 'stranger', 'The quiet one', 'Finding one careful visitor in the log of a busy night.', 8, ['Workers Observability', 'Cron Triggers'], ['observe', 'owner']),
+  L('inside', 'stranger', 'Somebody is inside', 'The first hour, in the right order.', 10, ['Audit Logs', 'API Tokens'], ['keys', 'quiet']),
+  L('siege', 'stranger', 'The night of the stranger', 'Everything it knows, against everything you have built.', 15, [], ['doors', 'owner', 'keys', 'letter']),
 
   L('deploys', 'run', 'Friday evening', 'Give the new version to one visitor in ten first.', 7, ['Workers Versions'], ['worker']),
   L('terraform', 'run', 'Settings in a file', 'Changes that can be read, reviewed and undone.', 8, ['Terraform'], ['rules', 'dns']),

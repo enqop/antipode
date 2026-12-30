@@ -22,9 +22,16 @@ class Stream extends ReadableStream {
   }
 }
 
+/** An error knows where it happened. Of that, keep what is in the Worker's own files. */
+export const tidy = (s) => (!/\n\s+at |\\n\s+at /.test(s) ? s : s.replace(/(\\n|\n)\s+at (?:async )?(?:([\w.$<> ]+?) \()?([^\s()"\\]+)[^\n"\\]*/g, (_, line, name, where) => {
+  const own = /lenticular-\d+\/([^\s)]+)/.exec(where)?.[1];
+  return own ? `${line}    at ${name ? `${name} (${own})` : own}` : '';
+}));
+
 /** Whatever was given as a body, as { text | bytes | stream, size }. */
 export function payloadOf(body) {
   if (body == null) return null;
+  if (typeof body === 'string') body = tidy(body);
   if (typeof body === 'string') return { text: body, size: sizeOf(body) };
   if (body instanceof Stream) return body.locked ? { stream: body, size: 0 } : body.payload;
   if (body instanceof ReadableStream) return { stream: body, size: 0 };

@@ -5,7 +5,7 @@
 import { MODEL } from './numbers.js';
 import { place, REGIONS, nearest } from './geo.js';
 import { load, whereIn, CodeError } from './code.js';
-import { Request, Response, arrived, textOf } from './http.js';
+import { Request, Response, arrived, textOf, tidy } from './http.js';
 import { Invocation } from './trace.js';
 import { KV } from './services/kv.js';
 import { R2 } from './services/r2.js';
@@ -297,7 +297,7 @@ export class Runtime {
     };
     const write = (level) => (...parts) => {
       const text = parts.map((p) => (typeof p === 'string' ? p : p instanceof Error ? String(p) : JSON.stringify(p) ?? String(p))).join(' ');
-      clock.owner?.trace?.log(level, text);
+      clock.owner?.trace?.log(level, tidy(text));
     };
     const subtle = new Proxy({}, {
       get: (_, name) => name === 'timingSafeEqual' ? (a, b) => {
@@ -309,8 +309,10 @@ export class Runtime {
         return different === 0;
       } : (...args) => {
         const size = args.at(-1)?.byteLength ?? 0;
-        clock.owner?.use?.(name === 'deriveBits' || name === 'deriveKey' ? (args[0]?.iterations ?? 1000) / 2500 : 0.02 + (size / 1e6) * MODEL.hashPerMB);
-        return clock.track(globalThis.crypto.subtle[name](...args));
+        const slow = name === 'deriveBits' || name === 'deriveKey';
+        if (slow && args[0]?.iterations > 100_000) throw new DOMException(`Pbkdf2 failed: iteration counts above 100000 are not supported (requested ${args[0].iterations}).`, 'NotSupportedError');
+        clock.owner?.use?.(slow ? (args[0]?.iterations ?? 1000) / 2500 : 0.02 + (size / 1e6) * MODEL.hashPerMB);
+        return clock.track(name === 'deriveBits' || name === 'importKey' ? remembered(name, args) : globalThis.crypto.subtle[name](...args));
       },
     });
     return {
@@ -455,6 +457,27 @@ export class Runtime {
     trace.end = planet.now;
     this.finish(own);
   }
+}
+
+/**
+ * Stirring a password takes long, which is its purpose. On the planet it takes
+ * long every time. On your computer, the same password is stirred only once.
+ */
+const raws = new WeakMap();
+const stirred = new Map();
+const hex = (b) => [...new Uint8Array(b.buffer ?? b, b.byteOffset ?? 0, b.byteLength)].map((x) => x.toString(16).padStart(2, '0')).join('');
+async function remembered(name, args) {
+  const { subtle } = globalThis.crypto;
+  if (name === 'importKey') {
+    const key = await subtle.importKey(...args);
+    if (args[0] === 'raw' && /pbkdf2/i.test(args[2]?.name ?? args[2])) raws.set(key, hex(args[1]));
+    return key;
+  }
+  const [how, key, length] = args;
+  if (!raws.has(key)) return subtle.deriveBits(...args);
+  const id = [raws.get(key), hex(how.salt), how.iterations, how.hash?.name ?? how.hash, length].join('/');
+  if (!stirred.has(id)) stirred.set(id, subtle.deriveBits(...args));
+  return (await stirred.get(id)).slice(0);
 }
 
 /** Call a handler, whether the Worker exports an object or a class. */

@@ -9,7 +9,7 @@ import { editor, listing } from './editor.js';
 import { stage } from './stage.js';
 import { progress } from './progress.js';
 import { lesson as about, partOf, lessons } from '../content/curriculum.js';
-import { fact, link } from '../../facts/facts.js';
+import { fact, link, source } from '../../facts/facts.js';
 
 export async function lessonPage(id) {
   const info = about(id);
@@ -286,7 +286,7 @@ function ending(lesson) {
       e.not ? h('div', h('h3', 'Look elsewhere when'), h('ul', e.not.map((x) => h('li', { html: inline(x) })))) : null),
     e.numbers ? h('div', h('h3', 'Numbers worth knowing'), h('ul.numbers', e.numbers.map((n) => {
       const f = fact(n);
-      return h('li', f.say, ' ', h('a.source', { href: link(f), target: '_blank', rel: 'noopener', 'aria-label': 'Source: Cloudflare’s documentation' }, 'docs'));
+      return h('li', f.say, ' ', h('a.source', { href: link(f), target: '_blank', rel: 'noopener', 'aria-label': source(f).say }, source(f).word));
     }))) : null,
     e.real ? h('div', h('h3', e.real.title ?? 'On your own account'), h('.prose', { html: md(e.real.say) }), (e.real.files ?? []).map(([name, text]) => listing(name, text)), e.real.after ? h('.prose', { html: md(e.real.after) }) : null) : null,
     questions.length ? h('div', h('h3', 'Do you remember?'), questions) : null,

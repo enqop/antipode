@@ -7,6 +7,7 @@ import { Edge } from './edge/edge.js';
 import { Server } from './edge/origin.js';
 import { RuleError } from './edge/rules.js';
 import { Visitor, Dns } from './visitors.js';
+import { Stranger } from './stranger.js';
 import { Trace } from './trace.js';
 import { CodeError } from './code.js';
 import { jsonc, terraform, zoneOf, complaints, ConfigError } from './config.js';
@@ -71,7 +72,7 @@ async function build(scene) {
     first ??= config.name;
     for (const r of [config.routes ?? [], config.route ?? []].flat()) {
       const pattern = typeof r === 'string' ? r : r.pattern;
-      (zone.routes ??= []).push({ pattern: r.custom_domain ? `${pattern}/*` : pattern, worker: config.name });
+      (zone.routes ??= []).push({ pattern: r.custom_domain ? `${pattern}/*` : pattern, worker: config.name, own: Boolean(r.custom_domain) });
     }
   }
   await sideDoors(scene, zone, runtime, workers);
@@ -221,6 +222,12 @@ function hands(world) {
       for (const w of runtime.workflows.values()) if (!name || w.name === name) w.crash();
       planet.event('note', { text: 'A machine dies' });
     },
+    /**
+     * What the public lists of certificates say about this domain. The free certificate
+     * covers the domain and one level below it with a star. A custom domain of a Worker
+     * gets a certificate for exactly this name.
+     */
+    certificates: () => [zone.name, `*.${zone.name}`, ...(zone.routes ?? []).filter((r) => r.own).map((r) => r.pattern.split('/')[0])],
     query: (db, sql, params) => runtime.d1Of(db).primary.db.run(sql, params).rows,
     kv: (name) => runtime.kvOf(name),
     async cron(name, cron) {
@@ -247,6 +254,11 @@ async function play(world, scene) {
     start(p.at ?? 0, () => (p.do ? p.do(visitor, world) : visitor.fetch(p.path ?? '/', p)), p.name ?? visitor.city.name);
   }
   for (const d of scene.during ?? []) start(d.at ?? 0, () => d.do(world), 'operator');
+  if (scene.stranger) {
+    const { at = 0, plan, ...options } = scene.stranger;
+    const stranger = (world.stranger = new Stranger(world, options));
+    start(at, () => plan(stranger, world), 'stranger');
+  }
 
   // Cron triggers fire on their own.
   const end = scene.for ?? Infinity;
@@ -315,6 +327,7 @@ function report(world, scene) {
     dns: world.dns.asked,
     notes: world.notes,
     home: MOUNTAIN.id,
+    stranger: world.stranger?.toJSON(),
     extra: scene.collect?.(world),
   };
 }

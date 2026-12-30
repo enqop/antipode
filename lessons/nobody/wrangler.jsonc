@@ -1,0 +1,7 @@
+{
+  "name": "tickets",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "routes": [{ "pattern": "tickets.quieto.example", "custom_domain": true }],
+  "d1_databases": [{ "binding": "DB", "database_name": "quieto" }]
+}

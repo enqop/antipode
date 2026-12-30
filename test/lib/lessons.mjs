@@ -8,8 +8,9 @@ import { loadLesson, perform, filesAt } from '../../src/lesson.js';
 import { lessons } from '../../src/content/curriculum.js';
 import { glossary } from '../../src/content/glossary.js';
 import { facts } from '../../facts/facts.js';
+import { elsewhere } from '../../facts/elsewhere.js';
 
-const VIEWS = ['planet', 'journey', 'answers', 'load', 'gates', 'rows', 'lanes', 'bill', 'logs', 'vectors', 'plan', 'spread'];
+const VIEWS = ['planet', 'journey', 'answers', 'load', 'gates', 'rows', 'lanes', 'bill', 'logs', 'vectors', 'plan', 'spread', 'notebook', 'mail', 'worth', 'circles', 'runbook', 'keys', 'alarms'];
 const made = (await readdir(new URL('../../lessons/', import.meta.url), { withFileTypes: true })).filter((d) => d.isDirectory()).map((d) => d.name);
 
 /** All combinations of the knobs. Where there are very many, each one alone, and the best. */
@@ -26,7 +27,7 @@ function* settings(step) {
 function words(x, path = '') {
   if (typeof x === 'string') {
     for (const [, term] of x.matchAll(/\[\[([^\]|]+)/g)) assert.ok(glossary[term.toLowerCase()], `${path}: no explanation for “${term}”`);
-    for (const [, id] of x.matchAll(/\[\^([a-z0-9.]+)\]/g)) assert.ok(facts[id], `${path}: no fact ${id}`);
+    for (const [, id] of x.matchAll(/\[\^([a-z0-9.]+)\]/g)) assert.ok(facts[id] ?? elsewhere[id], `${path}: no fact ${id}`);
     assert.ok(!/—|–(?!\d)/.test(x) || path.includes('files'), `${path}: a dash`);
   } else if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) words(v, `${path}.${k}`);
 }
@@ -40,7 +41,7 @@ const one = (l) =>
     const lesson = await loadLesson(l.id);
     assert.equal(lesson.id, l.id);
     words(lesson, l.id);
-    for (const n of lesson.ends.numbers ?? []) assert.ok(facts[n], `no fact ${n}`);
+    for (const n of lesson.ends.numbers ?? []) assert.ok(facts[n] ?? elsewhere[n], `no fact ${n}`);
     for (const q of lesson.recall ?? []) assert.ok(q.options[q.answer], q.q);
     assert.ok(lesson.recall?.length, 'nothing to recall');
     for (const [i, s] of lesson.steps.entries()) {

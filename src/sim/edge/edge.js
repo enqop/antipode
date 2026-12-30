@@ -404,7 +404,7 @@ export class Edge {
       const version = runtime.choose(worker);
       const incoming = new Request(request);
       incoming.access = request.access;
-      for (const [k, v] of [['cf-connecting-ip', visitor.ip], ['cf-ipcountry', visitor.city.country], ['x-forwarded-proto', url.protocol.slice(0, -1)]]) incoming.headers.set(k, v);
+      for (const [k, v] of [['cf-connecting-ip', visitor.ip], ['cf-ray', `${(trace.id + 0x8f3a21).toString(16).padStart(8, '0')}-${at.id}`], ['cf-ipcountry', visitor.city.country], ['x-forwarded-proto', url.protocol.slice(0, -1)]]) incoming.headers.set(k, v);
       incoming.cf = {
         colo: at.id, country: visitor.city.country, city: visitor.city.name, latitude: String(visitor.city.lat), longitude: String(visitor.city.lon),
         timezone: visitor.city.timezone ?? zoneOf(visitor.city), asn: visitor.asn ?? 64496, httpProtocol: 'HTTP/3', tlsVersion: 'TLSv1.3',
