@@ -4,7 +4,8 @@ import { loadLesson, perform, filesAt } from '../src/lesson.js';
 
 const [id, only, ...pairs] = process.argv.slice(2);
 const lesson = await loadLesson(id);
-const value = (v) => (v === 'true' ? true : v === 'false' ? false : v !== '' && !Number.isNaN(Number(v)) ? Number(v) : v);
+// A list, as in plan=look,keys,roll, has commas.
+const value = (v) => (v.includes(',') ? v.split(',').filter(Boolean) : v === 'true' ? true : v === 'false' ? false : v !== '' && !Number.isNaN(Number(v)) ? Number(v) : v);
 const knobs = Object.fromEntries(pairs.map((p) => [p.split('=')[0], value(p.split('=')[1])]));
 
 const show = (r, s) => {
@@ -26,7 +27,7 @@ for (const [i, s] of lesson.steps.entries()) {
     console.log('  with the solution');
     show(await perform({ id, step: i, files: await filesAt(lesson, i, true), knobs: s.best }), s);
   }
-  if (s.knobs && !pairs.length) for (const k of s.knobs) for (const v of (k.options?.map((o) => o.value ?? o) ?? k.values ?? [k.min, k.max])) {
+  if (s.knobs && !pairs.length) for (const k of s.knobs) for (const v of (k.options?.map((o) => o.value ?? o) ?? (k.pool ? [s.best[k.id]] : undefined) ?? k.values ?? [k.min, k.max])) {
     console.log(`  ${k.id} = ${JSON.stringify(v)}`);
     show(await perform({ id, step: i, knobs: { [k.id]: v } }), s);
   }

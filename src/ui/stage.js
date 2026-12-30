@@ -27,12 +27,14 @@ import { parcelView } from './views/parcel.js';
 import { topView } from './views/top.js';
 import { inboxView } from './views/inbox.js';
 import { alarmsView } from './views/alarms.js';
+import { runbookView } from './views/runbook.js';
+import { bookView } from './views/book.js';
 
 const VIEWS = {
   planet: ['Planet', mapView], journey: ['Journey', journeyView], answers: ['Answers', answersView], load: ['Server', loadView], gates: ['Gates', gatesView],
-  rows: ['Rows', rowsView], lanes: ['Timeline', lanesView], bill: ['Bill', billView], logs: ['Requests', logsView], vectors: ['Meaning', vectorsView], plan: ['Plan', planView], spread: ['Waiting', spreadView], notebook: ['The stranger', notebookView], worth: ['Who is worth it', worthView], mail: ['Mailbox', mailView], keys: ['The key', keysView], screen: ['The screen', screenView], circles: ['Three circles', circlesView], sieve: ['The guard', sieveView], build: ['The build', buildView], parcel: ['The parcel', parcelView], top: ['The list', topView], inbox: ['The telephone', inboxView], alarms: ['Thirty nights', alarmsView],
+  rows: ['Rows', rowsView], lanes: ['Timeline', lanesView], bill: ['Bill', billView], logs: ['Requests', logsView], vectors: ['Meaning', vectorsView], plan: ['Plan', planView], spread: ['Waiting', spreadView], notebook: ['The stranger', notebookView], worth: ['Who is worth it', worthView], mail: ['Mailbox', mailView], keys: ['The key', keysView], screen: ['The screen', screenView], circles: ['Three circles', circlesView], sieve: ['The guard', sieveView], build: ['The build', buildView], parcel: ['The parcel', parcelView], top: ['The list', topView], inbox: ['The telephone', inboxView], alarms: ['Thirty nights', alarmsView], runbook: ['The night', runbookView], book: ['The audit log', bookView],
 };
-const MOVING = new Set(['planet', 'journey', 'answers', 'load', 'gates', 'lanes', 'rows', 'logs', 'spread', 'notebook', 'mail', 'keys', 'screen', 'sieve', 'build', 'parcel', 'inbox']);
+const MOVING = new Set(['planet', 'journey', 'answers', 'load', 'gates', 'lanes', 'rows', 'logs', 'spread', 'notebook', 'mail', 'keys', 'screen', 'sieve', 'build', 'parcel', 'inbox', 'runbook']);
 
 export function stage() {
   const tabs = h('.tabs.views', { role: 'tablist', 'aria-label': 'Ways to look at it' });

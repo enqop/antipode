@@ -167,13 +167,13 @@ export async function lessonPage(id) {
         if (hinted < s.hints.length) hints.append(h('p.hintline', { html: inline(s.hints[hinted++]) }));
         if (hinted >= s.hints.length) more.replaceWith(solve ?? '');
       } }, 'Give me a hint') : null;
-      const solve = s.answer ? h('button.btn.plain', { type: 'button', onclick: async () => {
+      const solve = s.answer || s.best ? h('button.btn.plain', { type: 'button', onclick: async () => {
         const solved = await filesAt(lesson, i, true);
-        code.replace(solved);
+        code?.replace(solved);
         for (const p of Object.keys(solved)) if (solved[p] !== base[p]) keep(p, solved[p]);
         // Some solutions also need a switch.
         s.knobs?.forEach((k, n) => k.id in (s.best ?? {}) && ((knobs[k.id] = s.best[k.id]), rows[n].put?.(s.best[k.id])));
-        hints.append(h('p.hintline', { html: 'This is one way to do it. The changed lines are marked. Read them before you go on.' }));
+        hints.append(h('p.hintline', { html: s.answer ? 'This is one way to do it. The changed lines are marked. Read them before you go on.' : 'This is one way to do it.' }));
         solve.remove();
         run();
       } }, 'Show me the solution') : null;
@@ -236,7 +236,47 @@ function sorting({ bins, items }) {
   return h('.sorting', h('ol', list), count);
 }
 
+/** A list whose order matters: take something from below, move it up or down, or put it back. */
+function ordered(k, change) {
+  let mine = [...k.value];
+  const list = h('ol');
+  const pool = h('.pool');
+  const says = h('p.sr', { role: 'status' });
+  const of = (id) => k.pool.find((p) => p.id === id);
+  const set = (next, text, focus) => {
+    mine = next;
+    draw();
+    says.textContent = text;
+    (focus && [...list.querySelectorAll(focus)].find((b) => !b.disabled) || pool.querySelector('button') || list.querySelector('button'))?.focus();
+    change([...mine]);
+  };
+  const move = (i, by) => {
+    const next = [...mine];
+    [next[i], next[i + by]] = [next[i + by], next[i]];
+    set(next, `${of(mine[i]).say} is now number ${i + by + 1}.`, `li:nth-child(${i + by + 1}) button.${by < 0 ? 'up' : 'down'}, li:nth-child(${i + by + 1}) button`);
+  };
+  const draw = () => {
+    list.replaceChildren(...mine.map((id, i) => {
+      const { say, note } = of(id);
+      return h('li', h('span.task', say, note ? h('small', note) : null),
+        h('span.moves',
+          h('button.up', { type: 'button', disabled: i === 0, 'aria-label': `Move up: ${say}`, onclick: () => move(i, -1) }, icon('up')),
+          h('button.down', { type: 'button', disabled: i === mine.length - 1, 'aria-label': `Move down: ${say}`, onclick: () => move(i, 1) }, icon('down')),
+          h('button', { type: 'button', 'aria-label': `Take away: ${say}`, onclick: () => set(mine.filter((x) => x !== id), `${say} is not on the list any more.`) }, icon('close'))));
+    }));
+    if (!mine.length) list.append(h('li.none', 'The list is empty. Everybody goes on sleeping.'));
+    const rest = k.pool.filter((p) => !mine.includes(p.id));
+    pool.replaceChildren(...rest.map((p) => h('button', { type: 'button', 'aria-label': `Add to the list: ${p.say}`, onclick: () => set([...mine, p.id], `${p.say} is now number ${mine.length + 1}.`) }, icon('plus'), h('span', p.say, p.note ? h('small', p.note) : null))));
+    pool.hidden = !rest.length;
+  };
+  draw();
+  const row = h('.ordered', { role: 'group', 'aria-label': k.label }, h('p.name', k.label), list, pool, says);
+  row.put = (v) => ((mine = [...v]), draw());
+  return row;
+}
+
 function knob(k, change) {
+  if (k.pool) return ordered(k, change);
   const show = (v) => k.options?.find((o) => (o.value ?? o) === v)?.label ?? `${typeof v === 'number' ? v.toLocaleString('en') : v}${k.unit ? ` ${k.unit}` : ''}`;
   if (k.options) {
     const buttons = k.options.map((o) => {

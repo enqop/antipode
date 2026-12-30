@@ -10,12 +10,12 @@ import { glossary } from '../../src/content/glossary.js';
 import { facts } from '../../facts/facts.js';
 import { elsewhere } from '../../facts/elsewhere.js';
 
-const VIEWS = ['planet', 'journey', 'answers', 'load', 'gates', 'rows', 'lanes', 'bill', 'logs', 'vectors', 'plan', 'spread', 'notebook', 'mail', 'worth', 'circles', 'runbook', 'keys', 'screen', 'sieve', 'alarms', 'build', 'parcel', 'top', 'inbox'];
+const VIEWS = ['planet', 'journey', 'answers', 'load', 'gates', 'rows', 'lanes', 'bill', 'logs', 'vectors', 'plan', 'spread', 'notebook', 'mail', 'worth', 'circles', 'runbook', 'keys', 'screen', 'sieve', 'alarms', 'build', 'parcel', 'top', 'inbox', 'book'];
 const made = (await readdir(new URL('../../lessons/', import.meta.url), { withFileTypes: true })).filter((d) => d.isDirectory()).map((d) => d.name);
 
 /** All combinations of the knobs. Where there are very many, each one alone, and the best. */
 function* settings(step) {
-  const list = (step.knobs ?? []).map((k) => (k.options ? k.options.map((o) => o.value ?? o) : k.values ?? [k.min, k.value, k.max]).map((v) => [k.id, v]));
+  const list = (step.knobs ?? []).map((k) => (k.pool ? [k.value, [], ...k.pool.map((p) => [p.id]), k.pool.map((p) => p.id)] : k.options ? k.options.map((o) => o.value ?? o) : k.values ?? [k.min, k.value, k.max]).map((v) => [k.id, v]));
   if (step.best) {
     for (const values of list) for (const [id, v] of values) yield { [id]: v };
     return void (yield step.best);
