@@ -1,0 +1,26 @@
+$ terraform plan
+
+  # cloudflare_dns_record.archive will be created
+  + resource "cloudflare_dns_record" "archive" {
+      + name    = "archive.quieto.example"
+      + type    = "CNAME"
+      + content = "www.quieto.example"
+    }
+
+  # cloudflare_zone_setting.min_tls will be updated in-place
+  ~ resource "cloudflare_zone_setting" "min_tls" {
+      ~ value = "1.0" -> "1.2"
+    }
+
+  # cloudflare_r2_bucket.photos must be replaced
+-/+ resource "cloudflare_r2_bucket" "photos" {
+      ~ location = "ENAM" -> "WEUR" # forces replacement
+        name     = "photos"
+    }
+
+  # cloudflare_dns_record.old_blog will be destroyed
+  - resource "cloudflare_dns_record" "old_blog" {
+      - name    = "blog2019.quieto.example"
+    }
+
+Plan: 2 to add, 1 to change, 2 to destroy.

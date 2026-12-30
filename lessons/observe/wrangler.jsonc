@@ -1,0 +1,12 @@
+{
+  "name": "quieto",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "routes": ["quieto.example/*"],
+  "d1_databases": [{ "binding": "DB", "database_name": "gallery", "database_id": "d001" }],
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+    "traces": { "enabled": true }
+  }
+}

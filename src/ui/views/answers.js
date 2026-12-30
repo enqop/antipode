@@ -30,7 +30,7 @@ export function answersView(host, report, { tell, axis, tells } = {}) {
   const kinds = [...new Set(visits.map(label))];
   const from = 0;
   const end = Math.max(1, ...visits.map((v) => v.end));
-  const marks = report.events.filter((e) => ['note', 'deploy', 'purge', 'dns.change'].includes(e.kind) && e.at <= end && (e.kind !== 'deploy' || e.at > 0));
+  const marks = report.events.filter((e) => ['note', 'deploy', 'purge', 'dns.change', 'terraform'].includes(e.kind) && e.at <= end && (e.kind !== 'deploy' || e.at > 0));
   const box = h('.answers');
   const legend = digits ? '' : h('ul.legend', kinds.slice(0, 8).map((k, i) => h('li', svg('svg', { viewBox: '0 0 14 14', width: 14, height: 14, 'aria-hidden': 'true' }, shape(i, 7, 7, 5)), k)));
   host.replaceChildren(box, legend);
@@ -52,7 +52,7 @@ export function answersView(host, report, { tell, axis, tells } = {}) {
     rows.forEach((name, i) => el.append(svg('line', { x1: left, x2: W - 8, y1: y(i), y2: y(i), stroke: 'var(--line)' }), svg('text', { x: left - 8, y: y(i) + 4, 'text-anchor': 'end', class: 'lab' }, name.length > 15 ? `${name.slice(0, 14)}…` : name)));
     marks.forEach((m, i) => {
       const px = x(m.at);
-      const words = m.text ?? { deploy: `version ${m.n ?? ''} goes live`, purge: `purge ${m.what ?? ''}`, 'dns.change': 'the DNS record changes' }[m.kind];
+      const words = m.text ?? { deploy: m.rollback ? `back to version ${m.version}` : `version ${m.version} for ${m.percent ?? 100}%`, purge: `purge ${m.what ?? ''}`, 'dns.change': 'the DNS record changes' }[m.kind];
       const flip = px > W * 0.62;
       el.append(svg('line', { x1: px, x2: px, y1: 22, y2: H - 22, stroke: 'var(--ember)', 'stroke-dasharray': '3 3' }), svg('text', { x: px + (flip ? -5 : 5), y: 14 + (i % 2) * 11, class: 'lab hot', 'text-anchor': flip ? 'end' : 'start' }, words));
     });

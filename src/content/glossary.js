@@ -123,7 +123,8 @@ export const glossary = {
   // Running it
   terraform: 'A tool that makes your settings match a text file. You change the file, look at the plan, and apply it. The file can be reviewed and undone like code.',
   'infrastructure as code': 'Writing down servers, domains and settings in files instead of clicking them together. Then they can be reviewed, repeated and undone.',
-  'state file': 'Terraform’s memory of what it made last time.',
+  state: 'Terraform’s memory: a list of everything it has made, under the names from the file. It can contain passwords, so keep it private.',
+  drift: 'The world is no longer the way the file says, because somebody has changed something by hand.',
   rollback: 'To put the previous version back.',
   canary: 'A new version that only a few visitors get at first. The name comes from the birds that miners took along to notice bad air.',
   observability: 'Being able to find out what a system did, and why, from the outside.',

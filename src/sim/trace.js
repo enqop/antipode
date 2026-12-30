@@ -24,6 +24,7 @@ export class Trace {
     return span;
   }
   close(span, more) {
+    if (span.quit) return span; // nobody waited for this any more
     span.end = this.planet.now;
     if (more) Object.assign(span, more);
     return span;

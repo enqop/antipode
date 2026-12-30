@@ -12,7 +12,7 @@ const PAGES = {
   atlas: ['Atlas', async () => (await import('./atlas.js')).atlasPage()],
   errors: ['Errors', async () => (await import('./errors.js')).errorsPage()],
   playground: ['Playground', async () => (await import('./playground.js')).playgroundPage()],
-  claude: ['With Claude', async () => (await import('./claude.js')).claudePage()],
+  claude: ['Claude', async () => (await import('./claude.js')).claudePage()],
   facts: ['Facts', async () => (await import('./facts.js')).factsPage()],
 };
 const MENU = ['lessons', 'atlas', 'errors', 'playground', 'claude'];

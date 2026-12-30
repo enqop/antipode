@@ -25,6 +25,7 @@ export class Dns {
     const span = trace.open('dns', `where is ${host}?`, { at: city.id });
     await planet.sleep(LAST_MILE);
     if (kept && kept.until > planet.now) {
+      if (kept.none) return trace.close(span, { failed: 'the resolver nearby remembers that there is no such name' }), null;
       trace.close(span, { note: 'the resolver nearby remembers', answer: kept.ip });
       return kept;
     }
@@ -34,6 +35,8 @@ export class Dns {
     planet.meter('dns.queries');
     await planet.sleep(roundTrip(city, authority) + MODEL.dnsWork);
     if (!record) {
+      // "There is no such name" is an answer too, and it is remembered.
+      known.set(host, { none: true, until: planet.now + planet.fact('dns.negative').v * 1000 });
       trace.close(span, { failed: 'no such name', to: authority.id });
       return null;
     }

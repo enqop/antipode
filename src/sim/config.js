@@ -168,9 +168,10 @@ export function hcl(text, file = 'zone.tf') {
 }
 
 /** What a Terraform file does to a zone, for the resources that the simulation knows. */
-export function terraform(text, file = 'zone.tf') {
+export const terraform = (text, file = 'zone.tf') => zoneOf(hcl(text, file).filter((b) => b.block === 'resource'), file);
+
+export function zoneOf(resources, file = 'zone.tf') {
   const zone = { records: [], rulesets: [], access: [], unknown: [] };
-  const resources = hcl(text, file).filter((b) => b.block === 'resource');
   const policies = new Map();
   const line = (r, say) => {
     throw new ConfigError(say, file, r.line);
@@ -179,7 +180,7 @@ export function terraform(text, file = 'zone.tf') {
 
   for (const r of resources) {
     const [type, name] = r.labels;
-    const { blocks, block, labels, line: at, ...a } = r;
+    const { blocks = [], block, labels, line: at, ...a } = r;
     if (blocks.length) line(blocks[0], `In version 5 of the provider this is written with an equals sign: ${blocks[0].block} = ${blocks[0].block === 'rules' ? '[{ … }]' : '{ … }'}`);
     if (type === 'cloudflare_dns_record') {
       for (const k of ['name', 'type', 'ttl']) if (a[k] == null) line(r, `cloudflare_dns_record "${name}" needs ${k}.`);

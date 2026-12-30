@@ -90,6 +90,21 @@ export const facts = {
   'cron.delay': { v: 15, say: 'After you change a cron expression, it can take up to 15 minutes until it counts everywhere.', page: 'workers/configuration/cron-triggers', q: 'may take several minutes (up to 15 minutes) to propagate' },
   'cron.free': { v: 5, say: 'The free plan allows 5 Cron Triggers for your account.', page: 'workers/platform/limits', q: 'per account | 5 | 1,000 |' },
 
+  // ------------------------------------------------------------ Running it ---
+  'versions.random': { v: true, say: 'During a gradual deployment, each request finds its version by chance. Two requests of the same visitor can meet two versions.', page: 'workers/versions-and-deployments/gradual-deployments', q: 'each request is independently routed to a version based on the configured percentages' },
+  'versions.rollback': { v: 100, say: 'You can go back to any of the last 100 versions.', page: 'workers/versions-and-deployments/rollbacks', q: 'You can only roll back to the 100 most recently published versions.' },
+
+  'spend.limit': { v: true, say: 'You can set a spending limit for Workers and for Durable Objects. When it is reached, Cloudflare stops them. Other products go on.', page: 'billing/manage/spend-management', q: 'When a product reaches its spending limit, Cloudflare blocks supported operations until the next billing period or until you change the limit.' },
+  'spend.alert': { v: true, say: 'A budget alert sends you an email when everything together costs more than you have said. Nothing is stopped.', page: 'billing/manage/budget-alerts', file: 'docs/billing/manage/optimize-costs.mdx', q: 'sends an email notification when your total spend crosses a dollar threshold you define' },
+  'lb.retry': { v: true, say: 'When the connection to one server fails, a load balancer tries once more with another healthy server.', page: 'load-balancing/understand-basics/adaptive-routing', file: 'partials/fundamentals/zero-downtime-failover-retry-on-error.mdx', q: 'will trigger a single retry only if there is another healthy endpoint in the pool' },
+  'lb.interval': { v: 15, say: 'Without an enterprise contract, a monitor can ask your servers every 15 seconds, and not more often.', page: 'load-balancing/reference/limitations', q: 'Monitor intervals | 15s (min), 3600s (max)' },
+  'logs.price': { v: 0.25, included: 50, say: 'The paid plan includes 50 GB of logs and traces a month. Each further GB costs $0.25.', page: 'observability/pricing', q: '| Extra ingestion | Not available | $0.25 per GB |' },
+  'logs.days': { v: 7, say: 'Logs are kept for seven days.', page: 'workers/observability/logs/workers-logs', q: '| Maximum log retention period | 7 days |' },
+  'traces.beta': { v: true, say: 'Traces need no change in your code: calls to databases, stores and other servers are recorded by themselves. They are in beta.', page: 'workers/observability/traces', q: 'no code changes or SDK are required' },
+  'dns.negative': { v: 1800, say: '“There is no such name” is remembered too. With the usual settings, for up to 30 minutes.', page: 'dns/manage-dns-records/reference/dns-record-types', q: '| `1800`  | `60`    | `86400` |' },
+  'terraform.drift': { v: true, say: 'When somebody changes something in the dashboard that Terraform looks after, the next apply may undo it without anyone noticing.', page: 'terraform/versioning-with-git/spot-changes-made-in-the-dashboard', q: 'The next apply in that folder may undo their change without anyone noticing.' },
+  'terraform.settings': { v: true, say: 'A zone setting cannot be destroyed. When you take it out of the file, Cloudflare keeps the last value.', page: 'terraform/versioning-with-git/make-review-and-undo-a-change', q: 'If the change added a resource that cannot be destroyed, such as a zone setting, undoing it only removes the resource from Terraform.' },
+
   // ------------------------------------------------------------ Security ---
   'waf.rules': { v: 5, say: 'Custom rules: 5 on the free plan, 20 on Pro, 100 on Business, 1,000 on Enterprise.', page: 'waf/custom-rules', q: '| Number of rules | 5 | 20 | 100 | 1,000 |' },
   'ratelimit.colo': { v: true, say: 'Rate limits are counted in each data center by itself, not for the whole world.', page: 'waf/rate-limiting-rules/request-rate', q: 'Counters are not shared across data centers' },

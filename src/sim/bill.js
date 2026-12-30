@@ -20,6 +20,7 @@ const LINES = [
   ['queues.ops', 'queues.price', 1e6, 'Queues: operations'],
   ['workflows.steps', 'workflows.price.steps', 1e5, 'Workflows: steps'],
   ['ai.neurons', 'ai.price', 1e3, 'Workers AI: neurons'],
+  ['logs.gb', 'logs.price', 1, 'Logs: written', 'GB'],
   ['vectorize.queried', 'vectorize.price.queried', 1e6, 'Vectorize: dimensions queried'],
 ];
 

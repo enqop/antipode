@@ -300,6 +300,15 @@ export class Runtime {
       clearTimeout: clear,
       setInterval: (fn, ms, ...args) => later(fn, ms, args, true),
       clearInterval: clear,
+      AbortSignal: {
+        timeout: (ms) => {
+          const c = new AbortController();
+          later(() => c.abort(new DOMException('The operation was aborted due to timeout', 'TimeoutError')), ms, []);
+          return c.signal;
+        },
+        any: (list) => AbortSignal.any(list),
+        abort: (why) => AbortSignal.abort(why),
+      },
       scheduler: { wait: (ms) => planet.sleep(ms) },
       performance: { now: () => planet.now, timeOrigin: planet.start },
       WebSocketPair: pairOf(planet),

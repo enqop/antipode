@@ -9,7 +9,8 @@ import { RuleError } from './edge/rules.js';
 import { Visitor, Dns } from './visitors.js';
 import { Trace } from './trace.js';
 import { CodeError } from './code.js';
-import { jsonc, terraform, complaints, ConfigError } from './config.js';
+import { jsonc, terraform, zoneOf, complaints, ConfigError } from './config.js';
+import * as tf from './plan.js';
 import { bill } from './bill.js';
 import { place, MOUNTAIN } from './geo.js';
 
@@ -31,13 +32,15 @@ export async function run(scene) {
   }
 }
 
+const asBlock = ([address, attributes]) => ({ labels: address.split('.'), line: 1, ...attributes });
+
 /** Put everything in its place. Nothing moves yet. */
 async function build(scene) {
   const files = scene.files ?? {};
   let zone = { name: DOMAIN, ssl: 'full', ...scene.zone };
-  const tf = scene.terraform ?? files['zone.tf'];
-  if (tf) {
-    const t = terraform(tf);
+  const text = scene.terraform ?? files['zone.tf'];
+  if (text) {
+    const t = terraform(text);
     zone = {
       ...zone, ...t,
       records: t.records.length ? t.records : zone.records,
@@ -81,9 +84,15 @@ async function build(scene) {
   for (const host of Object.keys(zone.buckets ?? {})) zone.records.push({ type: 'CNAME', name: host, content: 'public.r2.dev', proxied: true, ttl: 1 });
 
   const edge = new Edge(planet, runtime, servers, zone);
-  const world = { planet, runtime, servers, zone, edge, notes: [], scene };
+  const world = { planet, runtime, servers, zone, edge, notes: [], scene, plans: [] };
+  if (text) {
+    world.made = tf.resources(text).all; // what Terraform remembers, by its name in the file
+    const own = zoneOf([...world.made].map(asBlock)).records.length;
+    world.others = own ? zone.records.slice(own) : []; // records that somebody else has made
+  }
   world.dns = new Dns(planet, edge, zone);
-  return Object.assign(world, hands(world));
+  // Not Object.assign, which would copy the time as it is now instead of the clock.
+  return Object.defineProperties(world, Object.getOwnPropertyDescriptors(hands(world)));
 }
 
 /** What the people who run the site can do while the clock is ticking. */
@@ -103,6 +112,54 @@ function hands(world) {
     rollback: (name, n) => runtime.rollback(name, n),
     purge: (o) => edge.purge(o),
     server: world.servers?.[0],
+    /** `terraform plan`: what would change. */
+    plan(text) {
+      const p = tf.plan(world.made, text);
+      world.plans.push({ at: planet.now, lines: tf.lines(p), ...p });
+      return p;
+    },
+    /** `terraform apply`. What does not depend on each other is done at the same time. */
+    async apply(text) {
+      const p = this.plan(text);
+      const { made } = world;
+      const failed = [];
+      const real = (say) => {
+        const z = zoneOf([...made].map(asBlock));
+        Object.assign(zone, z, { records: [...z.records, ...world.others] });
+        if (say) planet.event('terraform', { text: say });
+      };
+      for (const a of p.actions) if (a.do === 'move') (made.set(a.address, made.get(a.from)), made.delete(a.from));
+      await Promise.all(p.actions.map(async (a) => {
+        const type = a.address.split('.')[0];
+        if (a.do === 'create' || a.do === 'change') {
+          await planet.sleep(350);
+          // Cloudflare does not take the same record twice.
+          const same = a.do === 'create' && type === 'cloudflare_dns_record' && [...made].find(([k, r]) => k.startsWith(type) && r.name === a.after.name && r.type === a.after.type && r.content === a.after.content);
+          if (same) return void failed.push(`Error: failed to make http request: An identical record already exists. (${a.address})`);
+          made.set(a.address, a.after);
+          real(`Terraform ${a.do === 'create' ? 'creates' : 'changes'} ${a.address.split('.')[1]}`);
+        } else if (a.do !== 'move') {
+          await planet.sleep(400);
+          made.delete(a.address);
+          real(`Terraform destroys ${a.address.split('.')[1]}`);
+          if (a.do === 'replace') {
+            await planet.sleep(350);
+            made.set(a.address, a.after);
+            real(`Terraform creates ${a.address.split('.')[1]} again`);
+          }
+        }
+      }));
+      world.plans.at(-1).applied = failed.length ? failed : true;
+      return failed;
+    },
+    /** Somebody changes something in the dashboard. Terraform finds out the next time it looks. */
+    click(address, change) {
+      const had = world.made.get(address);
+      world.made.set(address, { ...had, ...change });
+      const z = zoneOf([...world.made].map(asBlock));
+      Object.assign(zone, z, { records: [...z.records, ...world.others] });
+      planet.event('dns.change', { name: address, ...change, text: `Somebody changes ${address.split('.')[1]} in the dashboard` });
+    },
     record(name, change) {
       const r = zone.records.find((x) => x.name === name);
       Object.assign(r, change);
@@ -152,6 +209,7 @@ async function play(world, scene) {
       }
     }
   }
+  if (world.zone.balancer?.monitor) start(0, () => world.edge.watch(end < Infinity ? end : Math.max(0, ...people.map((p) => p.at ?? 0)) + 60_000), 'monitor');
   await planet.clock.run(end);
   if (world.broken) throw world.broken;
 }
@@ -190,7 +248,7 @@ function report(world, scene) {
     jobs,
     events: planet.events,
     usage,
-    bill: bill(usage, { times, plan: planet.plan, stored: scene.stored }),
+    bill: bill(scene.month?.adjust?.(usage) ?? usage, { times, plan: planet.plan, stored: scene.stored }),
     servers: servers.map((s) => ({ name: s.name, ip: s.ip, at: s.at.id, hands: s.hands, requests: s.requests, sent: s.sent, most: s.most, samples: s.samples })),
     things: [
       ...objects,
@@ -204,6 +262,7 @@ function report(world, scene) {
     gateways: Object.fromEntries([...runtime.ai.gateways].map(([n, g]) => [n, g.log])),
     outbox: planet.outbox,
     points: planet.points,
+    plans: world.plans,
     blocked: edge.blocked,
     dns: world.dns.asked,
     notes: world.notes,

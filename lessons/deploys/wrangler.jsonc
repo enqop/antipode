@@ -1,0 +1,7 @@
+{
+  "name": "quieto",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "routes": ["quieto.example/*"],
+  "kv_namespaces": [{ "binding": "BOOKINGS", "id": "b001" }]
+}

@@ -13,12 +13,14 @@ import { lanesView, wallClock } from './views/lanes.js';
 import { billView } from './views/bill.js';
 import { logsView } from './views/logs.js';
 import { vectorsView } from './views/vectors.js';
+import { planView } from './views/plan.js';
+import { spreadView } from './views/spread.js';
 
 const VIEWS = {
   planet: ['Planet', mapView], journey: ['Journey', journeyView], answers: ['Answers', answersView], load: ['Server', loadView], gates: ['Gates', gatesView],
-  rows: ['Rows', rowsView], lanes: ['Timeline', lanesView], bill: ['Bill', billView], logs: ['Requests', logsView], vectors: ['Meaning', vectorsView],
+  rows: ['Rows', rowsView], lanes: ['Timeline', lanesView], bill: ['Bill', billView], logs: ['Requests', logsView], vectors: ['Meaning', vectorsView], plan: ['Plan', planView], spread: ['Waiting', spreadView],
 };
-const MOVING = new Set(['planet', 'journey', 'answers', 'load', 'gates', 'lanes', 'rows', 'logs']);
+const MOVING = new Set(['planet', 'journey', 'answers', 'load', 'gates', 'lanes', 'rows', 'logs', 'spread']);
 
 export function stage() {
   const tabs = h('.tabs.views', { role: 'tablist', 'aria-label': 'Ways to look at it' });

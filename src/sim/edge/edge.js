@@ -303,6 +303,9 @@ export class Edge {
           t.close(back);
         } else out = await runtime.fetch(worker, incoming, { at, trace: t });
         trace.version = out.version.n;
+        // Workers Logs decides at the beginning of a request if it will be written down.
+        const share = out.version.config.observability?.logs?.head_sampling_rate ?? out.version.config.observability?.head_sampling_rate ?? 1;
+        if (share < 1) trace.kept = planet.dice() < share;
         if (out.failed && out.own.passThrough) return { response: (await this.#site(request, url, at, t, facts)).response };
         return out;
       };
@@ -395,11 +398,11 @@ export class Edge {
   // ----------------------------------------------------------- to the server ---
 
   /** Which server does this name lead to, and is it answering? */
-  #pick(url, at) {
+  #pick(url, at, not) {
     const { balancer } = this.zone;
     if (balancer && balancer.hostname === url.hostname) {
       const alive = (s) => s && this.health(s);
-      const list = balancer.servers.map((ip) => this.servers.find((s) => s.ip === ip));
+      const list = balancer.servers.map((ip) => this.servers.find((s) => s.ip === ip)).filter((s) => s && s !== not);
       if (balancer.steering === 'geo') {
         const ok = list.filter(alive);
         return ok.sort((a, b) => km(at, a.at) - km(at, b.at))[0] ?? list[0];
@@ -425,7 +428,41 @@ export class Edge {
     return this.zone.balancer?.monitor ? (server.healthy ?? true) : true;
   }
 
+  /** The monitor of a load balancer: asks every server, again and again, if it is there. */
+  async watch(until) {
+    const { planet } = this;
+    const { servers, monitor } = this.zone.balancer;
+    const { interval = 60, timeout = 5, retries = 2 } = monitor;
+    await Promise.all(servers.map(async (ip, i) => {
+      const server = this.servers.find((s) => s.ip === ip);
+      await planet.sleep(1000 * (1 + (i * 7) % interval));
+      while (planet.now < until) {
+        let ok = false;
+        for (let n = 0; n <= retries && !ok; n++) {
+          ok = server.up && !server.dark;
+          await planet.sleep(ok ? 100 : server.dark ? timeout * 1000 : 100);
+        }
+        if (ok !== (server.healthy ?? true)) planet.event('note', { text: `the monitor says: ${server.name} is ${ok ? 'back' : 'down'}` });
+        server.healthy = ok;
+        planet.meter('monitor.probes');
+        await planet.sleep(interval * 1000);
+      }
+    }));
+  }
+
   async toServer(request, url, at, trace) {
+    const { balancer } = this.zone;
+    const first = await this.#reach(request, url, at, trace);
+    // If another server in the pool is healthy, a failed connection is tried once more, there.
+    if (balancer?.hostname !== url.hostname || ![521, 522, 523, 525, 526].includes(trace.error?.code)) return first;
+    const again = this.#pick(url, at, first.server);
+    if (!again || !this.health(again)) return first;
+    trace.error = undefined;
+    trace.by = undefined;
+    return this.#reach(request, url, at, trace, again);
+  }
+
+  async #reach(request, url, at, trace, chosen) {
     const { planet, zone } = this;
     const fail = async (code, ms, why, status = code) => {
       const span = trace.open('wait', why, { at: at.id });
@@ -433,9 +470,9 @@ export class Edge {
       trace.close(span, { failed: `error ${code}` });
       trace.error ??= { code, message: why };
       trace.by = 'edge';
-      return { response: page(code, status, 'edge') };
+      return { response: page(code, status, 'edge'), server: found };
     };
-    const found = this.#pick(url, at);
+    const found = chosen ?? this.#pick(url, at);
     if (!found) return fail(1016, 20, 'there is no DNS record that says where the server is', 530);
     if (found.missing) return fail(522, planet.fact('error.522').v, `nobody answers at ${found.missing}`);
 
@@ -448,6 +485,7 @@ export class Edge {
     if (tunnel && found.status) return { response: new Response(`${found.status} from cloudflared`, { status: found.status }) };
     if (tunnel && !server) return fail(502, roundTrip(at, planet.home), `cloudflared finds nothing at ${found.service}`);
     if (!tunnel) {
+      if (server.dark) return fail(522, planet.fact('error.522').v, `${server.name} is silent`);
       if (server.firewall === 'closed') return fail(522, planet.fact('error.522').v, 'the firewall of the server drops every packet');
       if (!server.up) return fail(521, roundTrip(at, server.at), 'the server refuses the connection');
       if (secure && !server.https) return fail(521, roundTrip(at, server.at), 'nothing is listening on port 443');
@@ -493,8 +531,24 @@ export class Edge {
     return { response };
   }
 
-  /** fetch() inside a Worker: to the site's own server, or anywhere else. */
-  async internet(request, cf) {
+  /** fetch() inside a Worker, which may lose its patience. */
+  internet(request, cf) {
+    const { signal } = request;
+    const { clock } = this.planet;
+    const inv = clock.owner;
+    return new Promise((ok, no) => {
+      if (signal.aborted) return no(signal.reason);
+      const first = inv?.trace?.spans.length ?? 0;
+      signal.addEventListener('abort', () => {
+        for (const s of inv.trace.spans.slice(first)) if (s.end == null) Object.assign(inv.trace.close(s, { failed: 'given up' }), { quit: true });
+        clock.at(clock.now, () => no(signal.reason), inv);
+      }, { once: true });
+      this.#internet(request, cf).then(ok, no);
+    });
+  }
+
+  /** To the site's own server, or anywhere else. */
+  async #internet(request, cf) {
     const { planet, runtime } = this;
     const inv = planet.clock.owner;
     if (!inv?.pay) throw new Error('Disallowed operation called within global scope.');

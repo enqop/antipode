@@ -1,0 +1,9 @@
+{
+  "name": "quieto",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "routes": ["quieto.example/*"],
+  "assets": { "directory": "./public" },
+  "kv_namespaces": [{ "binding": "NEWS", "id": "k001" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "bookings", "database_id": "d001" }]
+}
