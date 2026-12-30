@@ -1,0 +1,8 @@
+{
+  "name": "watch",
+  "main": "src/watch.js",
+  "compatibility_date": "2026-12-30",
+  "triggers": { "crons": ["*/15 * * * *"] },
+  "d1_databases": [{ "binding": "DB", "database_name": "quieto", "database_id": "quieto" }],
+  "send_email": [{ "name": "MAIL" }],
+}

@@ -622,6 +622,24 @@ li.door-note .so, .notes .loot .so { color: var(--ember); }
 .sieve .dots { display: grid; grid-template-columns: repeat(auto-fill, minmax(26px, 1fr)); gap: 8px; }
 .sieve i { aspect-ratio: 1; border-radius: 50%; border: 2.5px solid var(--good); } .sieve i.through { background: var(--ember); border-color: var(--ember); outline: 3px solid var(--ember-wash); } .sieve i.waits { border-color: var(--line); background: none; outline: none; }
 .sieve dl { display: flex; gap: 2.4rem; margin: 1.1rem 0 0; } .sieve dt { color: var(--soft); } .sieve dd { margin: 0; font: 500 1.9rem/1.2 var(--head); font-variant-numeric: tabular-nums; } .sieve .through dd { color: var(--ember); }
+/* A list with a question, a telephone, and a month of nights */
+.toplist .code { margin: 0 0 1rem; } .toplist ol { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.toplist li { display: grid; grid-template-columns: minmax(0, 13.5rem) minmax(0, 1fr) 3rem; gap: .1rem .9rem; align-items: center; }
+.toplist .who { display: grid; line-height: 1.3; } .toplist .who code { font-size: .84rem; font-weight: 700; overflow-wrap: anywhere; } .toplist .who span { font-size: .92rem; color: var(--soft); }
+.toplist .track { height: 16px; } .toplist .much { height: 100%; min-width: 3px; border-radius: 4px; background: var(--near); } .toplist b { text-align: right; font-variant-numeric: tabular-nums; }
+.toplist .bad .much { background: var(--ember); } .toplist .bad .who span, .toplist .bad b { color: var(--ember); font-weight: 650; }
+@media (max-width: 520px) { .toplist li { grid-template-columns: minmax(0, 1fr) 3rem; } .toplist .who { grid-column: 1 / -1; } }
+.phone { max-width: 400px; margin: .4rem auto; min-height: 420px; background: #12152F; color: #ECEBFA; border-radius: 30px; padding: 1.6rem 1.1rem 1.2rem; box-shadow: inset 0 0 0 2px #38418C; }
+.phone .now { font: 500 3.2rem/1 var(--head); text-align: center; font-variant-numeric: tabular-nums; margin-bottom: 1.1rem; }
+.phone .none, .phone .count { text-align: center; color: #B3B9E8; } .phone ol { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; max-height: 330px; overflow-y: auto; }
+.phone li { background: #252D70; border-radius: 14px; padding: .55rem .85rem .65rem; display: grid; line-height: 1.4; overflow-wrap: anywhere; } .phone li[hidden] { display: none; } .phone small { color: #B3B9E8; font: 400 .84rem/1.4 var(--mono); } .phone li span { color: #D5D8F5; font-size: .94rem; }
+.month ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: .4rem; }
+.month ol li { background: var(--sunk); border-radius: 9px; padding: .3rem .45rem .45rem; min-height: 66px; } .month small { color: var(--soft); font-variant-numeric: tabular-nums; }
+.month .here { outline: 2px solid var(--ember); } .month .here small { color: var(--ember); font-weight: 700; }
+.month .dots { display: flex; flex-wrap: wrap; gap: 3px; } .month i { width: 10px; height: 10px; border-radius: 50%; background: var(--soft); flex: none; }
+.month i.right { background: var(--ember); width: 18px; height: 18px; } .month i.missed { background: none; border: 2.5px dashed var(--ember); width: 18px; height: 18px; }
+.month .legend { list-style: none; display: flex; flex-wrap: wrap; gap: .2rem 1.3rem; margin: .9rem 0 .5rem; padding: 0; color: var(--soft); font-size: .95rem; } .month .legend li { display: flex; align-items: center; gap: .5rem; }
+.month p { font: 500 1.15rem/1.4 var(--head); } .month p.good { color: var(--good); } .month p.bad { color: var(--ember); }
 /* Computers that build, and what comes in the parcel */
 .builds { display: grid; gap: 1rem; }
 .machine { border: 1px solid var(--line); border-radius: 14px; background: var(--card); overflow: hidden; }
