@@ -55,12 +55,13 @@ export async function filesAt(lesson, step, solved = false) {
 
 export const knobsOf = (step) => Object.fromEntries((step.knobs ?? []).map((k) => [k.id, k.value]));
 
-/** A knob can be a number in a file. Turning it changes the file. */
+/** A knob can be a number in a file, or the choice between whole files. Turning it changes the file. */
 export function turnKnobs(step, files, knobs) {
   const out = { ...files };
   for (const k of step.knobs ?? []) {
     if (!k.file || knobs[k.id] === undefined) continue;
-    out[k.file] = out[k.file].replace(k.at, (all, before) => before + knobs[k.id]);
+    if (k.pick) out[k.file] = files[k.pick[knobs[k.id]]];
+    else out[k.file] = out[k.file].replace(k.at, (all, before) => before + knobs[k.id]);
   }
   return out;
 }

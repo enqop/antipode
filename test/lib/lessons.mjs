@@ -9,12 +9,16 @@ import { lessons } from '../../src/content/curriculum.js';
 import { glossary } from '../../src/content/glossary.js';
 import { facts } from '../../facts/facts.js';
 
-const VIEWS = ['planet', 'journey', 'answers', 'load', 'gates', 'rows', 'lanes', 'bill', 'logs', 'vectors'];
+const VIEWS = ['planet', 'journey', 'answers', 'load', 'gates', 'rows', 'lanes', 'bill', 'logs', 'vectors', 'plan', 'spread'];
 const made = (await readdir(new URL('../../lessons/', import.meta.url), { withFileTypes: true })).filter((d) => d.isDirectory()).map((d) => d.name);
 
-/** All combinations of the knobs, but not more than fifty. */
+/** All combinations of the knobs. Where there are very many, each one alone, and the best. */
 function* settings(step) {
   const list = (step.knobs ?? []).map((k) => (k.options ? k.options.map((o) => o.value ?? o) : k.values ?? [k.min, k.value, k.max]).map((v) => [k.id, v]));
+  if (step.best) {
+    for (const values of list) for (const [id, v] of values) yield { [id]: v };
+    return void (yield step.best);
+  }
   const all = list.reduce((out, values) => out.flatMap((o) => values.map(([id, v]) => ({ ...o, [id]: v }))), [{}]);
   yield* all.slice(0, 80);
 }

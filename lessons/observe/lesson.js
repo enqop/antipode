@@ -126,7 +126,7 @@ It is cheaper. What do you lose?`,
         because: 'A sample is good for questions about **many**: is the site slower than yesterday? How many errors are there in a hundred? It is bad for questions about **one**: what happened to Priya at 20:14? Do the sum before you save. Here, keeping everything costs about $41 a month [^logs.price]. If it becomes too much, write shorter notes first.',
       },
       views: ['logs'],
-      scene: () => scene(),
+      scene: () => ({ ...scene(), seed: 8 }),
       read: (r, k) => [['Written down', `${num(count(r.visits, (v) => v.kept !== false))} of ${num(r.visits.length)}`], ['Priya’s visits among them', `${count(priyas(r), (v) => v.kept !== false)} of 3`], ['Logs, a month', usd(price(k.share))]],
     },
     {

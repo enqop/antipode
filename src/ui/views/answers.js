@@ -28,11 +28,15 @@ export function answersView(host, report, { tell, axis, tells } = {}) {
   // Numbers are shown as numbers.
   const digits = visits.every((v) => typeof label(v) === 'number' && Number.isFinite(label(v)));
   const kinds = [...new Set(visits.map(label))];
+  // What went wrong always looks the same: a cross.
+  const bad = (k) => /\berrors?\b|broken|no answer|^[45]\d\d$/.test(String(k));
+  const fine = kinds.filter((k) => !bad(k));
+  const look = (k) => (bad(k) ? 5 : fine.indexOf(k) % 5);
   const from = 0;
   const end = Math.max(1, ...visits.map((v) => v.end));
   const marks = report.events.filter((e) => ['note', 'deploy', 'purge', 'dns.change', 'terraform'].includes(e.kind) && e.at <= end && (e.kind !== 'deploy' || e.at > 0));
   const box = h('.answers');
-  const legend = digits ? '' : h('ul.legend', kinds.slice(0, 8).map((k, i) => h('li', svg('svg', { viewBox: '0 0 14 14', width: 14, height: 14, 'aria-hidden': 'true' }, shape(i, 7, 7, 5)), k)));
+  const legend = digits ? '' : h('ul.legend', kinds.slice(0, 8).map((k) => h('li', svg('svg', { viewBox: '0 0 14 14', width: 14, height: 14, 'aria-hidden': 'true' }, shape(look(k), 7, 7, 5)), k)));
   host.replaceChildren(box, legend);
   let dots = [];
   let hand;
@@ -60,7 +64,7 @@ export function answersView(host, report, { tell, axis, tells } = {}) {
     for (const v of visits) {
       const i = rows.indexOf(caller(v));
       if (i < 0) continue;
-      const k = kinds.indexOf(label(v));
+      const k = look(label(v));
       const g = digits
         ? svg('g', { class: 'dot' }, svg('circle', { cx: x(v.end), cy: y(i), r: 11, fill: 'var(--blue-wash)' }), svg('text', { x: x(v.end), y: y(i) + 4.5, class: 'lab strong', 'text-anchor': 'middle' }, label(v)))
         : shape(k, x(v.end), y(i), r, { class: 'dot' });

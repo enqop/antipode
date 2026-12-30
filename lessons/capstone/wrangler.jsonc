@@ -1,0 +1,16 @@
+{
+  "name": "quieto",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "routes": ["quieto.example/*"],
+  "kv_namespaces": [{ "binding": "SEATS", "id": "k001" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "comet", "database_id": "d001" }],
+  "durable_objects": { "bindings": [{ "name": "EVENING", "class_name": "Evening" }] },
+  "exports": { "Evening": { "type": "durable-object", "storage": "sqlite" } },
+  "send_email": [{ "name": "EMAIL" }],
+  "queues": {
+    "producers": [{ "binding": "MAIL", "queue": "mail" }],
+    "consumers": [{ "queue": "mail", "max_batch_size": 10, "max_batch_timeout": 2, "max_retries": 10, "retry_delay": 20 }]
+  },
+  "observability": { "enabled": true }
+}

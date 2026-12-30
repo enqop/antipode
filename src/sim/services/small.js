@@ -29,7 +29,8 @@ export const mailbox = (planet) => ({
     await inv.pay();
     const span = inv.trace.open('email', `email to ${[message.to].flat().map((t) => t?.email ?? t).join(', ')}`, { at: inv.at.id });
     await planet.sleep(planet.slowMail ?? 120);
-    if (planet.broken?.email) {
+    // `true` for ever, or a moment until which it is broken.
+    if (planet.broken?.email === true || planet.now < planet.broken?.email) {
       inv.trace.close(span, { failed: 'the mail service did not answer' });
       throw Object.assign(new Error('Email could not be sent: temporary failure'), { code: 'E_TEMPORARY' });
     }

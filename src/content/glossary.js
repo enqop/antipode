@@ -130,6 +130,7 @@ export const glossary = {
   observability: 'Being able to find out what a system did, and why, from the outside.',
   trace: 'The record of one request on its whole way: where it went and how long each part took.',
   p99: 'The time that 99 of 100 visitors stay under. The average hides the unlucky ones. This number is about them.',
+  'graceful degradation': 'When a part breaks, the rest goes on, and the page says honestly what is missing.',
   failover: 'When one server stops answering, another takes over.',
   'load balancer': 'Decides which of several servers gets each request.',
   'health check': 'Asking a server every few seconds whether it is all right.',
