@@ -23,7 +23,7 @@ Two kinds of people work here with you. **Learners** have cloned it to understan
 | `src/content/diagrams.js` | the diagrams: parts, arrows and steps, as text. The format is explained at the top |
 | `src/ui/` | the page, in React. The hash is the address. `views/` draws what happened in a run |
 | `src/ui/styles/` | the pictures only. Buttons, tabs, forms and colors come from Livery |
-| `vendor/` | Livery and SQLite, as they came |
+| `vendor/` | SQLite, as it came |
 | `src/cli/`, `bin/` | the command line |
 | `labs/comet/` | the last lesson as a real project, with its own packages and tests |
 | `facts/` | numbers with their sources |
