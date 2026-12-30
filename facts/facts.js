@@ -90,6 +90,16 @@ export const facts = {
   'cron.delay': { v: 15, say: 'After you change a cron expression, it can take up to 15 minutes until it counts everywhere.', page: 'workers/configuration/cron-triggers', q: 'may take several minutes (up to 15 minutes) to propagate' },
   'cron.free': { v: 5, say: 'The free plan allows 5 Cron Triggers for your account.', page: 'workers/platform/limits', q: 'per account | 5 | 1,000 |' },
 
+  // ------------------------------------------------------------ Security ---
+  'waf.rules': { v: 5, say: 'Custom rules: 5 on the free plan, 20 on Pro, 100 on Business, 1,000 on Enterprise.', page: 'waf/custom-rules', q: '| Number of rules | 5 | 20 | 100 | 1,000 |' },
+  'ratelimit.colo': { v: true, say: 'Rate limits are counted in each data center by itself, not for the whole world.', page: 'waf/rate-limiting-rules/request-rate', q: 'Counters are not shared across data centers' },
+  'ratelimit.free': { v: 10, say: 'The free plan has one rate limiting rule. It counts requests of each IP address in 10 seconds.', page: 'waf/rate-limiting-rules', file: 'partials/waf/rate-limiting-availability-by-plan.mdx', q: '| 10 s | All supported values up to 1&nbsp;min' },
+  'ddos.free': { v: true, say: 'Protection against DDoS attacks is included in every plan, without a limit on the size of the attack.', page: 'ddos-protection', q: '| Standard, unmetered DDoS protection (layers 3-7) | Yes | Yes | Yes | Yes | Yes |' },
+  'ddos.fast': { v: true, say: 'When Cloudflare detects an attack, it writes rules against it within seconds.', page: 'ddos-protection/frequently-asked-questions', q: 'When it detects an attack, it deploys rules within seconds to mitigate the malicious traffic.' },
+  'tunnel.connections': { v: 4, say: 'A tunnel keeps four connections open, to two different data centers.', page: 'tunnel', q: 'Each tunnel maintains four long-lived connections to two Cloudflare data centers' },
+  'access.deny': { v: true, say: 'Access lets nobody in unless a policy says so.', page: 'cloudflare-one/access-controls/policies', q: 'Since Access is deny by default' },
+  'access.or': { v: true, say: 'One fitting line under “include” is enough. Under “require”, every line has to fit.', page: 'cloudflare-one/access-controls/policies', q: 'users need to meet only one of the criteria' },
+
   // ------------------------------------------------------------------ AI ---
   'ai.price': { v: 0.011, free: 10_000, say: 'Workers AI costs $0.011 per 1,000 neurons. The first 10,000 a day are free.', page: 'workers-ai/platform/pricing', q: 'is priced at **$0.011 per 1,000 Neurons**' },
   'vectorize.price.queried': { v: 0.01, included: 50e6, say: 'Vectorize: 50 million queried dimensions a month included, then $0.01 per million.', page: 'vectorize/platform/pricing', file: 'partials/vectorize/vectorize-pricing.mdx', q: 'First 50 million queried vector dimensions / month included + $0.01 per million' },

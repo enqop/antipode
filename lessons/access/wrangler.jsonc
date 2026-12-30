@@ -1,0 +1,10 @@
+{
+  "name": "quieto-dome",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "routes": [
+    "dome.quieto.example/*",
+    // From the first test, last spring. Does anybody still use this?
+    "dome-test.quieto.example/*"
+  ]
+}

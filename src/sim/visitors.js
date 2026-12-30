@@ -85,7 +85,8 @@ export class Visitor {
   /** Open a page the way a browser does. */
   async fetch(path, init = {}) {
     const { planet, world } = this;
-    const start = new URL(path, `https://${world.zone.name}`);
+    // "//admin" is an odd path here, not the name of another computer.
+    const start = new URL(path.startsWith('//') ? `https://${world.zone.name}${path}` : path, `https://${world.zone.name}`);
     const trace = new Trace(planet, 'visit', { from: this.city.id, who: this.name, method: init.method ?? 'GET', path: start.pathname + start.search, host: start.hostname, tag: init.tag, bot: Boolean(this.bot) || undefined });
     let url = start;
     let method = init.method ?? 'GET';
@@ -154,7 +155,8 @@ export class Visitor {
     }
     if (mine?.etag) request.headers.set('if-none-match', mine.etag);
 
-    const answer = await world.dns.resolve(url.hostname, city, trace);
+    // A number needs no phone book.
+    const answer = /^[\d.]+$/.test(url.hostname) ? { ip: url.hostname, proxied: false } : await world.dns.resolve(url.hostname, city, trace);
     if (!answer) return { failed: 'ERR_NAME_NOT_RESOLVED' };
     const { proxied } = answer;
     const server = proxied ? null : world.servers.find((s) => s.ip === answer.ip);

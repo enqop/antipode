@@ -44,6 +44,7 @@ async function build(scene) {
       rulesets: [...(zone.rulesets ?? []), ...t.rulesets],
       access: [...(zone.access ?? []), ...t.access],
     };
+    if (t.ingress && zone.tunnel) zone.tunnel = { ...zone.tunnel, ingress: t.ingress };
   }
 
   const planet = await Planet.create({ seed: scene.seed, start: scene.start, plan: scene.plan, colos: scene.colos, zone });
@@ -106,6 +107,10 @@ function hands(world) {
       const r = zone.records.find((x) => x.name === name);
       Object.assign(r, change);
       planet.event('dns.change', { name, ...change });
+    },
+    tunnel(connected) {
+      zone.tunnel.connected = connected;
+      planet.event('note', { text: connected ? 'The tunnel is there again' : 'The tunnel is gone' });
     },
     crash: (name) => {
       for (const w of runtime.workflows.values()) if (!name || w.name === name) w.crash();

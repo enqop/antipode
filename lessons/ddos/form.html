@@ -1,0 +1,9 @@
+<form method="post" action="/seats">
+  <label>Your name <input name="name" required></label>
+
+  <!-- The box. The site key is public. The secret stays with the Worker. -->
+  <div class="cf-turnstile" data-sitekey="YOUR_SITE_KEY"></div>
+
+  <button>Reserve a seat</button>
+</form>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>

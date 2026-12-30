@@ -161,7 +161,7 @@ export function hcl(text, file = 'zone.tf') {
       while (text[at] === '"') (labels.push(string()), space(false));
       if (text[at] !== '{') wrong(`After ${name} there should be = or {.`);
       at++;
-      out.blocks.push({ type: name, labels, line: lineOf(text, from), ...body(true) });
+      out.blocks.push({ block: name, labels, line: lineOf(text, from), ...body(true) });
     }
   };
   return body(false).blocks;
@@ -170,7 +170,7 @@ export function hcl(text, file = 'zone.tf') {
 /** What a Terraform file does to a zone, for the resources that the simulation knows. */
 export function terraform(text, file = 'zone.tf') {
   const zone = { records: [], rulesets: [], access: [], unknown: [] };
-  const resources = hcl(text, file).filter((b) => b.type === 'resource');
+  const resources = hcl(text, file).filter((b) => b.block === 'resource');
   const policies = new Map();
   const line = (r, say) => {
     throw new ConfigError(say, file, r.line);
@@ -179,8 +179,8 @@ export function terraform(text, file = 'zone.tf') {
 
   for (const r of resources) {
     const [type, name] = r.labels;
-    const { blocks, type: _, labels, line: at, ...a } = r;
-    if (blocks.length) line(blocks[0], `In version 5 of the provider this is written with an equals sign: ${blocks[0].type} = ${blocks[0].type === 'rules' ? '[{ … }]' : '{ … }'}`);
+    const { blocks, block, labels, line: at, ...a } = r;
+    if (blocks.length) line(blocks[0], `In version 5 of the provider this is written with an equals sign: ${blocks[0].block} = ${blocks[0].block === 'rules' ? '[{ … }]' : '{ … }'}`);
     if (type === 'cloudflare_dns_record') {
       for (const k of ['name', 'type', 'ttl']) if (a[k] == null) line(r, `cloudflare_dns_record "${name}" needs ${k}.`);
       zone.records.push({ ...a, content: typeof a.content === 'object' ? a.content.ref : a.content });
@@ -200,14 +200,20 @@ export function terraform(text, file = 'zone.tf') {
     else if (type === 'cloudflare_bot_management') zone.bot_fight_mode = a.fight_mode === true;
     else if (type === 'cloudflare_zero_trust_access_application') {
       zone.access.push({
-        name: a.name, domain: a.domain ?? '',
+        name: a.name, domain: a.domain ?? '', worker: a.destinations?.some((d) => /worker/.test(d.type)),
         policies: (a.policies ?? []).map((p) => {
           const id = /cloudflare_zero_trust_access_policy\.(\w+)/.exec(p.id?.ref ?? '')?.[1];
           const q = id ? policies.get(id) : p;
           if (!q) line(r, `There is no cloudflare_zero_trust_access_policy "${id}" in this file.`);
-          return { name: q.name, decision: q.decision, include: q.include, require: q.require, exclude: q.exclude };
+          return { name: q.name, decision: q.decision, precedence: p.precedence, include: q.include, require: q.require, exclude: q.exclude };
         }),
       });
+    } else if (type === 'cloudflare_zero_trust_tunnel_cloudflared_config') {
+      const list = a.config?.ingress ?? [];
+      if (!list.length) line(r, 'A tunnel needs config = { ingress = [ … ] }: which name leads to which program.');
+      for (const l of list) if (!l.service) line(r, `Every line of ingress needs a service, such as "http://localhost:8080".`);
+      if (list.at(-1).hostname || list.at(-1).path) line(r, 'The last line of ingress must fit everything, so it has no hostname. Most people write { service = "http_status:404" }.');
+      zone.ingress = list;
     } else if (!/^cloudflare_(zero_trust_access_policy|zone|zero_trust_tunnel|worker|r2|kv|d1|queue|list|turnstile)/.test(type)) zone.unknown.push(type);
   }
   return zone;

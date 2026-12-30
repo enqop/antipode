@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { tokenize, prepare, mistakes } from '../src/sim/code.js';
-import { jsonc, hcl, ConfigError } from '../src/sim/config.js';
+import { jsonc, hcl, terraform, ConfigError } from '../src/sim/config.js';
 import { compile, covers } from '../src/sim/edge/rules.js';
 import { Request } from '../src/sim/http.js';
 import { scene, go, run } from './help.mjs';
@@ -71,4 +71,22 @@ test('rules', () => {
   assert.ok(is('ip.src.country in {"CL" "PE"} or false', r('/')));
   assert.throws(() => compile('http.request.uri.path matches "^/a"', { regex: false }), /Business/);
   assert.ok(covers('2001:db8::/32', '2001:db8:7::1'));
+});
+
+test('a DNS record in Terraform has a type of its own', () => {
+  const { records, ingress } = terraform(`
+resource "cloudflare_dns_record" "site" {
+  zone_id = var.zone_id
+  type    = "CNAME"
+  name    = "@"
+  content = "\${cloudflare_zero_trust_tunnel_cloudflared.mountain.id}.cfargotunnel.com"
+  ttl     = 1
+}
+resource "cloudflare_zero_trust_tunnel_cloudflared_config" "mountain" {
+  config = { ingress = [{ hostname = "quieto.example", service = "http://localhost:8080" }, { service = "http_status:404" }] }
+}`);
+  assert.equal(records[0].type, 'CNAME');
+  assert.match(records[0].content, /cfargotunnel\.com$/);
+  assert.equal(ingress.length, 2);
+  assert.throws(() => terraform('resource "cloudflare_zero_trust_tunnel_cloudflared_config" "m" {\n config = { ingress = [{ hostname = "a.example", service = "http://localhost:1" }] }\n}'), /last line of ingress/);
 });

@@ -1,0 +1,9 @@
+{
+  "name": "quieto-seats",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "routes": ["quieto.example/seats"],
+  "d1_databases": [{ "binding": "DB", "database_name": "seats", "database_id": "5e47" }]
+  // The secret TURNSTILE_SECRET is not in this file.
+  // It was set with: npx wrangler secret put TURNSTILE_SECRET
+}

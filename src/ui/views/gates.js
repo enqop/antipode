@@ -3,7 +3,7 @@
 import { h } from '../dom.js';
 import { caller } from './common.js';
 
-const ORDER = ['Always Use HTTPS', 'Redirect rules', 'Custom rules', 'Rate limiting', 'Managed rules', 'Bot Fight Mode', 'Access'];
+const ORDER = ['Always Use HTTPS', 'Redirect rules', 'HTTP DDoS protection', 'Custom rules', 'Rate limiting', 'Managed rules', 'Bot Fight Mode', 'Access'];
 
 export function gatesView(host, report) {
   const rows = new Map(ORDER.map((g) => [g, { stopped: [], asked: [], active: false, rules: new Set() }]));

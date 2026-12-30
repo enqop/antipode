@@ -1,0 +1,12 @@
+{
+  "name": "quieto-api",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "routes": ["quieto.example/api/*"],
+
+  // A counter that the code can ask. "period" is 10 or 60 seconds.
+  // "namespace_id" is a number you choose. It names this counter.
+  "ratelimits": [
+    { "name": "FAIR", "namespace_id": "1001", "simple": { "limit": 20, "period": 10 } }
+  ]
+}

@@ -245,6 +245,7 @@ export class Runtime {
     return {
       props: {},
       exports: {},
+      access: own.access,
       waitUntil: (p) => void own.after.push(Promise.resolve(p).catch((e) => {
         own.trace.log('error', `Uncaught (in waitUntil) ${e}`);
       })),
@@ -330,6 +331,7 @@ export class Runtime {
     const version = this.choose(worker, key ?? request.headers.get('cloudflare-workers-version-key'));
     if (!inside) planet.meter('workers.requests');
     const own = new Invocation(planet, { trace, at, worker, limit: this.cpuLimit(worker) });
+    own.access = request.access; // who Cloudflare Access says is asking
     const span = trace.open('worker', worker.name, { at: at.id, version: version.n });
     let iso;
     try {

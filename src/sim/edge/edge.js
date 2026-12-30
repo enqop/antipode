@@ -14,6 +14,7 @@ import { compile } from './rules.js';
 
 const PHASES = [
   ['http_request_dynamic_redirect', 'Redirect rules'],
+  ['ddos_l7', 'HTTP DDoS protection'],
   ['http_request_firewall_custom', 'Custom rules'],
   ['http_ratelimit', 'Rate limiting'],
   ['http_request_firewall_managed', 'Managed rules'],
@@ -29,6 +30,7 @@ export class Edge {
   colos = new Map();
   counters = new Map();
   warm = new Map();
+  waves = new Map();
   blocked = [];
 
   constructor(planet, runtime, servers, zone) {
@@ -63,7 +65,7 @@ export class Edge {
     const { planet, zone } = this;
     const url = new URL(request.url);
     await planet.sleep(MODEL.edgeWork);
-    const facts = { request, url, ip: visitor.ip, country: visitor.city.country, bot: visitor.bot, colo: at.id, lists: zone.lists };
+    const facts = { request, url: normal(url), ip: visitor.ip, country: visitor.city.country, bot: visitor.bot, colo: at.id, lists: zone.lists };
     const gates = (trace.gates ??= []);
     const stop = (response, by) => {
       trace.by ??= by ?? 'edge';
@@ -83,6 +85,14 @@ export class Edge {
     for (const [phase, title] of PHASES) {
       if (skipped.has(phase)) {
         gates.push({ gate: title, decision: 'skipped' });
+        continue;
+      }
+      if (phase === 'ddos_l7') {
+        const found = zone.ddos !== false && this.#wave(visitor, at);
+        if (found) {
+          gates.push({ gate: title, decision: 'block', rule: found });
+          return refuse(429, 1015, found);
+        }
         continue;
       }
       if (phase === 'http_request_firewall_managed') {
@@ -151,9 +161,13 @@ export class Edge {
         if (visitor.identity === undefined && !visitor.bot) {
           return stop(new Response(null, { status: 302, headers: { location: `https://quieto.cloudflareaccess.com/cdn-cgi/access/login/${url.hostname}` } }));
         }
-        return refuse(403, 1000, 'Access');
+        this.blocked.push({ at: planet.now, why: 'Access', path: url.pathname, ip: visitor.ip });
+        return stop(new Response('Forbidden. You don’t have permission to view this.', { status: 403, headers: { 'content-type': 'text/plain; charset=UTF-8' } }));
       }
-      request.headers.set('cf-access-authenticated-user-email', door.email ?? '');
+      if (door.email) request.headers.set('cf-access-authenticated-user-email', door.email);
+      const card = { iss: 'https://quieto.cloudflareaccess.com', aud: [door.aud], ...(door.email ? { email: door.email } : { common_name: door.token }) };
+      request.headers.set('cf-access-jwt-assertion', ['{"alg":"RS256"}', JSON.stringify(card), 'signed by Cloudflare'].map((x) => btoa(x)).join('.'));
+      request.access = { aud: door.aud, getIdentity: async () => ({ ...(visitor.identity ?? { common_name: door.token }) }) };
     }
 
     return this.#finish(await this.#answer(request, url, visitor, at, trace, facts), at, trace);
@@ -173,6 +187,23 @@ export class Edge {
       return this.#finish(copy, at, trace);
     }
     return r;
+  }
+
+  /**
+   * Cloudflare compares requests with each other, and when very many look alike
+   * it writes a rule against them. That takes a moment: here, three seconds.
+   */
+  #wave(visitor, at) {
+    const { wave } = visitor.bot ?? {};
+    if (!wave) return null;
+    const key = wave;
+    const w = this.waves.get(key) ?? { hits: [], since: null };
+    this.waves.set(key, w);
+    const { now } = this.planet;
+    while (w.hits[0] < now - 1000) w.hits.shift();
+    w.hits.push(now);
+    if (w.hits.length > 40) w.since ??= now;
+    return w.since != null && now - w.since > 3000 ? 'many requests that look the same' : null;
   }
 
   /** Requests per period, counted in each data center by itself. */
@@ -196,12 +227,13 @@ export class Edge {
   /** Zero Trust: is there an application on this address, and does its policy know you? */
   #door(request, url, visitor) {
     const app = (this.zone.access ?? []).find((a) => {
+      if (a.worker) return (this.zone.routes ?? []).some((r) => matches(r.pattern, url));
       const [host, ...rest] = a.domain.split('/');
       return host === url.hostname && url.pathname.startsWith(`/${rest.join('/')}`.replace(/\*$/, ''));
     });
     if (!app) return null;
     const who = visitor.identity;
-    const token = request.headers.get('cf-access-client-id');
+    const token = request.headers.get('cf-access-client-secret') && request.headers.get('cf-access-client-id');
     const is = (rule) =>
       rule.everyone ? Boolean(who) :
       rule.email ? who?.email === rule.email.email || [rule.email].flat().includes(who?.email) :
@@ -210,14 +242,20 @@ export class Edge {
       rule.ip ? visitor.ip === (rule.ip.ip ?? rule.ip) :
       rule.geo ? visitor.city.country === (rule.geo.country_code ?? rule.geo) :
       rule.auth_method ? who?.methods?.includes(rule.auth_method.auth_method ?? rule.auth_method) :
-      rule.service_token ? token === (rule.service_token.token_id ?? rule.service_token) :
+      rule.service_token ? Boolean(token) && token === tokenOf(rule.service_token.token_id ?? rule.service_token) :
       rule.any_valid_service_token ? Boolean(token) : false;
-    for (const p of app.policies ?? []) {
+    // Machines first, then people. Within each group, the lowest precedence comes first.
+    const first = (p) => (p.decision === 'non_identity' || p.decision === 'bypass' ? 0 : 1);
+    const list = [...(app.policies ?? [])].sort((a, b) => first(a) - first(b) || (a.precedence ?? 0) - (b.precedence ?? 0));
+    const aud = `aud-of-${(app.name ?? 'app').toLowerCase().replace(/\W+/g, '-')}`;
+    for (const p of list) {
       const fits = (p.include ?? []).some(is) && (p.require ?? []).every(is) && !(p.exclude ?? []).some(is);
       if (!fits) continue;
       if (p.decision === 'deny') return { ok: false, why: p.name };
       if (p.decision === 'non_identity' && !token) continue;
-      return { ok: true, why: p.name, email: who?.email };
+      // "allow" is for people. A machine that knocks there is sent to the login page.
+      if (p.decision === 'allow' && !who) continue;
+      return { ok: true, why: p.name, aud, ...(p.decision === 'non_identity' ? { token } : { email: who?.email }) };
     }
     return { ok: false, why: 'no policy lets you in' };
   }
@@ -233,6 +271,7 @@ export class Edge {
       const worker = runtime.workers.get(route.worker);
       const version = runtime.choose(worker);
       const incoming = new Request(request);
+      incoming.access = request.access;
       for (const [k, v] of [['cf-connecting-ip', visitor.ip], ['cf-ipcountry', visitor.city.country], ['x-forwarded-proto', url.protocol.slice(0, -1)]]) incoming.headers.set(k, v);
       incoming.cf = {
         colo: at.id, country: visitor.city.country, city: visitor.city.name, latitude: String(visitor.city.lat), longitude: String(visitor.city.lon),
@@ -371,7 +410,13 @@ export class Edge {
     if (!record) return null;
     if (/cfargotunnel\.com$/.test(record.content)) {
       const t = this.zone.tunnel;
-      return t && { tunnel: t, server: this.servers.find((s) => s.name === t.server) ?? this.servers[0] };
+      if (!t) return null;
+      if (!t.ingress) return { tunnel: t, server: this.servers.find((s) => s.name === t.server) ?? this.servers[0] };
+      // cloudflared looks through its list from the top and takes the first line that fits.
+      const line = t.ingress.find((l) => !l.hostname || l.hostname === url.hostname || (l.hostname.startsWith('*.') && url.hostname.endsWith(l.hostname.slice(1))));
+      const status = /^http_status:(\d+)/.exec(line?.service ?? 'http_status:503')?.[1];
+      const port = Number(/:(\d+)\/?$/.exec(line?.service ?? '')?.[1] ?? 80);
+      return { tunnel: t, status: status && Number(status), service: line?.service, server: this.servers.find((s) => s.port === port) };
     }
     return this.servers.find((s) => s.ip === record.content) ?? { missing: record.content };
   }
@@ -395,11 +440,13 @@ export class Edge {
     if (found.missing) return fail(522, planet.fact('error.522').v, `nobody answers at ${found.missing}`);
 
     const { tunnel } = found;
-    const server = found.server ?? found;
+    const server = tunnel ? found.server : found;
     const mode = zone.ssl ?? 'full';
     const secure = !tunnel && (mode === 'full' || mode === 'strict');
 
     if (tunnel && !tunnel.connected) return fail(1033, 30, 'the tunnel is not connected', 530);
+    if (tunnel && found.status) return { response: new Response(`${found.status} from cloudflared`, { status: found.status }) };
+    if (tunnel && !server) return fail(502, roundTrip(at, planet.home), `cloudflared finds nothing at ${found.service}`);
     if (!tunnel) {
       if (server.firewall === 'closed') return fail(522, planet.fact('error.522').v, 'the firewall of the server drops every packet');
       if (!server.up) return fail(521, roundTrip(at, server.at), 'the server refuses the connection');
@@ -473,7 +520,7 @@ export class Edge {
       }
       const there = runtime.resources.internet?.[url.hostname];
       if (!there) return arrived(page(1016, 530, 'edge'), url.href);
-      const to = placeOf(there.at ?? 'IAD');
+      const to = there.at === 'edge' ? inv.at : placeOf(there.at ?? 'IAD');
       const r = await inv.trip('fetch', `${url.hostname}${url.pathname.length > 1 && url.pathname.length < 24 ? url.pathname : ''}`, to, async () => {
         await planet.sleep((typeof there.ms === 'function' ? there.ms(planet) : there.ms) ?? 50);
         planet.meter('internet.calls');
@@ -559,8 +606,23 @@ export function matches(pattern, url) {
   return re.test(url.hostname + url.pathname) || re.test(url.hostname);
 }
 
+/** A service token named "station" in Terraform has the client id station.access here. */
+const tokenOf = (id) => (id?.ref ? `${/service_token\.([\w-]+)\./.exec(id.ref)?.[1]}.access` : id);
+
 /** A rough time zone for a place, good enough for "good evening". */
 const zoneOf = (p) => {
   const h = Math.round(p.lon / 15);
   return `Etc/GMT${h > 0 ? '-' : '+'}${Math.abs(h)}`;
 };
+
+/** An address in its plain form, so that a rule cannot be fooled with %61dmin or //admin. */
+function normal(url) {
+  const path = url.pathname
+    .replace(/%([\da-f]{2})/gi, (all, hex) => (/[\w.~-]/.test(String.fromCharCode(parseInt(hex, 16))) ? String.fromCharCode(parseInt(hex, 16)) : all))
+    .replace(/\\|%5c/gi, '/')
+    .replace(/\/{2,}/g, '/');
+  if (path === url.pathname) return url;
+  const out = new URL(url);
+  out.pathname = path;
+  return out;
+}
