@@ -2,6 +2,7 @@
 // it sees them. Below, its notebook, which grows while the clock runs.
 
 import { h, svg } from '../dom.js';
+import { wallClock } from './lanes.js';
 
 const WORDS = {
   locked: 'locked', ajar: 'talks', open: 'open', looted: 'emptied', public: 'for everybody',
@@ -36,8 +37,9 @@ export function door(state) {
     state === 'looted' ? [svg('path', { d: 'M27 54h24v18H27z', class: 'crate' }), svg('path', { d: 'M27 60h24M39 54v18', class: 'lines' })] : null);
 }
 
-export function notebookView(host, report) {
+export function notebookView(host, report, { wall } = {}) {
   const s = report.stranger;
+  const say = wall ? wallClock(report, wall) : clock;
   if (!s) return host.replaceChildren(h('p.quiet', 'Nobody was here.')), { draw() {} };
   const pieces = [];
   // A house is worth drawing if there is something to say about it.
@@ -65,7 +67,7 @@ export function notebookView(host, report) {
     const [path, word] = KINDS[n.kind];
     const el = h('li', { class: n.kind === 'door' ? 'door-note' : n.kind },
       svg('svg', { viewBox: '0 0 20 20', role: 'img', 'aria-label': word }, svg('path', { d: path, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.7, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })),
-      h('p.did', h('span', n.did), h('small', clock(n.at))),
+      h('p.did', h('span', n.did), h('small', say(n.at))),
       h('p.saw', n.saw),
       h('p.so', n.so));
     return [el, n.at];

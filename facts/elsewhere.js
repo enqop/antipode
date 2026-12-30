@@ -51,6 +51,9 @@ export const elsewhere = {
 
   // ----------------------------------------------------------------- holes ---
   'seen.react': { say: 'A hole in React became known on 3 December 2025. The first tries came within hours, and in the eight days after that there were 582 million.', who: 'Cloudflare', when: '2025-12', url: 'https://blog.cloudflare.com/react2shell-rsc-vulnerabilities-exploitation-threat-brief/' },
+  'seen.used': { say: 'In January 2026, 5,045 new holes in software became known, and in August 10,740. About one in 430 was used in an attack. Until somebody used one of these, it took 120 days in 2025, and 80 in the first half of 2026.', who: 'Google Threat Intelligence, in CSO', when: '2026', url: 'https://www.csoonline.com/article/4230247/ai-accelerates-n-day-attacks-as-flaw-disclosures-and-exploits-double.html' },
+  'seen.log': { say: 'After an attack in December 2026, the team at Cloudflare wrote: rules that only write a log do not stop anything.', who: 'Cloudflare', when: '2026-12-22', url: FRONT },
+  'seen.audit': { say: 'Cloudflare has tested its published skill for security audits: it found seven of ten known holes, for 15 to 100 dollars a run.', who: 'Cloudflare', when: '2026-12-09', url: 'https://blog.cloudflare.com/new-security-audit-skill/' },
 
   // ----------------------------------------------------------------- after ---
   'law.72h': { say: 'In the European Union, a company has to report a loss of personal data within 72 hours after it has noticed.', who: 'GDPR, article 33', when: '2016', url: 'https://gdpr-info.eu/art-33/' },

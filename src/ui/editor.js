@@ -20,6 +20,7 @@ export function paint(path, text) {
     }
   }
   if (path === 'night.txt') return night(text);
+  if (path.endsWith('.diff')) return text.split('\n').flatMap((l, i, all) => [span({ '-': 'c-gone', '+': 'c-new' }[l[0]] ?? '', l), i < all.length - 1 ? '\n' : '']);
   const rules = /\.(jsonc?|tf|hcl)$/.test(path)
     ? /(\/\/[^\n]*|#[^\n]*)|("(?:[^"\\\n]|\\.)*")(\s*:)?|\b(true|false|null|resource|variable|provider|data|output)\b|\b(\d[\d_.]*)\b/g
     : /(#[^\n]*|(?<=^|\n)--[^\n]*|(?<=;\s*)--[^\n]*)|("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')()|\b(SELECT|FROM|WHERE|INSERT|INTO|VALUES|CREATE|TABLE|INDEX|ON|UPDATE|SET|DELETE|ORDER|BY|LIMIT|AND|OR|npx|npm|curl)\b|\b(\d[\d_.]*)\b/g;

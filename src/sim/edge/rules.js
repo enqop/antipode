@@ -48,7 +48,17 @@ export const FIELDS = {
   'http.cookie': (r) => r.request.headers.get('cookie') ?? '',
   'http.referer': (r) => r.request.headers.get('referer') ?? '',
   'http.request.headers': (r) => Object.fromEntries([...r.request.headers].map(([k, v]) => [k, [v]])),
-  'http.request.uri.args': (r) => Object.fromEntries([...new Set(r.url.searchParams.keys())].map((k) => [k, r.url.searchParams.getAll(k)])),
+  // Not decoded: what the visitor has written is what the rule sees.
+  'http.request.uri.args': (r) => {
+    const out = Object.create(null);
+    for (const pair of r.url.search.slice(1).split('&').filter(Boolean)) {
+      const [k, ...v] = pair.split('=');
+      (out[k] ??= []).push(v.join('='));
+    }
+    return out;
+  },
+  'http.request.uri.args.names': (r) => r.url.search.slice(1).split('&').filter(Boolean).map((p) => p.split('=')[0]),
+  'http.request.uri.args.values': (r) => r.url.search.slice(1).split('&').filter(Boolean).map((p) => p.split('=').slice(1).join('=')),
   'http.request.body.raw': (r) => r.request.payload?.text ?? '',
   'http.request.body.size': (r) => r.request.payload?.size ?? 0,
   'ip.src': (r) => r.ip,
@@ -103,8 +113,8 @@ const FUNCTIONS = {
   },
   substring: (s, a, b) => String(s).slice(Number(a), b == null ? undefined : Number(b)),
   regex_replace: (s, a, b) => String(s).replace(new RegExp(a), b),
-  any: (list) => [list].flat().some(Boolean),
-  all: (list) => [list].flat().every(Boolean),
+  any: (list) => list !== NIL && [list].flat().some(Boolean),
+  all: (list) => list !== NIL && [list].flat().every(Boolean),
 };
 
 const COMPARE = {
@@ -167,7 +177,10 @@ export function compile(src, { regex = true, fields = null, level = 3 } = {}) {
       return wild(left, true);
     }
     const op = T[i] && COMPARE[T[i].v.toLowerCase?.()];
-    if (!op) return (r) => Boolean(left(r));
+    if (!op) return (r) => {
+      const v = left(r);
+      return v === NIL ? NIL : Array.isArray(v) ? v : Boolean(v);
+    };
     i++;
     if (op === 'in') return within(left);
     if (op === 'wildcard') return wild(left, false);
@@ -195,6 +208,7 @@ export function compile(src, { regex = true, fields = null, level = 3 } = {}) {
   /** `headers["x"][*] == "y"` compares every value of the list. */
   const lift = (left, test) => (r) => {
     const v = left(r);
+    if (v === NIL) return NIL;
     return Array.isArray(v) ? v.map((x) => test(x, r)) : test(v, r);
   };
   const wild = (left, strict) => {
@@ -244,6 +258,7 @@ export function compile(src, { regex = true, fields = null, level = 3 } = {}) {
         want(')');
         return (r) => {
           const a = args.map((x) => x(r));
+          if (a[0] === NIL && t.v !== 'any' && t.v !== 'all') return NIL;
           return Array.isArray(a[0]) && t.v !== 'any' && t.v !== 'all' && t.v !== 'len' ? a[0].map((x) => fn(x, ...a.slice(1))) : fn(...a);
         };
       }
@@ -262,7 +277,7 @@ export function compile(src, { regex = true, fields = null, level = 3 } = {}) {
       }
       return (r) => {
         let v = field(r);
-        for (const k of path) v = k === '*' ? [v ?? []].flat() : v?.[k];
+        for (const k of path) v = k === '*' ? (v == null ? NIL : [v].flat()) : v?.[k];
         return v ?? '';
       };
     }
@@ -273,8 +288,11 @@ export function compile(src, { regex = true, fields = null, level = 3 } = {}) {
   if (!T.length) throw new RuleError('The expression is empty.', 0);
   const run = or();
   if (i < T.length) fail('Expected and, or, or the end');
-  return (r) => Boolean(run(r));
+  return (r) => run(r) !== NIL && Boolean(run(r));
 }
+
+/** What `args["x"][*]` is when there is no x. Nothing is true about it. */
+const NIL = Symbol('missing');
 
 const same = (a, b) => (typeof a === 'number' || typeof b === 'number' ? Number(a) === Number(b) : a === b);
 

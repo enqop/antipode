@@ -1,0 +1,5 @@
+  export async function show(url) {
+    const theme = url.searchParams.getAll('theme').at(-1) ?? 'night';
++   if (!['night', 'day'].includes(theme)) return notFound();
+    return readFile(resolve('themes', theme), 'utf8');
+  }

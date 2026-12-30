@@ -270,6 +270,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .paper textarea:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
 .paper textarea::selection { background: color-mix(in srgb, var(--blue) 28%, transparent); }
 .trouble { padding: .7rem 1rem; background: var(--ember-wash); font-size: .97rem; }
+.c-gone { color: var(--ember); } .c-new { color: var(--good); }
 .c-com { color: var(--soft); font-style: italic; }
 .c-str { color: var(--good); }
 .c-num { color: var(--ember); }

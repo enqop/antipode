@@ -61,6 +61,8 @@ export const glossary = {
   'service binding': 'A direct line from one Worker to another one. The other one needs no address on the internet, and you decide which questions can be asked.',
   package: 'Code that somebody else has written and published, so that you can use it with one line. For JavaScript there is a huge public shelf for them, called npm. Packages can use other packages.',
   'build computer': 'A computer that is rented for a few minutes. It gets your code, tests it, and publishes it, so that nobody has to do it by hand. The usual name for this is CI/CD.',
+  'virtual patch': 'A rule in front of a program that stops the requests which use a hole in it. The hole is still there, but nobody gets to it. It buys time until the real repair.',
+  'managed rules': 'Rules that Cloudflare writes and keeps up to date for everybody, against tricks and holes that are known.',
   wrangler: 'Cloudflare’s command line tool for developers. It runs your Worker on your own computer and puts it on the internet.',
   'wrangler.jsonc': 'The file in which you say what your Worker is called, where its code is, and what it is connected to.',
   subrequest: 'A request that your Worker makes while it is answering one: to a database, to KV, to another website.',

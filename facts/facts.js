@@ -109,6 +109,9 @@ export const facts = {
 
   // ------------------------------------------------------------ Security ---
   'waf.rules': { v: 5, say: 'Custom rules: 5 on the free plan, 20 on Pro, 100 on Business, 1,000 on Enterprise.', page: 'waf/custom-rules', q: '| Number of rules | 5 | 20 | 100 | 1,000 |' },
+  'waf.managed': { v: true, say: 'The large set of rules that Cloudflare maintains comes with Pro and higher plans. The free plan has a smaller set.', page: 'waf/managed-rules', q: '| Cloudflare Managed Ruleset | No | Yes | Yes | Yes |' },
+  'waf.emergency': { v: 5, say: 'In December 2026, Cloudflare published managed rules in an emergency five times, and 27 times in the whole year.', page: 'waf/change-log', file: 'changelog/waf/2026-12-18-emergency-waf-release.mdx', q: 'Emergency' },
+  'waf.before': { v: true, say: 'The rule against the hole in React was there on 2 December 2025, one day before the hole became known.', page: 'waf/change-log', file: 'changelog/waf/2025-12-03-emergency-waf-release.mdx', q: 'The WAF rule deployed yesterday to block unsafe deserialization-based RCE has been updated.' },
   'ratelimit.colo': { v: true, say: 'Rate limits are counted in each data center by itself, not for the whole world.', page: 'waf/rate-limiting-rules/request-rate', q: 'Counters are not shared across data centers' },
   'ratelimit.free': { v: 10, say: 'The free plan has one rate limiting rule. It counts requests of each IP address in 10 seconds.', page: 'waf/rate-limiting-rules', file: 'partials/waf/rate-limiting-availability-by-plan.mdx', q: '| 10 s | All supported values up to 1&nbsp;min' },
   'ddos.free': { v: true, say: 'Protection against DDoS attacks is included in every plan, without a limit on the size of the attack.', page: 'ddos-protection', q: '| Standard, unmetered DDoS protection (layers 3-7) | Yes | Yes | Yes | Yes | Yes |' },

@@ -130,7 +130,7 @@ export async function lessonPage(id) {
       parts.push(h('fieldset.guess', h('legend', { html: inline(s.guess.ask) }), options, why, skip));
     }
 
-    if (s.choose) parts.push(choice(s.choose));
+    if (s.choose && !s.show) parts.push(choice(s.choose));
     if (s.sort) parts.push(sorting(s.sort));
 
     const paths = s.show ?? Object.keys(files);
@@ -157,6 +157,8 @@ export async function lessonPage(id) {
     if (s.break) parts.push(h('.claim', h('p', h('span', 'Prove this wrong: '), h('strong', { html: inline(s.break.claim) }))));
     if (s.goal) parts.push(h('.goal', h('p', h('span', 'Your goal: '), h('strong', { html: inline(s.goal.say) }))));
     if (code) parts.push(code.el);
+    // A question about a file comes after the file.
+    if (s.choose && s.show) parts.push(choice(s.choose));
 
     if (s.goal || (s.scene && !s.guess && !s.knobs)) {
       const edits = s.goal && code && !s.locked;
