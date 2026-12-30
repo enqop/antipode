@@ -4,6 +4,7 @@ import { MODEL, download } from './numbers.js';
 import { roundTrip, LAST_MILE, place } from './geo.js';
 import { Request, Response, textOf, directives } from './http.js';
 import { Trace } from './trace.js';
+import { open } from './page.js';
 
 const ANYCAST = '104.16.8.1'; // one address, announced from every data center
 const REDIRECTS = 20;
@@ -84,6 +85,11 @@ export class Visitor {
       body: json ? JSON.stringify(body) : body,
       headers: { ...(json && { 'content-type': 'application/json' }), ...init.headers },
     });
+  }
+
+  /** Look at a page, with its pictures and scripts. */
+  open(path, init) {
+    return open(this, path, init);
   }
 
   /** Open a page the way a browser does. */

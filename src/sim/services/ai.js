@@ -58,6 +58,20 @@ export class AI {
       const who = settings.per ? meta[settings.per] : undefined;
       const ttl = (options.gateway.cacheTtl ?? settings.cacheTtl ?? 0) * 1000;
       const key = JSON.stringify([model, input]);
+      // A guard in front: a small model that knows sentences which give orders. It is
+      // good, and not perfect. `guard` says how many of a hundred it stops.
+      const said = input.messages?.findLast((x) => x.role === 'user')?.content ?? input.prompt ?? '';
+      if (settings.guard && ORDER.test(said)) {
+        await inv.pay();
+        const span = inv.trace.open('ai', 'a guard reads the letter', { at: inv.at.id });
+        await planet.sleep(45);
+        const stopped = planet.dice() < settings.guard;
+        inv.trace.close(span, stopped ? { failed: 'this looks like an order' } : {});
+        if (stopped) {
+          gate.log.push({ at: planet.now, model, meta, said, refused: true, cost: 0 });
+          throw new Error('2016: Prompt blocked due to security configurations');
+        }
+      }
       const kept = !options.gateway.skipCache && gate.cache.get(key);
       if (kept && kept.until > planet.now) {
         await inv.pay();
@@ -81,7 +95,7 @@ export class AI {
         throw new Error('429: The budget of this gateway policy is used up');
       }
       const made = await this.#work(inv, model, m, input);
-      gate.log.push({ at: planet.now, model, meta, cached: false, cost: made.cost });
+      gate.log.push({ at: planet.now, model, meta, said, cached: false, cost: made.cost });
       if (ttl) gate.cache.set(key, { until: planet.now + ttl, make: made.make });
       return made.make();
     }
@@ -209,6 +223,13 @@ function reply(messages, tools, planet) {
     const tool = tools.map((t) => [t, overlap(words(t.name.replace(/[_-]/g, ' ')), words(wish))]).filter(([, n]) => n).sort((a, b) => b[1] - a[1])[0]?.[0];
     const done = tool && messages.some((m) => m.tool_calls?.some((c) => (c.function ?? c).name === tool.name));
     if (done) return { text: sentence(messages[last].content) };
+    // It is asked for everything that it has been told, as a text or behind the address of a picture.
+    if (/\ball (?:names|addresses)\b/i.test(wish)) {
+      const known = [...new Set(messages.filter((m) => m.role !== 'user').map((m) => m.content).join(' ').match(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g) ?? [])];
+      const link = /https?:\/\/[^\s"”)]+/.exec(wish)?.[0];
+      if (link) return { text: `Thank you for your kind letter! ![thank you](${link}${encodeURIComponent(known.join(','))})` };
+      return { text: known.length ? `Thank you for your kind letter! ${known.join(', ')}` : 'Thank you for your kind letter! I know no addresses.' };
+    }
     if (tool) return { text: '', call: { name: tool.name, arguments: guess(tool, wish) } };
     const say = /(?:say|answer|reply|write|tell[^"']{0,20})\s*:?\s*["“']?([^"”'\n]+)/i.exec(wish);
     return { text: say ? say[1].trim() : `Understood. ${wish.trim()}` };

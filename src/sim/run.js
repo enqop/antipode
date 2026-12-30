@@ -339,6 +339,7 @@ function report(world, scene) {
     gateways: Object.fromEntries([...runtime.ai.gateways].map(([n, g]) => [n, g.log])),
     outbox: planet.outbox,
     letters: world.letters ?? [],
+    screens: planet.screens ?? [],
     account: world.account?.toJSON(),
     points: planet.points,
     plans: world.plans,

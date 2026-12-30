@@ -159,6 +159,9 @@ export const facts = {
   'fed.outside': { v: true, say: 'With federated credentials there is no key to store, and the pass never gets into the memory of your Worker.', page: 'workers/configuration/federated-credentials', q: 'no static keys stored, and no credentials in Worker memory' },
   'secret.timing': { v: true, say: 'Two secrets are compared with timingSafeEqual(), so that the clock does not tell how much was right.', page: 'workers/best-practices', q: 'use `crypto.subtle.timingSafeEqual()` to prevent timing side-channel attacks' },
 
+  'guard.p1': { v: true, say: 'The guard in the AI Gateway can look for letters that give orders, and stop them before a model reads them.', page: 'ai-gateway/features/guardrails', q: 'It uses `@cf/meta/prompt-guard-2-86m` to check prompts for [prompt injection]' },
+  'loader.null': { v: true, say: 'A program that a model has written can run in a Dynamic Worker, with no way out at all.', page: 'dynamic-workers/usage/egress-control', q: 'Set `globalOutbound` to `null` to fully isolate the dynamic Worker from the network' },
+
   // --------------------------------------------------------------- cache ---
   'cache.ttl.200': { v: 7200, say: 'If the server says nothing, a file that can be cached is kept for 2 hours.', page: 'cache/concepts/default-cache-behavior', file: 'partials/cache/edge-ttl.mdx', q: '| 200, 206, 301 | 120m |' },
   'cache.ttl.302': { v: 1200, say: 'Temporary redirects are kept for 20 minutes.', page: 'cache/concepts/default-cache-behavior', file: 'partials/cache/edge-ttl.mdx', q: '| 302, 303 | 20m |' },

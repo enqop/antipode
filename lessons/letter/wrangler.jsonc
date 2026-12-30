@@ -1,0 +1,9 @@
+{
+  "name": "quieto",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "d1_databases": [{ "binding": "DB", "database_name": "quieto", "database_id": "7c1e" }],
+  "r2_buckets": [{ "binding": "PHOTOS", "bucket_name": "photos" }],
+  "send_email": [{ "name": "MAIL" }],
+  "ai": { "binding": "AI" }
+}
