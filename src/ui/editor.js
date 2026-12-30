@@ -19,6 +19,7 @@ export function paint(path, text) {
       return [text];
     }
   }
+  if (path === 'night.txt') return night(text);
   const rules = /\.(jsonc?|tf|hcl)$/.test(path)
     ? /(\/\/[^\n]*|#[^\n]*)|("(?:[^"\\\n]|\\.)*")(\s*:)?|\b(true|false|null|resource|variable|provider|data|output)\b|\b(\d[\d_.]*)\b/g
     : /(#[^\n]*|(?<=^|\n)--[^\n]*|(?<=;\s*)--[^\n]*)|("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')()|\b(SELECT|FROM|WHERE|INSERT|INTO|VALUES|CREATE|TABLE|INDEX|ON|UPDATE|SET|DELETE|ORDER|BY|LIMIT|AND|OR|npx|npm|curl)\b|\b(\d[\d_.]*)\b/g;
@@ -30,6 +31,19 @@ export function paint(path, text) {
     else if (m[2]) out.push(span(m[3] ? 'c-key' : 'c-str', m[2]), m[3] ?? '');
     else if (m[4]) out.push(span('c-key', m[4]));
     else out.push(span('c-num', m[5]));
+    at = m.index + m[0].length;
+  }
+  out.push(text.slice(at));
+  return out;
+}
+
+/** A night: who, what, and when. */
+function night(text) {
+  const out = [];
+  let at = 0;
+  for (const m of text.matchAll(/((?:^|\s)#[^\n]*)|((?<=^|\n)(?:(?:at|every|from|between) )?\d[\d.]*\s*(?:ms|s|min|h)\b(?:\s*(?:to|for|and|until)\s*\d[\d.]*\s*(?:ms|s|min|h)\b)?)|((?<=\s)(?:https?:\/)?\/\S*|(?<=[a-z] )\{[^\n]*\}(?= to))|\b(opens?|posts?|puts?|deletes?|patch(?:es)?|needs|sends|stands|goes dark|stops|breaks|comes back|is purged)\b/g)) {
+    out.push(text.slice(at, m.index));
+    out.push(span(['c-com', 'c-num', 'c-str', 'c-key'][m.slice(1).findIndex((x) => x !== undefined)], m[0]));
     at = m.index + m[0].length;
   }
   out.push(text.slice(at));
@@ -95,6 +109,7 @@ export function editor({ files, open = Object.keys(files), show = Object.keys(fi
   return {
     el,
     get files() { return files; },
+    look: (p) => choose(p),
     /** Put in new text and point at the lines that changed. */
     replace(next, { mark = true } = {}) {
       let first = null;

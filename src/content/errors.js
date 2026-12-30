@@ -415,7 +415,7 @@ active
     cousins: 'In older articles, this page is called **error 1020**. Today, a rule of the firewall shows the page without a number.',
     lesson: 'rules', docs: '/waf/custom-rules/', views: ['answers', 'gates', 'logs'],
     scene: () => ({ server: { handle: home }, people: [...six('/login', 400), ...['warsaw', 'singapore', 'saopaulo'].map((from, i) => ({ from, name: `robot ${i + 1}`, bot: true, path: '/wp-login.php', at: 200 + i * 700 }))] }),
-    tell: (v) => (v.status === 403 ? 'blocked' : 'let in'),
+    tell: (v) => (v.bot ? (v.status === 403 ? 'a robot, stopped' : 'a robot, let in') : v.status === 403 ? 'an error: a member is blocked' : 'a member, let in'),
     read: (r) => [['Members who got in', `${count(r.visits, (v) => !v.bot && v.status === 200)} of 6`], ['Robots stopped', `${count(r.visits, (v) => v.bot && v.status === 403)} of 3`]],
     is: (v) => v.status === 403 && /blocked/.test(v.body), some: true, better: (r) => count(r.visits, (v) => !v.bot && v.status === 200) === 6 && count(r.visits, (v) => v.bot && v.status === 403) === 3,
   },

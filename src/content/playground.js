@@ -214,7 +214,7 @@ at 3s, Ana from Santiago posts {"name": "ana", "password": "saturn"} to /login
 
 # Everybody else.
 every 1s for 15s, a robot from Warsaw opens /wp-login.php
-0s to 20s, 120 robots from Singapore post {"name": "ana", "password": "{1-9999}"} to /login
+every 100ms for 20s, a robot from Singapore posts {"name": "ana", "password": "{1-9999}"} to /login
 `,
       'zone.tf': `resource "cloudflare_ruleset" "door" {
   zone_id = var.zone_id
@@ -251,6 +251,74 @@ resource "cloudflare_ruleset" "limits" {
     },
   },
 ];
+
+const PASS = `export default {
+  async fetch(request, env, ctx) {
+    // Ask the server behind you, and put a word on the answer.
+    const answer = await fetch(request);
+    const mine = new Response(answer.body, answer);
+    mine.headers.set('x-seen-by', request.cf.colo);
+    return mine;
+  },
+};
+`;
+const RULES = `# Terraform, for version 5 of the Cloudflare provider.
+resource "cloudflare_ruleset" "door" {
+  zone_id = var.zone_id
+  name    = "Who may come in"
+  kind    = "zone"
+  phase   = "http_request_firewall_custom"
+
+  rules = [{
+    description = "Nobody here uses WordPress"
+    expression  = "http.request.uri.path contains \\"wp-\\""
+    action      = "block"
+  }]
+}
+`;
+const TABLE = `CREATE TABLE stars (
+  id   INTEGER PRIMARY KEY,
+  name TEXT NOT NULL
+);
+
+INSERT INTO stars (name) VALUES ('Achernar'), ('Canopus'), ('Mira');
+`;
+const DATABASE = '"d1_databases": [{ "binding": "DB", "database_name": "quieto", "database_id": "5d0b8c11-7a55-4f0e-8a6b-93a3c5b1d2e4" }]';
+
+/** What can be put next to the files that are there. */
+export const additions = [
+  { name: 'A Worker', say: 'Code that runs in front of your server.', has: (f) => 'wrangler.jsonc' in f, add: () => ({ 'src/index.js': PASS, 'wrangler.jsonc': conf() }) },
+  { name: 'Rules', say: 'Caching, the firewall, limits: written down with Terraform.', has: (f) => 'zone.tf' in f, add: () => ({ 'zone.tf': RULES }) },
+  { name: 'A database', say: 'D1, with a table of stars. Your Worker finds it at env.DB.', has: (f) => 'schema.sql' in f || !('wrangler.jsonc' in f) || /d1_databases/.test(f['wrangler.jsonc']) || !/"compatibility_date": "[^"]+"/.test(f['wrangler.jsonc']),
+    add: (f) => ({ 'schema.sql': TABLE, 'wrangler.jsonc': f['wrangler.jsonc'].replace(/"compatibility_date": "[^"]+"/, (m) => `${m},\n  ${DATABASE}`) }) },
+];
+
+/** How the same files go to a real account. */
+export function commands(files) {
+  const out = [];
+  let c = null;
+  try {
+    c = files['wrangler.jsonc'] && jsonc(files['wrangler.jsonc']);
+  } catch {
+    out.push(['`wrangler.jsonc` has a mistake at the moment, so this list is not complete.', 'npx wrangler check']);
+  }
+  if (c) {
+    out.push(['Install Wrangler, Cloudflare’s command line tool, and sign in. Then try it at home first.', 'npm install --save-dev wrangler\nnpx wrangler login\nnpx wrangler dev']);
+    const make = [
+      ...(c.d1_databases ?? []).map((d) => `npx wrangler d1 create ${d.database_name}`),
+      ...(c.kv_namespaces ?? []).map((k) => `npx wrangler kv namespace create ${k.binding}`),
+      ...(c.r2_buckets ?? []).map((b) => `npx wrangler r2 bucket create ${b.bucket_name}`),
+      ...(c.queues?.producers ?? []).map((q) => `npx wrangler queues create ${q.queue}`),
+      ...(c.vectorize ?? []).map((v) => `npx wrangler vectorize create ${v.index_name} --dimensions=768 --metric=cosine`),
+    ];
+    if (make.length) out.push([`Make what your Worker uses.${c.d1_databases || c.kv_namespaces ? ' The command prints an id. Put it into `wrangler.jsonc`, in place of the invented one.' : ''}`, make.join('\n')]);
+    if (files['schema.sql'] && c.d1_databases?.[0]) out.push(['Build the tables: once at home, once for the world.', `npx wrangler d1 execute ${c.d1_databases[0].database_name} --local --file schema.sql\nnpx wrangler d1 execute ${c.d1_databases[0].database_name} --remote --file schema.sql`]);
+    out.push(['Let the world see it. It gets an address at workers.dev.', 'npx wrangler deploy']);
+  }
+  if (files['zone.tf']) out.push(['For the rules you need a domain at Cloudflare, an API token, and one more file that names the provider and the variable `zone_id`. Look at the plan before you say yes.', 'terraform init\nterraform plan\nterraform apply']);
+  if (!out.length) out.push(['Add a Worker or some rules first. A server alone needs no Cloudflare account.', 'node --version']);
+  return out;
+}
 
 /** Files in, a report out. Also used by the command line: `lenticular run`. */
 export async function play({ files }, run) {

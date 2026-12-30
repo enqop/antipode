@@ -219,6 +219,7 @@ export class PlanetMap {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(this.base, 0, 0);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    this.words = []; // where something is written already
     return ctx;
   }
 
@@ -329,13 +330,18 @@ export class PlanetMap {
     ctx.globalAlpha = 1;
   }
 
-  label(text, x, y, { below = false, color = this.c.label, size = 12, bold = false, align = 'center' } = {}) {
+  label(text, x, y, { below = false, color = this.c.label, size = 12, bold = false, align = 'center', polite = false } = {}) {
     const { ctx } = this;
     ctx.font = `${bold ? 700 : 500} ${size}px Atkinson, system-ui, sans-serif`;
     ctx.textAlign = align;
     ctx.textBaseline = below ? 'top' : 'bottom';
     const half = ctx.measureText(text).width / 2;
     const px = align === 'center' ? Math.max(half + 4, Math.min(this.w - half - 4, x)) : x;
+    const left = align === 'center' ? px - half : align === 'right' ? px - half * 2 : px;
+    const own = [left - 2, below ? y : y - size, left + half * 2 + 2, below ? y + size : y];
+    // A number that nobody could read is not worth writing over another one.
+    if (polite && this.words.some((b) => own[0] < b[2] && own[2] > b[0] && own[1] < b[3] && own[3] > b[1])) return;
+    this.words.push(own);
     ctx.lineJoin = 'round';
     ctx.strokeStyle = this.c.halo;
     ctx.lineWidth = 3.5;

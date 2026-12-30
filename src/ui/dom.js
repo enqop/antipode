@@ -33,7 +33,7 @@ export function svg(tag, attrs = {}, ...children) {
 
 /** Icons are drawn here, on a grid of 20. */
 const ICONS = {
-  play: 'M6 4l10 6-10 6z', pause: 'M6 4h3v12H6zM11 4h3v12h-3z', again: 'M10 4a6 6 0 1 1-5.7 4.1M4 3.5V8h4.5', back: 'M12 4l-6 6 6 6', next: 'M8 4l6 6-6 6', check: 'M4 10.5l4 4 8-9', close: 'M5 5l10 10M15 5L5 15', sun: 'M10 6.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6M10 1.5v2M10 16.5v2M1.5 10h2M16.5 10h2M4 4l1.4 1.4M14.6 14.6L16 16M16 4l-1.4 1.4M5.4 14.6L4 16', moon: 'M16.5 12.2A7 7 0 0 1 7.8 3.5a7 7 0 1 0 8.7 8.7z', copy: 'M7 7V4h9v9h-3M4 7h9v9H4z', lock: 'M5 9h10v8H5zM7 9V6.5a3 3 0 0 1 6 0V9',
+  play: 'M6 4l10 6-10 6z', pause: 'M6 4h3v12H6zM11 4h3v12h-3z', again: 'M10 4a6 6 0 1 1-5.7 4.1M4 3.5V8h4.5', back: 'M12 4l-6 6 6 6', next: 'M8 4l6 6-6 6', check: 'M4 10.5l4 4 8-9', close: 'M5 5l10 10M15 5L5 15', sun: 'M10 6.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6M10 1.5v2M10 16.5v2M1.5 10h2M16.5 10h2M4 4l1.4 1.4M14.6 14.6L16 16M16 4l-1.4 1.4M5.4 14.6L4 16', moon: 'M16.5 12.2A7 7 0 0 1 7.8 3.5a7 7 0 1 0 8.7 8.7z', copy: 'M7 7V4h9v9h-3M4 7h9v9H4z', lock: 'M5 9h10v8H5zM7 9V6.5a3 3 0 0 1 6 0V9', plus: 'M10 4v12M4 10h12',
 };
 const FILLED = new Set(['play', 'pause']);
 export const icon = (name, label) =>

@@ -94,7 +94,7 @@ export function mapView(host, report, { center, camera, proxied = true } = {}) {
       if (last && few && map.w > 340) {
         const [x, y] = map.xy(p.lon, p.lat);
         const words = last.failed ? 'no answer' : time(last.ms);
-        const more = { size: camera ? 14 : 12.5, bold: true, color: last.failed ? c.ink : c.label };
+        const more = { size: camera ? 14 : 12.5, bold: true, color: last.failed ? c.ink : c.label, polite: true };
         // Next to the mountain there is no room above.
         if (Math.abs(p.lon - MOUNTAIN.lon) < 9 && Math.abs(p.lat - MOUNTAIN.lat) < 15) map.label(words, x - 8 * s, y + 7, { ...more, align: 'right' });
         else map.label(words, x, y - 6 * s, more);

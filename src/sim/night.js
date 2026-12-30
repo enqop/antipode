@@ -33,8 +33,8 @@ export const SENTENCES = [
   ['at 2s, Ana opens /about and /photos/moon.jpg', 'At a certain moment, several things at once.'],
   ['10s to 20s, 200 people from Europe open / or /about', 'Many, spread over a time. Each chooses one of the addresses.'],
   ['at 5s, 40 people from everywhere open /star/{1-50}', 'A number between 1 and 50 for each. {n} counts them.'],
-  ['at 3s, Rui from Lisbon posts {"seat": 7} to /book', 'Send something. Also: puts … to, deletes.'],
-  ['every 1s for 30s, a robot from Warsaw opens /wp-login.php', 'Again and again. Robots do not keep anything and solve no puzzles.'],
+  ['at 3s, Rui from Lisbon posts {"seat": 7} to /book', 'Send something. Also: posts to /book, puts … to /book, deletes /book.'],
+  ['every 1s for 30s, a robot from Warsaw opens /wp-login.php', 'Again and again, and it is always the same robot. Robots keep nothing and solve no puzzles.'],
   ['the server needs 200 ms', 'How long your own server works on an answer.'],
   ['the server sends 50 megabits a second', 'The cable that leads away from it.'],
   ['the server stands in Berlin', 'It is on a mountain in Chile if you say nothing.'],
@@ -140,7 +140,7 @@ export function night(text) {
     if (!(m = take(String.raw`(open|post|put|delete|patch)(?:s|es)?\s+`))) return wrong(`I do not understand what ${name ?? 'they'} should do: “${rest}”. People can open, post, put, patch and delete.`);
     const method = { open: 'GET' }[m[1].toLowerCase()] ?? m[1].toUpperCase();
     let body;
-    if (method !== 'GET' && (m = /^(.*\S)\s+to\s+(?=\/|https?:)/i.exec(rest))) {
+    if (method !== 'GET' && (m = /^(?:(.*\S)\s+)?to\s+(?=\/|https?:)/i.exec(rest))) {
       body = m[1];
       rest = rest.slice(m[0].length);
     }
@@ -153,6 +153,8 @@ export function night(text) {
     else times.push(at ?? 0);
     if ((n += times.length * count) > MOST) wrong(`That makes ${n.toLocaleString('en')} visits together, and more than ${MOST.toLocaleString('en')} are too many for a browser. The bill can be calculated for more: “a month has 10 million visits”.`);
 
+    // “Every second, a robot …” is the same robot each time.
+    if (every && count === 1 && !name) named.set((name = `one of line ${i + 1}`), { name: null, from: places?.[0] ?? null, bot: robot || undefined, acts: [] });
     let k = 0;
     for (const t of times) for (let c = 0; c < count; c++) {
       k++;
@@ -176,7 +178,7 @@ export function night(text) {
   scene.people = (dice) => [
     ...[...named.values()].map((one) => {
       const acts = one.acts.map((a) => ({ t: a.t, go: a.act(dice) })).sort((a, b) => a.t - b.t);
-      return { name: one.name, from: one.from ?? 'lisbon', at: acts[0].t, do: (v) => Promise.all(acts.map(async (a) => { await v.sleep(a.t - acts[0].t); await a.go(v); })) };
+      return { name: one.name ?? undefined, bot: one.bot, from: one.from ?? 'lisbon', at: acts[0].t, do: (v) => Promise.all(acts.map(async (a) => { await v.sleep(a.t - acts[0].t); await a.go(v); })) };
     }),
     ...crowd.map((f) => f(dice)),
   ];

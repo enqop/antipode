@@ -84,6 +84,7 @@ export function stage() {
     /** A run is over: show it. `done` is called when the replay has reached the end. */
     show(result, { still, done } = {}) {
       now = result;
+      if (result.views) options = { ...options, views: result.views };
       const keep = (options.views ?? []).includes(current) ? current : (options.views ?? ['planet'])[0];
       after.replaceChildren();
       choose(keep);

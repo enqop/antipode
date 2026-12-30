@@ -494,7 +494,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .exhibit h2 { font-size: 1.3rem; margin-bottom: .5rem; }
 .exhibit .code:not(figure) { font: 500 clamp(3.8rem, 9vw, 6rem)/.9 var(--head); letter-spacing: -.03em; color: var(--ember); margin-bottom: .4rem; background: none; border: 0; border-radius: 0; overflow: visible; }
 .exhibit .code.long:not(figure) { font: 700 clamp(1rem, 2.4vw, 1.35rem)/1.3 var(--mono); letter-spacing: 0; overflow-wrap: anywhere; }
-.exhibit .left > .seg { align-self: flex-start; }
+.exhibit .left > .seg { align-self: flex-start; justify-self: start; }
 .screen { border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); padding: 0 1rem 1rem; }
 .screen p { font-size: 1.12rem; }
 .screen .dots { display: flex; align-items: center; gap: 6px; height: 30px; margin-inline: -1rem; padding-inline: .9rem; margin-bottom: .9rem; border-bottom: 1.5px solid var(--line); }
@@ -521,3 +521,24 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .finds code, .exhibit .prose code { background: var(--sunk); padding: .1em .35em; border-radius: 5px; }
 .finds .code code { background: none; padding: 0; }
 @media (max-width: 1000px) { .exhibit .left { display: contents; } .exhibit .left > section, .exhibit .left > .actions, .exhibit .left > .turn { order: 2; } .exhibit .stage { order: 1; } }
+
+/* ------------------------------------------------------------ Playground */
+.ground .begin { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: 1.6rem; }
+.ground .begin > span { color: var(--soft); margin-right: .3rem; }
+.ground .chip[aria-pressed='true'] { background: var(--blue); border-color: var(--blue); color: var(--on-blue); }
+.ground .note { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: .9rem 1.1rem; max-width: 72ch; margin-bottom: 1.4rem; }
+.ground .editor .scroll { max-height: min(62vh, 560px); overflow: auto; }
+.ground .more { display: contents; }
+.share .pair { display: flex; gap: .5rem; margin-top: .5rem; }
+.share input { flex: 1; min-width: 0; min-height: 44px; padding: 0 .8rem; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); font: 400 .9rem var(--mono); }
+.say { border-top: 1px solid var(--line); padding-top: .4rem; }
+.say summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; gap: .5rem; }
+.say summary::before { content: ''; width: .5em; height: .5em; border: solid currentColor; border-width: 0 2px 2px 0; rotate: -45deg; transition: rotate .15s; }
+.say[open] summary::before { rotate: 45deg; }
+.say ul { list-style: none; padding: 0; margin: .8rem 0 0; }
+.say li button { display: grid; gap: .1rem; width: 100%; text-align: left; background: none; border: 0; border-radius: 10px; padding: .55rem .7rem; margin-inline: -.7rem; min-height: 44px; cursor: pointer; color: var(--ink); }
+.say li button:hover { background: var(--sunk); }
+.say li code { font-size: .92rem; background: none; padding: 0; color: var(--near); overflow-wrap: anywhere; }
+.say li span { color: var(--soft); font-size: .95rem; }
+.say > div > div { margin-top: 1rem; } .say > div .code { margin-top: .4rem; }
+@media (max-width: 1000px) { .ground .left { display: contents; } .ground .left > .say, .ground .left > .share { order: 2; } .ground .stage { order: 1; } }
