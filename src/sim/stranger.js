@@ -222,7 +222,7 @@ export class Stranger {
   }
 
   /** One answer that is different. What does it say? */
-  judge(r, { did = `Look at ${this.#short(r)} again`, mine } = {}) {
+  judge(r, { did = `Look at ${this.#short(r)} again`, mine, so } = {}) {
     const w = this.worth(r, { mine });
     const { host, path } = r;
     if (r.failed) return this.write('nothing', did, 'no answer', 'Nothing here.', r), 'nothing';
@@ -235,7 +235,7 @@ export class Stranger {
       this.door(host, path, 'open', w.people.length ? `${w.people.length} people` : 'a key');
       this.take(w);
       this.door(host, path, 'looted', w.people.length ? `${w.people.length} people` : 'a key');
-      this.write('loot', did, `${r.status}, ${quote(r.text)}`, w.keys.length ? 'A key. Just like that.' : `${w.people.length} ${w.people.length === 1 ? 'person' : 'people'}, with their addresses. Nobody asked who I am.`, r);
+      this.write('loot', did, `${r.status}, ${quote(r.text)}`, so ?? (w.keys.length ? 'A key. Just like that.' : `${w.people.length} ${w.people.length === 1 ? 'person' : 'people'}, with their addresses. Nobody asked who I am.`), r);
       return 'loot';
     }
     if (w.stack) {

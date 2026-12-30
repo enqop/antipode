@@ -126,7 +126,7 @@ export async function lessonPage(id) {
         skip.hidden = true;
         why.innerHTML = `<p><strong>${chosen < 0 ? '' : chosen === r.right ? 'Yes. ' : 'Not quite. '}</strong>${inline(r.why ?? '')}</p>`;
       };
-      parts.push(h('fieldset.guess', h('legend', s.guess.ask), options, why, skip));
+      parts.push(h('fieldset.guess', h('legend', { html: inline(s.guess.ask) }), options, why, skip));
     }
 
     if (s.choose) parts.push(choice(s.choose));
@@ -278,7 +278,7 @@ function ending(lesson) {
         meteor();
       }
     } }, h('span', { html: inline(o) })));
-    return h('fieldset.guess', h('legend', q.q), buttons, why);
+    return h('fieldset.guess', h('legend', { html: inline(q.q) }), buttons, why);
   });
   return [
     h('h2', { tabindex: '-1' }, 'What to keep'),

@@ -145,6 +145,11 @@ export const facts = {
   'leaked.paid': { v: true, say: 'On a paid plan you have to switch the check on yourself.', page: 'waf/detections/leaked-credentials/get-started', file: 'partials/waf/leaked-credentials-detection-enable.mdx', q: 'On paid plans, you can turn on the detection in the Cloudflare dashboard, via API, or using Terraform.' },
   'leaked.hash': { v: true, say: 'Cloudflare does not keep the passwords that it checks. It compares fingerprints.', page: 'waf/detections/leaked-credentials', q: 'Cloudflare does not store, log, or retain plaintext end-user passwords when performing leaked credential checks.' },
 
+  'dmarc.free': { v: true, say: 'Cloudflare turns the reports about false letters into tables that people can read. This is part of every plan, if your DNS is at Cloudflare.', page: 'dmarc-management', q: 'DMARC Management is available to all Cloudflare customers with [Cloudflare DNS](/dns/).' },
+  'spf.one': { v: true, say: 'A domain may have only one SPF record. With two of them, none counts.', page: 'dns/manage-dns-records/how-to/set-up-google-workspace', q: 'Multiple TXT records beginning with `v=spf1` cause SPF failures.' },
+  'mfa.key': { v: true, say: 'A security key, a fingerprint or a face can also protect your own account at Cloudflare, and none of them can be typed into a false page.', page: 'fundamentals/user-profiles/2fa', q: 'A security key provides phishing-resistant multifactor authentication to your Cloudflare account' },
+  'mfa.access': { v: true, say: 'Access can ask for a second proof itself, and for a stricter one in front of the things that matter.', page: 'cloudflare-one/access-controls/access-settings/independent-mfa', q: 'you can enforce stricter authentication methods like hardware security keys on sensitive applications without requiring them across your entire organization' },
+
   // --------------------------------------------------------------- cache ---
   'cache.ttl.200': { v: 7200, say: 'If the server says nothing, a file that can be cached is kept for 2 hours.', page: 'cache/concepts/default-cache-behavior', file: 'partials/cache/edge-ttl.mdx', q: '| 200, 206, 301 | 120m |' },
   'cache.ttl.302': { v: 1200, say: 'Temporary redirects are kept for 20 minutes.', page: 'cache/concepts/default-cache-behavior', file: 'partials/cache/edge-ttl.mdx', q: '| 302, 303 | 20m |' },

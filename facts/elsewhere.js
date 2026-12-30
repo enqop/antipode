@@ -32,6 +32,8 @@ export const elsewhere = {
   'seen.leakedbots': { say: 'And 95 percent of the tries with a stolen password came from programs.', who: 'Cloudflare', when: '2025-03-17', url: 'https://blog.cloudflare.com/password-reuse-rampant-half-user-logins-compromised/' },
   'seen.stuffing': { say: 'On an ordinary day, one login in five is a program with a list of stolen passwords.', who: 'Verizon', when: '2025', url: 'https://www.verizon.com/business/resources/articles/credential-stuffing-attacks-2025-dbir-research/' },
 
+  'seen.scams': { say: 'In 2025, people in the United States reported a loss of 893 million dollars to frauds that used AI: copied voices, false pictures, letters written by programs.', who: 'FBI Internet Crime Report, reported by Malwarebytes', when: '2026-06', url: 'https://www.malwarebytes.com/blog/news/2026/06/americans-lost-nearly-900-million-to-ai-powered-scams-fbi-says' },
+
   // --------------------------------------------------- models, and packages ---
   'seen.trifecta': { say: 'Private data, words from strangers, and a way to send something out: whoever gives all three to a language model has built a leak.', who: 'Simon Willison', when: '2025-06-16', url: 'https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/' },
   'seen.second': { say: 'Researchers tried twelve published defences against orders hidden in text. With patience they got past most of them more than 90 percent of the time.', who: 'Nasr and others, USENIX Security', when: '2025-10-10', url: 'https://arxiv.org/abs/2510.09023' },

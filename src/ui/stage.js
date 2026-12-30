@@ -17,12 +17,13 @@ import { planView } from './views/plan.js';
 import { spreadView } from './views/spread.js';
 import { notebookView } from './views/notebook.js';
 import { worthView } from './views/worth.js';
+import { mailView } from './views/mail.js';
 
 const VIEWS = {
   planet: ['Planet', mapView], journey: ['Journey', journeyView], answers: ['Answers', answersView], load: ['Server', loadView], gates: ['Gates', gatesView],
-  rows: ['Rows', rowsView], lanes: ['Timeline', lanesView], bill: ['Bill', billView], logs: ['Requests', logsView], vectors: ['Meaning', vectorsView], plan: ['Plan', planView], spread: ['Waiting', spreadView], notebook: ['The stranger', notebookView], worth: ['Who is worth it', worthView],
+  rows: ['Rows', rowsView], lanes: ['Timeline', lanesView], bill: ['Bill', billView], logs: ['Requests', logsView], vectors: ['Meaning', vectorsView], plan: ['Plan', planView], spread: ['Waiting', spreadView], notebook: ['The stranger', notebookView], worth: ['Who is worth it', worthView], mail: ['Mailbox', mailView],
 };
-const MOVING = new Set(['planet', 'journey', 'answers', 'load', 'gates', 'lanes', 'rows', 'logs', 'spread', 'notebook']);
+const MOVING = new Set(['planet', 'journey', 'answers', 'load', 'gates', 'lanes', 'rows', 'logs', 'spread', 'notebook', 'mail']);
 
 export function stage() {
   const tabs = h('.tabs.views', { role: 'tablist', 'aria-label': 'Ways to look at it' });

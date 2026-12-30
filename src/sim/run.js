@@ -14,6 +14,7 @@ import { jsonc, terraform, zoneOf, complaints, ConfigError } from './config.js';
 import * as tf from './plan.js';
 import { bill } from './bill.js';
 import { place, MOUNTAIN } from './geo.js';
+import { arrive, lookup } from './mail.js';
 
 const DOMAIN = 'quieto.example';
 
@@ -228,6 +229,12 @@ function hands(world) {
      * gets a certificate for exactly this name.
      */
     certificates: () => [zone.name, `*.${zone.name}`, ...(zone.routes ?? []).filter((r) => r.own).map((r) => r.pattern.split('/')[0])],
+    /** A letter arrives. Other people's DNS is in scene.txt. */
+    letter(l) {
+      const r = { at: planet.now, ...arrive(l, lookup(zone, world.scene.txt)) };
+      (world.letters ??= []).push(r);
+      return r;
+    },
     query: (db, sql, params) => runtime.d1Of(db).primary.db.run(sql, params).rows,
     kv: (name) => runtime.kvOf(name),
     async cron(name, cron) {
@@ -254,6 +261,7 @@ async function play(world, scene) {
     start(p.at ?? 0, () => (p.do ? p.do(visitor, world) : visitor.fetch(p.path ?? '/', p)), p.name ?? visitor.city.name);
   }
   for (const d of scene.during ?? []) start(d.at ?? 0, () => d.do(world), 'operator');
+  for (const l of scene.letters ?? []) start(l.at ?? 0, () => world.letter(l), 'post');
   if (scene.stranger) {
     const { at = 0, plan, ...options } = scene.stranger;
     const stranger = (world.stranger = new Stranger(world, options));
@@ -303,7 +311,7 @@ function report(world, scene) {
   return {
     ok: true,
     start: planet.start,
-    end: Math.max(scene.show ?? 0, ...visits.map((v) => v.end ?? 0), ...jobs.map((j) => j.end ?? 0), scene.for ?? 0),
+    end: Math.max(scene.show ?? 0, ...(world.letters ?? []).map((l) => l.at + 400), ...visits.map((v) => v.end ?? 0), ...jobs.map((j) => j.end ?? 0), scene.for ?? 0),
     visits,
     jobs,
     events: planet.events,
@@ -321,6 +329,7 @@ function report(world, scene) {
     workflows: [...runtime.workflows.values()].flatMap((w) => [...w.instances.values()].map((i) => ({ name: w.name, id: i.id, status: i.status, starts: i.starts, output: i.output, error: i.error }))),
     gateways: Object.fromEntries([...runtime.ai.gateways].map(([n, g]) => [n, g.log])),
     outbox: planet.outbox,
+    letters: world.letters ?? [],
     points: planet.points,
     plans: world.plans,
     blocked: edge.blocked,

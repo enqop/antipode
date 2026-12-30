@@ -595,3 +595,25 @@ li.door-note .so, .notes .loot .so { color: var(--ember); }
 .worth .you .name { font-weight: 700; }
 @container (max-width: 560px) { .worth li { grid-template-columns: minmax(0, 1fr) auto; padding: .3rem 0; } .worth .name { grid-area: 1 / 1; } .worth .verdict { grid-area: 1 / 2; } .worth .scale { grid-area: 2 / 1; height: 24px; } .worth .bar { top: 5px; height: 14px; } .worth .sum { grid-area: 2 / 2; } }
 @media (prefers-reduced-motion: reduce) { .worth .bar, .worth .mark { transition: none; } }
+
+/* The mailbox */
+.letters { list-style: none; margin: 0; padding: 0; display: grid; gap: .9rem; }
+.letter { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 0 .9rem; padding: 1rem 1rem .9rem; border: 1.5px solid var(--line); border-radius: 14px; background: var(--card); }
+.letter[hidden] { display: none; }
+.letter .face { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--blue-wash); color: var(--blue-ink); font: 500 1.25rem/1 var(--head); }
+.letter .who { display: flex; flex-wrap: wrap; gap: 0 .7rem; align-items: baseline; }
+.letter .who code { font-size: .88rem; background: none; padding: 0; color: var(--soft); overflow-wrap: anywhere; }
+.letter .subject { font: 500 1.2rem/1.35 var(--head); margin-top: .1rem; }
+.letter .text { color: var(--soft); line-height: 1.5; }
+.letter .checks { list-style: none; margin: .7rem 0 0; padding: .6rem 0 0; border-top: 1px solid var(--line); display: grid; gap: .3rem; font-size: .96rem; line-height: 1.4; }
+.letter .checks li { display: grid; grid-template-columns: 18px 3.6rem minmax(0, 1fr); gap: 0 .4rem; align-items: start; }
+.letter .checks svg { width: 16px; height: 16px; margin-top: .2rem; color: var(--soft); }
+.letter .checks .yes svg { color: var(--good); } .letter .checks .no svg { color: var(--ember); }
+.letter .fate { margin-top: .7rem; display: flex; flex-wrap: wrap; gap: .2rem 1rem; justify-content: space-between; }
+.letter .fate strong { font-weight: 650; }
+.letter .by { color: var(--soft); } .letter .by.false { color: var(--ember); font-weight: 650; }
+.letter.refused { border-style: dashed; background: none; }
+.letter.refused .face, .letter.refused .who, .letter.refused .subject, .letter.refused .text { opacity: .62; }
+.letter.refused .fate strong { color: var(--good); }
+.letter.spam { background: var(--sunk); }
+@media (max-width: 480px) { .letter { grid-template-columns: minmax(0, 1fr); } .letter .face { display: none; } }
