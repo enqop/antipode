@@ -1,0 +1,14 @@
+{
+  "name": "quieto",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "routes": [{ "pattern": "quieto.example", "custom_domain": true }],
+
+  // It was useful for the first tests.
+  "workers_dev": true,
+  // Inés looks at every change before it goes live.
+  "preview_urls": true,
+
+  "d1_databases": [{ "binding": "DB", "database_name": "quieto", "database_id": "7c1e" }],
+  "ai": { "binding": "AI" }
+}
