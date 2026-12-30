@@ -17,16 +17,16 @@ export class Server {
   constructor(planet, options = {}) {
     const {
       ip = '203.0.113.7', at = planet.home, ms = 40, hands = 8, backlog = 256, uplink = 100, up = true,
-      https = true, cert = 'valid', forceHttps = false, firewall = 'open', handle, name = 'the server', port, hostname, empty = false,
+      https = true, cert = 'valid', forceHttps = false, firewall = 'open', handle, name = 'the server', port, hostname, empty = false, foreign = false,
     } = options;
-    Object.assign(this, { planet, ip, at: place(at), ms, hands, backlog, uplink, up, https, cert, forceHttps, firewall, handle, name, port, hostname, empty });
+    Object.assign(this, { planet, ip, at: place(at), ms, hands, backlog, uplink, up, https, cert, forceHttps, firewall, handle, name, port, hostname, empty, foreign });
   }
 
   /** Answer one request. Returns the response and how long its last byte takes to leave. */
   async serve(request, trace, { secure = true, hidden = false } = {}) {
     const { planet } = this;
     this.requests++;
-    planet.meter('origin.requests');
+    if (!this.foreign) planet.meter('origin.requests');
     const span = trace.open('origin', this.name, { at: this.at.id });
     if (this.busy >= this.hands) {
       if (this.line.length >= this.backlog) {
@@ -63,7 +63,7 @@ export class Server {
     // All answers leave through the same line, one after the other.
     const size = (response.payload?.size ?? 0) + 400;
     this.sent += size;
-    planet.meter('origin.bytes', size);
+    if (!this.foreign) planet.meter('origin.bytes', size);
     const start = Math.max(planet.now, this.uplinkFree);
     this.uplinkFree = start + push(size, this.uplink);
     const lag = this.uplinkFree - planet.now;

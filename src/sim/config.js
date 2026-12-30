@@ -138,6 +138,21 @@ export function hcl(text, file = 'zone.tf') {
     const ref = /^[A-Za-z_][\w.[\]"-]*/.exec(text.slice(at));
     if (ref) {
       at += ref[0].length;
+      // jsonencode({ … }) is the one function that everybody needs sooner or later.
+      if (text[at] === '(') {
+        at++;
+        const args = [];
+        for (;;) {
+          space();
+          if (text[at] === ')') break;
+          if (at >= text.length) wrong(`The ( after ${ref[0]} is never closed.`);
+          args.push(value());
+          space();
+          if (text[at] === ',') at++;
+        }
+        at++;
+        return ref[0] === 'jsonencode' ? JSON.stringify(args[0]) : { ref: ref[0], args };
+      }
       return ref[0] === 'true' ? true : ref[0] === 'false' ? false : ref[0] === 'null' ? null : { ref: ref[0] };
     }
     return wrong(`Expected a value, but found ${text[at] ?? 'the end'}.`);
@@ -166,6 +181,9 @@ export function hcl(text, file = 'zone.tf') {
   };
   return body(false).blocks;
 }
+
+/** What an Access application can stand in front of. */
+const DESTINATIONS = ['public', 'private', 'via_mcp_server_portal', 'worker', 'preview_worker', 'all_workers', 'all_preview_workers'];
 
 /** What a Terraform file does to a zone, for the resources that the simulation knows. */
 export const terraform = (text, file = 'zone.tf') => zoneOf(hcl(text, file).filter((b) => b.block === 'resource'), file);
@@ -201,14 +219,21 @@ export function zoneOf(resources, file = 'zone.tf') {
     else if (type === 'cloudflare_bot_management') zone.bot_fight_mode = a.fight_mode === true;
     else if (type === 'cloudflare_zero_trust_access_application') {
       zone.access.push({
-        name: a.name, domain: a.domain ?? '', worker: a.destinations?.some((d) => /worker/.test(d.type)),
+        name: a.name, domain: a.domain ?? '', destinations: a.destinations, mfa: a.mfa_config,
         policies: (a.policies ?? []).map((p) => {
           const id = /cloudflare_zero_trust_access_policy\.(\w+)/.exec(p.id?.ref ?? '')?.[1];
           const q = id ? policies.get(id) : p;
           if (!q) line(r, `There is no cloudflare_zero_trust_access_policy "${id}" in this file.`);
-          return { name: q.name, decision: q.decision, precedence: p.precedence, include: q.include, require: q.require, exclude: q.exclude };
+          return { name: q.name, decision: q.decision, precedence: p.precedence, include: q.include, require: q.require, exclude: q.exclude, mfa: q.mfa_config };
         }),
       });
+      for (const d of a.destinations ?? []) if (!DESTINATIONS.includes(d.type)) line(r, `A destination can be of type ${DESTINATIONS.map((x) => `"${x}"`).join(', ')}.`);
+    } else if (type === 'cloudflare_managed_transforms') {
+      zone.transforms = new Set([...(a.managed_request_headers ?? []), ...(a.managed_response_headers ?? [])].filter((x) => x.enabled).map((x) => x.id));
+    } else if (type === 'cloudflare_leaked_credential_check') zone.leaked_check = a.enabled === true;
+    else if (type === 'cloudflare_account_token') {
+      for (const k of ['account_id', 'name', 'policies']) if (a[k] == null) line(r, `cloudflare_account_token "${name}" needs ${k}.`);
+      (zone.tokens ??= []).push({ ...a, key: name });
     } else if (type === 'cloudflare_zero_trust_tunnel_cloudflared_config') {
       const list = a.config?.ingress ?? [];
       if (!list.length) line(r, 'A tunnel needs config = { ingress = [ … ] }: which name leads to which program.');

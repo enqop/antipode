@@ -61,9 +61,23 @@ export const FIELDS = {
   'cf.bot_management.verified_bot': (r) => Boolean(r.bot?.verified),
   'cf.waf.score': (r) => r.attack ?? 97,
   'cf.threat_score': () => 0,
+  'cf.waf.credential_check.password_leaked': (r) => Boolean(r.leaked?.password),
+  'cf.waf.credential_check.username_and_password_leaked': (r) => Boolean(r.leaked?.pair),
+  'cf.bot_management.ja4': (r) => r.ja4 ?? '',
+  'http.request.headers.names': (r) => [...r.request.headers].map(([k]) => k),
+  'http.request.body.form': (r) => {
+    const f = new URLSearchParams(r.request.payload?.text ?? '');
+    return Object.fromEntries([...new Set(f.keys())].map((k) => [k, f.getAll(k)]));
+  },
   'cf.colo.id': (r) => r.colo,
   'http.response.code': (r) => r.status,
 };
+
+/** Some questions cost more: from which plan on they can be asked. 1 is Pro, 3 is Enterprise. */
+const FROM = {
+  'cf.waf.credential_check.username_and_password_leaked': 1, 'cf.waf.score': 3, 'cf.bot_management.score': 3, 'cf.bot_management.ja4': 3, 'cf.bot_management.verified_bot': 3,
+};
+const PLAN = ['free', 'Pro', 'Business', 'Enterprise'];
 
 const FUNCTIONS = {
   lower: (s) => String(s).toLowerCase(),
@@ -79,6 +93,14 @@ const FUNCTIONS = {
       return s;
     }
   },
+  lookup_json_string: (s, ...path) => {
+    try {
+      const v = path.reduce((o, k) => o?.[k], JSON.parse(s));
+      return typeof v === 'string' ? v : '';
+    } catch {
+      return '';
+    }
+  },
   substring: (s, a, b) => String(s).slice(Number(a), b == null ? undefined : Number(b)),
   regex_replace: (s, a, b) => String(s).replace(new RegExp(a), b),
   any: (list) => [list].flat().some(Boolean),
@@ -90,7 +112,7 @@ const COMPARE = {
   contains: 'contains', matches: 'matches', '~': 'matches', in: 'in', wildcard: 'wildcard',
 };
 
-export function compile(src, { regex = true, fields = null } = {}) {
+export function compile(src, { regex = true, fields = null, level = 3 } = {}) {
   const T = lex(src);
   let i = 0;
   const peek = (v) => T[i] && (T[i].t === 'mark' || T[i].t === 'name') && T[i].v.toLowerCase() === v;
@@ -230,6 +252,7 @@ export function compile(src, { regex = true, fields = null } = {}) {
         const close = Object.keys(FIELDS).filter((f) => f.split('.').at(-1) === t.v.split('.').at(-1))[0];
         throw new RuleError(`There is no field called ${t.v}.${close ? ` Did you mean ${close}?` : ''}`, t.at);
       }
+      if (FROM[t.v] > level) throw new RuleError(`${t.v} can be used from the ${PLAN[FROM[t.v]]} plan on.`, t.at);
       if (fields && !fields.includes(t.v)) throw new RuleError(`${t.v} is not available here on this plan. You can use ${fields.join(', ')}.`, t.at);
       const path = [];
       while (take('[')) {

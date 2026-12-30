@@ -172,7 +172,7 @@ export class Runtime {
     const { planet } = this;
     const c = version.config;
     const env = { ...(c.vars ?? {}), ...version.secrets };
-    for (const b of c.kv_namespaces ?? []) env[b.binding] = this.kvOf(b.binding).binding();
+    for (const b of c.kv_namespaces ?? []) env[b.binding] = this.kvOf(b.store ?? b.binding).binding();
     for (const b of c.r2_buckets ?? []) env[b.binding] = this.r2Of(b.bucket_name ?? b.binding).binding();
     for (const b of c.d1_databases ?? []) env[b.binding] = this.d1Of(b.database_name ?? b.binding).binding();
     for (const b of c.vectorize ?? []) env[b.binding] = this.vectorsOf(b.index_name).binding();
@@ -195,11 +195,30 @@ export class Runtime {
       env[b.name] = this.objects.get(key).binding();
     }
     for (const b of c.services ?? []) env[b.binding] = this.#service(b);
+    for (const b of c.federated_credentials ?? []) env[b.binding] = this.#federated(b);
     if (c.ai) env[c.ai.binding] = this.ai.binding();
     if (c.assets?.binding) env[c.assets.binding] = version.assets.binding();
     if (c.version_metadata) env[c.version_metadata.binding] = { id: version.id, tag: version.tag ?? `v${version.n}`, timestamp: new Date(planet.start + version.born).toISOString() };
     for (const name of Object.keys(this.resources.databases ?? {})) env.DATABASE_URL ??= this.postgresOf(name).connectionString(false);
     return env;
+  }
+
+  /**
+   * A way to call a big cloud or a language model without any key. Cloudflare
+   * proves who the Worker is, and adds a short-lived pass outside of the code.
+   */
+  #federated({ binding, provider }) {
+    const own = { anthropic: /^api\.anthropic\.com$/, openai: /^api\.openai\.com$/, aws: /\.amazonaws\.com$/, gcp: /\.googleapis\.com$/ }[provider];
+    if (!own) throw new CodeError(`"provider" of ${binding} can be "aws", "gcp", "anthropic" or "openai". For all others there is "oidc_tokens".`, 'wrangler.jsonc');
+    return {
+      fetch: (input, init) => {
+        const request = new Request(input, init);
+        const { hostname } = new URL(request.url);
+        if (!own.test(hostname)) throw new Error(`${binding} only works for ${provider}. ${hostname} is somebody else.`);
+        request.headers.set('authorization', 'Bearer a pass for one hour, added outside of your code');
+        return this.internet(request);
+      },
+    };
   }
 
   /** Another Worker, called directly: same machine, no network, no second request to pay for. */
@@ -281,7 +300,14 @@ export class Runtime {
       clock.owner?.trace?.log(level, text);
     };
     const subtle = new Proxy({}, {
-      get: (_, name) => (...args) => {
+      get: (_, name) => name === 'timingSafeEqual' ? (a, b) => {
+        // Only in Workers: looks at every byte, also after the first difference.
+        const [x, y] = [a, b].map((v) => (ArrayBuffer.isView(v) ? new Uint8Array(v.buffer, v.byteOffset, v.byteLength) : new Uint8Array(v)));
+        if (x.length !== y.length) throw new TypeError('Input buffers must have the same byte length.');
+        let different = 0;
+        for (let i = 0; i < x.length; i++) different |= x[i] ^ y[i];
+        return different === 0;
+      } : (...args) => {
         const size = args.at(-1)?.byteLength ?? 0;
         clock.owner?.use?.(name === 'deriveBits' || name === 'deriveKey' ? (args[0]?.iterations ?? 1000) / 2500 : 0.02 + (size / 1e6) * MODEL.hashPerMB);
         return clock.track(globalThis.crypto.subtle[name](...args));

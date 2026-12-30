@@ -56,7 +56,7 @@ export class Visitor {
   cookies = new Map();
   cleared = new Set();
 
-  constructor(world, { from = 'lisbon', name, agent, bot, identity, ip, browser = true, asn } = {}) {
+  constructor(world, { from = 'lisbon', name, agent, bot, identity, ip, browser = true, asn, ja4 } = {}) {
     this.world = world;
     this.planet = world.planet;
     this.city = place(from);
@@ -68,6 +68,7 @@ export class Visitor {
     this.identity = identity;
     this.browser = browser && !bot;
     this.asn = asn;
+    this.ja4 = ja4;
   }
 
   sleep(ms) {

@@ -74,6 +74,7 @@ async function build(scene) {
       (zone.routes ??= []).push({ pattern: r.custom_domain ? `${pattern}/*` : pattern, worker: config.name });
     }
   }
+  await sideDoors(scene, zone, runtime, workers);
   if (first && !zone.routes?.length) zone.routes = [{ pattern: `${zone.name}/*`, worker: first }];
   for (const r of zone.routes ?? []) {
     const host = r.pattern.split('/')[0];
@@ -83,6 +84,7 @@ async function build(scene) {
   }
   for (const host of Object.keys(zone.buckets ?? {})) zone.records.push({ type: 'CNAME', name: host, content: 'public.r2.dev', proxied: true, ttl: 1 });
 
+  others(scene, zone, planet, servers);
   const edge = new Edge(planet, runtime, servers, zone);
   const world = { planet, runtime, servers, zone, edge, notes: [], scene, plans: [] };
   if (text) {
@@ -93,6 +95,52 @@ async function build(scene) {
   world.dns = new Dns(planet, edge, zone);
   // Not Object.assign, which would copy the time as it is now instead of the clock.
   return Object.defineProperties(world, Object.getOwnPropertyDescriptors(hands(world)));
+}
+
+/**
+ * The addresses under workers.dev. A Worker has one of its own if there is no
+ * other route, or if somebody wants it. And there is one for every preview.
+ */
+async function sideDoors(scene, zone, runtime, workers) {
+  const mine = scene.subdomain ?? 'quieto';
+  zone.platform = new Map();
+  for (const [i, w] of workers.entries()) {
+    const config = typeof w.config === 'object' ? w.config : jsonc(w.config ?? w.files['wrangler.jsonc']);
+    const on = config.workers_dev ?? !(config.route || config.routes?.length);
+    if (on) zone.platform.set(`${config.name}.${mine}`, { worker: config.name });
+    if (!(config.preview_urls ?? on)) continue;
+    for (const p of scene.previews ?? []) {
+      if ((p.worker ?? (i === 0 ? config.name : null)) !== config.name) continue;
+      const files = { ...w.files, ...p.files };
+      const c = p.files?.['wrangler.jsonc'] ? jsonc(p.files['wrangler.jsonc']) : config;
+      const name = `${config.name} ${p.name}`;
+      runtime.deploy(name, { files, config: preview(c, name), assets: w.assets ?? scene.assets, secrets: c.previews ? p.secrets : (w.secrets ?? scene.secrets), tag: p.name });
+      await runtime.check(name);
+      zone.platform.set(`${p.name}-${config.name}.${mine}`, { worker: name, of: config.name, preview: true });
+    }
+  }
+}
+
+/**
+ * With a "previews" block, a preview gets what is written there and nothing else.
+ * Without it, this is a version with an address: other code, and the real data.
+ */
+function preview(c, name) {
+  const shared = { ...c, name, routes: undefined, route: undefined, triggers: undefined, queues: c.queues && { producers: c.queues.producers } };
+  if (!c.previews) return { ...shared, durable_objects: c.durable_objects && { bindings: c.durable_objects.bindings.map((b) => ({ script_name: c.name, ...b })) } };
+  const { name: _, main, compatibility_date, compatibility_flags, assets, exports, migrations, placement, observability, limits } = shared;
+  const p = c.previews;
+  return { name, main, compatibility_date, compatibility_flags, assets, exports, migrations, placement, observability, limits, ...p, kv_namespaces: p.kv_namespaces?.map((b) => ({ ...b, store: `for previews ${b.id ?? b.binding}` })) };
+}
+
+/** Computers and domains that belong to somebody else. Visitors can go there, and Workers can call them. */
+function others(scene, zone, planet, servers) {
+  zone.elsewhere = {};
+  for (const [i, [host, e]] of Object.entries(scene.elsewhere ?? {}).entries()) {
+    const ip = e.ip ?? `198.51.100.${100 + i}`;
+    zone.elsewhere[host] = { ms: 30, at: 'berlin', ...e, ip };
+    if (!e.origin) servers.push(new Server(planet, { ms: 30, at: 'berlin', ...e, ip, name: host, hands: 500, uplink: 10_000, foreign: true }));
+  }
 }
 
 /** What the people who run the site can do while the clock is ticking. */
@@ -249,7 +297,7 @@ function report(world, scene) {
     events: planet.events,
     usage,
     bill: bill(scene.month?.adjust?.(usage) ?? usage, { times, plan: planet.plan, stored: scene.stored }),
-    servers: servers.map((s) => ({ name: s.name, ip: s.ip, at: s.at.id, hands: s.hands, requests: s.requests, sent: s.sent, most: s.most, samples: s.samples })),
+    servers: servers.filter((s) => !s.foreign).map((s) => ({ name: s.name, ip: s.ip, at: s.at.id, hands: s.hands, requests: s.requests, sent: s.sent, most: s.most, samples: s.samples })),
     things: [
       ...objects,
       ...[...runtime.d1.values()].flatMap((d) => [d.primary, ...d.replicas].map((c) => ({ kind: c.primary ? 'database' : 'replica', name: d.name, at: c.at.id }))),

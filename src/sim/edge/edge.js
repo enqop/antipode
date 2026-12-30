@@ -10,7 +10,7 @@ import { nearest, roundTrip, km, place as placeOf } from '../geo.js';
 import { Request, Response, arrived } from '../http.js';
 import { page } from '../runtime.js';
 import { ColoCache, decide, isStatic } from './cache.js';
-import { compile } from './rules.js';
+import { compile, RuleError } from './rules.js';
 
 const PHASES = [
   ['http_request_dynamic_redirect', 'Redirect rules'],
@@ -21,10 +21,15 @@ const PHASES = [
 ];
 /** What Cloudflare's own rules recognize in this simulation: three old tricks. */
 const ATTACKS = [
-  [/('|%27)\s*(or|union|;)\s|union(\s|\+|%20)+select/i, 'SQL injection'],
-  [/<script|%3cscript|onerror=/i, 'cross-site scripting'],
-  [/\.\.\/|%2e%2e%2f|\/etc\/passwd|\/\.env$|\/wp-login\.php/i, 'looking for files that should not be public'],
+  [/('|%27)\s*(or|union|;)\s|union(\s|\+|%20)+select/i, 'SQL injection', 'sqli'],
+  [/<script|%3cscript|onerror=/i, 'cross-site scripting', 'xss'],
+  [/\.\.\/|%2e%2e%2f|\/etc\/passwd|\/\.env$|\/wp-login\.php/i, 'looking for files that should not be public', 'files'],
 ];
+/** The Cloudflare Free Managed Ruleset. */
+const FREE_RULES = '77454fe2d30c4220b5701f6fdfb893ba';
+const PLANS = ['free', 'pro', 'business', 'enterprise'];
+/** Programs that say who they are in a way that Cloudflare does not let in on workers.dev. */
+const LAZY = /^python-urllib/i;
 
 export class Edge {
   colos = new Map();
@@ -36,9 +41,13 @@ export class Edge {
   constructor(planet, runtime, servers, zone) {
     Object.assign(this, { planet, runtime, servers, zone });
     this.plan = zone.plan ?? 'free';
+    this.level = PLANS.indexOf(this.plan);
     this.rules = {};
     for (const { phase, rules } of zone.rulesets ?? []) {
-      (this.rules[phase] ??= []).push(...rules.filter((r) => r.enabled !== false).map((r, i) => ({ ...r, n: i + 1, test: compile(r.expression, { regex: ['business', 'enterprise'].includes(this.plan) }) })));
+      if (phase === 'http_request_firewall_managed' && this.level < 1 && rules.some((r) => r.action === 'execute' && r.action_parameters?.id !== FREE_RULES)) {
+        throw new RuleError('The big set of managed rules comes with the Pro plan. The free plan has a small one, which is always on.', 0);
+      }
+      (this.rules[phase] ??= []).push(...rules.filter((r) => r.enabled !== false).map((r, i) => ({ ...r, n: i + 1, test: compile(r.expression, { regex: this.level >= 2, level: this.level }) })));
     }
     this.upper = zone.tiered && servers[0] ? nearest(servers[0].at, planet.colos) : null;
     runtime.internet = (request, cf) => this.internet(request, cf);
@@ -54,7 +63,10 @@ export class Edge {
 
   /** The record that says where a name leads. */
   record(host) {
-    const { records = [], name } = this.zone;
+    const { records = [], name, elsewhere } = this.zone;
+    // Every name under workers.dev leads to Cloudflare, also those that nobody uses.
+    if (host.endsWith('.workers.dev')) return { type: 'A', name: host, content: '104.16.8.1', proxied: true, ttl: 300 };
+    if (elsewhere?.[host]) return { type: 'A', name: host, content: elsewhere[host].ip, proxied: Boolean(elsewhere[host].origin), ttl: 300 };
     const full = (r) => (r.name === '@' || r.name === name ? name : r.name.endsWith(name) ? r.name : `${r.name}.${name}`);
     return records.find((r) => full(r) === host && ['A', 'AAAA', 'CNAME'].includes(r.type)) ?? records.find((r) => r.name.startsWith('*') && host.endsWith(full(r).slice(1)));
   }
@@ -65,7 +77,8 @@ export class Edge {
     const { planet, zone } = this;
     const url = new URL(request.url);
     await planet.sleep(MODEL.edgeWork);
-    const facts = { request, url: normal(url), ip: visitor.ip, country: visitor.city.country, bot: visitor.bot, colo: at.id, lists: zone.lists };
+    const leaked = this.#leaked(request);
+    const facts = { request, url: normal(url), ip: visitor.ip, country: visitor.city.country, asn: visitor.asn, ja4: visitor.ja4, bot: visitor.bot, colo: at.id, lists: zone.lists, leaked };
     const gates = (trace.gates ??= []);
     const stop = (response, by) => {
       trace.by ??= by ?? 'edge';
@@ -77,6 +90,15 @@ export class Edge {
       return stop(code ? new Response(`error code: ${code}`, { status, headers: { 'content-type': 'text/plain; charset=UTF-8' } })
         : new Response(`<h1>Sorry, you have been blocked</h1><p>You are unable to access ${zone.name}</p>`, { status, headers: { 'content-type': 'text/html; charset=UTF-8' } }));
     };
+
+    if (url.hostname.endsWith('.workers.dev')) return this.#platform(request, url, visitor, at, trace, stop);
+    if (zone.elsewhere?.[url.hostname]) {
+      // Somebody else's domain, in somebody else's account. None of our rules are there.
+      gates.push({ gate: 'Another account', decision: 'pass', rule: 'your rules are not here' });
+      const server = this.servers.find((s) => s.ip === zone.elsewhere[url.hostname].origin);
+      trace.by = 'origin';
+      return this.#finish((await this.#reach(request, url, at, trace, server)).response, at, trace);
+    }
 
     if (zone.always_use_https && url.protocol === 'http:') {
       gates.push({ gate: 'Always Use HTTPS', decision: 'redirect' });
@@ -98,12 +120,9 @@ export class Edge {
         continue;
       }
       if (phase === 'http_request_firewall_managed') {
-        const hit = zone.managed_rules !== false && ATTACKS.find(([re]) => re.test(url.pathname + url.search) || re.test(request.payload?.text ?? ''));
-        if (hit) {
-          gates.push({ gate: title, decision: 'block', rule: hit[1] });
-          return refuse(403, null, hit[1]);
-        }
-        gates.push({ gate: title, decision: 'pass' });
+        const verdict = this.#managed(facts, url, request);
+        gates.push({ gate: title, ...verdict });
+        if (verdict.decision === 'block') return refuse(403, null, verdict.rule);
         continue;
       }
       let passed = this.rules[phase]?.length ? 'pass' : 'none';
@@ -156,23 +175,118 @@ export class Edge {
       return r;
     }
 
-    const door = this.#door(request, url, visitor);
-    if (door) {
-      gates.push({ gate: 'Access', decision: door.ok ? 'pass' : 'block', rule: door.why });
-      if (!door.ok) {
-        if (visitor.identity === undefined && !visitor.bot) {
-          return stop(new Response(null, { status: 302, headers: { location: `https://quieto.cloudflareaccess.com/cdn-cgi/access/login/${url.hostname}` } }));
-        }
-        this.blocked.push({ at: planet.now, why: 'Access', path: url.pathname, ip: visitor.ip });
-        return stop(new Response('Forbidden. You don’t have permission to view this.', { status: 403, headers: { 'content-type': 'text/plain; charset=UTF-8' } }));
-      }
-      if (door.email) request.headers.set('cf-access-authenticated-user-email', door.email);
-      const card = { iss: 'https://quieto.cloudflareaccess.com', aud: [door.aud], ...(door.email ? { email: door.email } : { common_name: door.token }) };
-      request.headers.set('cf-access-jwt-assertion', ['{"alg":"RS256"}', JSON.stringify(card), 'signed by Cloudflare'].map((x) => btoa(x)).join('.'));
-      request.access = { aud: door.aud, getIdentity: async () => ({ ...(visitor.identity ?? { common_name: door.token }) }) };
+    // "The password in this request has been seen in a list." Said to the site, in a header.
+    request.headers.delete('exposed-credential-check');
+    if (zone.transforms?.has('add_waf_credential_check_status_header')) {
+      if (leaked?.pair && this.level >= 1) request.headers.set('exposed-credential-check', '1');
+      else if (leaked?.password) request.headers.set('exposed-credential-check', '4');
     }
 
+    const route = (zone.routes ?? []).find((r) => matches(r.pattern, url));
+    const closed = this.#atTheDoor(request, url, visitor, trace, route && { worker: route.worker });
+    if (closed) return stop(closed);
     return this.#finish(await this.#answer(request, url, visitor, at, trace, facts), at, trace);
+  }
+
+  /** What Access says. Returns the answer for those who stay outside, and marks the request of those who get in. */
+  #atTheDoor(request, url, visitor, trace, target) {
+    const door = this.#door(request, url, visitor, target);
+    if (!door) return null;
+    trace.gates.push({ gate: 'Access', decision: door.ok ? 'pass' : 'block', rule: door.why });
+    if (door.open) return null;
+    if (!door.ok) {
+      if (visitor.identity === undefined && !visitor.bot) {
+        return new Response(null, { status: 302, headers: { location: `https://quieto.cloudflareaccess.com/cdn-cgi/access/login/${url.hostname}` } });
+      }
+      this.blocked.push({ at: this.planet.now, why: 'Access', path: url.pathname, ip: visitor.ip });
+      return new Response('Forbidden. You don’t have permission to view this.', { status: 403, headers: { 'content-type': 'text/plain; charset=UTF-8' } });
+    }
+    if (door.email) request.headers.set('cf-access-authenticated-user-email', door.email);
+    const card = { iss: 'https://quieto.cloudflareaccess.com', aud: [door.aud], ...(door.email ? { email: door.email } : { common_name: door.token }) };
+    request.headers.set('cf-access-jwt-assertion', ['{"alg":"RS256"}', JSON.stringify(card), 'signed by Cloudflare'].map((x) => btoa(x)).join('.'));
+    request.access = { aud: door.aud, getIdentity: async () => ({ ...(visitor.identity ?? { common_name: door.token }) }) };
+    return null;
+  }
+
+  /**
+   * An address under workers.dev: the same Worker, by a side entrance. The rules of
+   * the zone are not here. There is a small check of its own, and Access, if somebody
+   * has put it in front of the Worker and not only in front of a name.
+   */
+  async #platform(request, url, visitor, at, trace, stop) {
+    const { runtime, zone, planet } = this;
+    const agent = request.headers.get('user-agent') ?? '';
+    if (LAZY.test(agent)) {
+      trace.gates.push({ gate: 'Browser Integrity Check', decision: 'block', rule: agent.split('/')[0] });
+      this.blocked.push({ at: planet.now, why: 'Browser Integrity Check', path: url.pathname, ip: visitor.ip });
+      return stop(new Response('error code: 1010', { status: 403, headers: { 'content-type': 'text/plain; charset=UTF-8' } }));
+    }
+    trace.gates.push({ gate: 'Browser Integrity Check', decision: 'pass' });
+    const label = url.hostname.slice(0, -'.workers.dev'.length);
+    const spot = zone.platform?.get(label);
+    if (!spot || !runtime.workers.has(spot.worker)) {
+      return stop(new Response('There is nothing here yet', { status: 404, headers: { 'content-type': 'text/html; charset=UTF-8' } }));
+    }
+    const closed = this.#atTheDoor(request, url, visitor, trace, { worker: spot.of ?? spot.worker, preview: spot.preview });
+    if (closed) return stop(closed);
+    const facts = { request, url, ip: visitor.ip, country: visitor.city.country, colo: at.id };
+    const response = await this.#answer(request, url, visitor, at, trace, facts, { worker: spot.worker, pattern: `${url.hostname}/*` });
+    const out = this.#finish(response, at, trace);
+    if (spot.preview) out.headers.set('x-robots-tag', 'noindex');
+    return out;
+  }
+
+  /** The rules that Cloudflare writes and keeps up to date. In Terraform one can say what they do when they find something. */
+  #managed(facts, url, request) {
+    const { zone } = this;
+    if (zone.managed_rules === false) return { decision: 'none' };
+    const known = [...(zone.signatures ?? []), ...ATTACKS];
+    const text = url.pathname + url.search;
+    const all = [text, plain(text), request.payload?.text ?? ''];
+    const find = (skipped) => known.find(([re, , id]) => !skipped.has(id) && all.some((t) => re.test(t)));
+    const list = this.rules.http_request_firewall_managed;
+    const off = new Set();
+    let seen = null;
+    for (const rule of list ?? [{ action: 'execute', test: () => true }]) {
+      if (!rule.test(facts)) continue;
+      const p = rule.action_parameters ?? {};
+      if (rule.action === 'skip') {
+        // A skip only counts for what comes after it.
+        if (p.ruleset === 'current' || p.rulesets) return seen ?? { decision: 'skip', rule: rule.description };
+        for (const ids of Object.values(p.rules ?? {})) for (const id of [ids].flat().join(',').split(',')) off.add(id.trim());
+        seen ??= off.size ? { decision: 'skip', rule: rule.description } : null;
+        continue;
+      }
+      if (rule.action !== 'execute') continue;
+      const { overrides = {} } = p;
+      if (overrides.enabled === false) continue;
+      const hit = find(off);
+      if (!hit) continue;
+      const own = overrides.rules?.find((r) => r.id === hit[2]);
+      if (own?.enabled === false) continue;
+      const action = own?.action ?? overrides.action ?? 'block';
+      if (action !== 'log') return { decision: 'block', rule: hit[1] };
+      seen = { decision: 'log', rule: `${hit[1]}, only written down` };
+    }
+    return seen ?? { decision: 'pass' };
+  }
+
+  /** Is the password in this request on one of the lists that thieves trade? Cloudflare looks, in every login it recognizes. */
+  #leaked(request) {
+    const { leaked, leaked_check: on = this.level === 0 } = this.zone;
+    if (!leaked || !on || request.method !== 'POST') return null;
+    const text = request.payload?.text ?? '';
+    let f;
+    try {
+      f = text.trim()[0] === '{' ? JSON.parse(text) : Object.fromEntries(new URLSearchParams(text));
+    } catch {
+      return null;
+    }
+    const password = f.password ?? f.pass ?? f.pwd;
+    const user = f.email ?? f.username ?? f.user;
+    if (password == null) return null;
+    const pair = (leaked.pairs ?? []).some(([u, p]) => u === user && p === password);
+    return { pair, password: pair || (leaked.passwords ?? []).includes(password) || (leaked.pairs ?? []).some(([, p]) => p === password) };
   }
 
   /** Same for everything that leaves: who sent it and from where. */
@@ -227,12 +341,22 @@ export class Edge {
   }
 
   /** Zero Trust: is there an application on this address, and does its policy know you? */
-  #door(request, url, visitor) {
-    const app = (this.zone.access ?? []).find((a) => {
-      if (a.worker) return (this.zone.routes ?? []).some((r) => matches(r.pattern, url));
-      const [host, ...rest] = a.domain.split('/');
-      return host === url.hostname && url.pathname.startsWith(`/${rest.join('/')}`.replace(/\*$/, ''));
-    });
+  #door(request, url, visitor, target) {
+    // The closest description counts: an address, then one Worker, then all of them.
+    const fits = (a) => {
+      const at = (domain) => {
+        const [host, ...rest] = (domain ?? '').split('/');
+        const path = `/${rest.join('/')}`.replace(/\*$/, '');
+        return host === url.hostname && url.pathname.startsWith(path) ? 100 + path.length : 0;
+      };
+      const mine = (d) => !d.worker_id || nameOf(d.worker_id) === target.worker || !this.runtime.workers.has(nameOf(d.worker_id));
+      const by = {
+        public: (d) => at(d.uri), worker: (d) => target && mine(d) && 10, preview_worker: (d) => target?.preview && mine(d) && 11,
+        all_workers: () => target && 1, all_preview_workers: () => target?.preview && 2,
+      };
+      return Math.max(0, a.worker === true && target ? 10 : 0, at(a.domain), ...(a.destinations ?? []).map((d) => Number(by[d.type]?.(d)) || 0));
+    };
+    const app = (this.zone.access ?? []).map((a) => [fits(a), a]).filter(([n]) => n).sort((a, b) => b[0] - a[0])[0]?.[1];
     if (!app) return null;
     const who = visitor.identity;
     const token = request.headers.get('cf-access-client-secret') && request.headers.get('cf-access-client-id');
@@ -251,12 +375,18 @@ export class Edge {
     const list = [...(app.policies ?? [])].sort((a, b) => first(a) - first(b) || (a.precedence ?? 0) - (b.precedence ?? 0));
     const aud = `aud-of-${(app.name ?? 'app').toLowerCase().replace(/\W+/g, '-')}`;
     for (const p of list) {
-      const fits = (p.include ?? []).some(is) && (p.require ?? []).every(is) && !(p.exclude ?? []).some(is);
-      if (!fits) continue;
+      const everybody = p.decision === 'bypass' && (p.include ?? []).some((r) => r.everyone);
+      const known = (p.include ?? []).some(is) && (p.require ?? []).every(is) && !(p.exclude ?? []).some(is);
+      if (everybody || (known && p.decision === 'bypass')) return { ok: true, open: true, why: p.name };
+      if (!known) continue;
       if (p.decision === 'deny') return { ok: false, why: p.name };
       if (p.decision === 'non_identity' && !token) continue;
       // "allow" is for people. A machine that knocks there is sent to the login page.
       if (p.decision === 'allow' && !who) continue;
+      const mfa = p.mfa ?? app.mfa;
+      if (p.decision === 'allow' && mfa?.allowed_authenticators && !mfa.mfa_disabled && !mfa.allowed_authenticators.some((m) => who.methods?.includes(m))) {
+        return { ok: false, why: `needs ${mfa.allowed_authenticators.map((m) => FACTORS[m] ?? m).join(' or ')}` };
+      }
       return { ok: true, why: p.name, aud, ...(p.decision === 'non_identity' ? { token } : { email: who?.email }) };
     }
     return { ok: false, why: 'no policy lets you in' };
@@ -264,9 +394,9 @@ export class Edge {
 
   // --------------------------------------------------------------- answering ---
 
-  async #answer(request, url, visitor, at, trace, facts) {
+  async #answer(request, url, visitor, at, trace, facts, side) {
     const { planet, runtime, zone } = this;
-    const route = (zone.routes ?? []).find((r) => matches(r.pattern, url));
+    const route = side ?? (zone.routes ?? []).find((r) => matches(r.pattern, url));
     const bucket = zone.buckets?.[url.hostname];
 
     if (route && runtime.workers.has(route.worker)) {
@@ -277,7 +407,7 @@ export class Edge {
       for (const [k, v] of [['cf-connecting-ip', visitor.ip], ['cf-ipcountry', visitor.city.country], ['x-forwarded-proto', url.protocol.slice(0, -1)]]) incoming.headers.set(k, v);
       incoming.cf = {
         colo: at.id, country: visitor.city.country, city: visitor.city.name, latitude: String(visitor.city.lat), longitude: String(visitor.city.lon),
-        timezone: visitor.city.timezone ?? zoneOf(visitor.city), asn: 64496, httpProtocol: 'HTTP/3', tlsVersion: 'TLSv1.3',
+        timezone: visitor.city.timezone ?? zoneOf(visitor.city), asn: visitor.asn ?? 64496, httpProtocol: 'HTTP/3', tlsVersion: 'TLSv1.3',
         clientTcpRtt: Math.round(roundTrip(visitor.city, at) + 6),
       };
       // Files that belong to the Worker answer first, unless it wants to see everything.
@@ -294,7 +424,7 @@ export class Edge {
       }
       // The free plan has an end every day.
       if (planet.plan === 'free' && (planet.usage['workers.requests'] ?? 0) + (zone.today ?? 0) >= planet.fact('workers.free.requests').v) {
-        if (route.fail_open) return (await this.#site(request, url, at, trace, facts)).response;
+        if (route.fail_open && !side) return (await this.#site(request, url, at, trace, facts)).response;
         trace.by = 'edge';
         trace.error = { code: 1027, message: 'the Worker has used up its requests for today' };
         return page(1027, 429, 'edge');
@@ -584,7 +714,7 @@ export class Edge {
         if (lag) response.payload = { ...response.payload, lag: undefined, wait: () => planet.sleep(lag) };
         return arrived(response, url.href);
       }
-      const there = runtime.resources.internet?.[url.hostname];
+      const there = runtime.resources.internet?.[url.hostname] ?? this.zone.elsewhere?.[url.hostname];
       if (!there) return arrived(page(1016, 530, 'edge'), url.href);
       const to = there.at === 'edge' ? inv.at : placeOf(there.at ?? 'IAD');
       const r = await inv.trip('fetch', `${url.hostname}${url.pathname.length > 1 && url.pathname.length < 24 ? url.pathname : ''}`, to, async () => {
@@ -672,6 +802,11 @@ export function matches(pattern, url) {
   return re.test(url.hostname + url.pathname) || re.test(url.hostname);
 }
 
+/** What people call the ways to prove once more who they are. */
+const FACTORS = { totp: 'a code from an app', biometrics: 'a finger or a face', security_key: 'a security key' };
+/** cloudflare_workers_script.comet.id, or the name itself. */
+const nameOf = (id) => (id?.ref ? /_(?:script|worker)\.([\w-]+)/.exec(id.ref)?.[1] : id);
+
 /** A service token named "station" in Terraform has the client id station.access here. */
 const tokenOf = (id) => (id?.ref ? `${/service_token\.([\w-]+)\./.exec(id.ref)?.[1]}.access` : id);
 
@@ -679,6 +814,14 @@ const tokenOf = (id) => (id?.ref ? `${/service_token\.([\w-]+)\./.exec(id.ref)?.
 const zoneOf = (p) => {
   const h = Math.round(p.lon / 15);
   return `Etc/GMT${h > 0 ? '-' : '+'}${Math.abs(h)}`;
+};
+
+const plain = (s) => {
+  try {
+    return decodeURIComponent(s.replace(/\+/g, ' '));
+  } catch {
+    return s;
+  }
 };
 
 /** An address in its plain form, so that a rule cannot be fooled with %61dmin or //admin. */
