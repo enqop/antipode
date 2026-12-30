@@ -25,7 +25,7 @@ const TONES: Record<string, string> = { people: 'People', cloudflare: 'Cloudflar
 
 type P = [number, number];
 type Curve = [P, P, P, P];
-interface Drawn { curve: Curve; words: P; stopped: boolean; steps: number[]; mid: P; tail: P; angle: number; side: 'up' | 'down' | 'left' | 'right'; room: number }
+interface Drawn { curve: Curve; words: P; stopped: boolean; steps: number[]; mid: P; tail: P; angle: number; side: 'up' | 'down' | 'left' | 'right'; room: number; slanted: boolean }
 
 const mix = (a: P, b: P, t: number): P => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 /** The first part of a curve, up to t. */
@@ -57,7 +57,8 @@ function layout(d: any, way: any, width: number, small: boolean) {
   const px = w / cols;
   const nw = Math.max(76, Math.min(150, px * (small ? 0.56 : turned ? 0.66 : 0.52)));
   const nh = small ? 74 : 88;
-  const py = nh + (small ? 46 : 74);
+  const most = Math.max(1, ...way.steps.filter((s: any) => s.from).map((s: any) => way.steps.filter((o: any) => o.from === s.from && o.to === s.to).length));
+  const py = nh + (small ? 46 : cols === 1 ? 52 + 23 * most : 74); // room for the arrow and all of its numbers
   const height = top + rows * nh + (rows - 1) * (py - nh) + bottom;
   const middle = (p: any): P => { const [x, y] = spot(p); return [(full - w - left) / 2 + left + (x + 0.5) * px, top + y * py + nh / 2]; };
   const [hw, hh] = [nw / 2, nh / 2];
@@ -109,13 +110,13 @@ function layout(d: any, way: any, width: number, small: boolean) {
       const [p, q]: P[] = [[x, a[1] + dy * (hh + 4)], [x, b[1] - dy * (hh + 8)]];
       whole = [p, mix(p, q, 1 / 3), mix(p, q, 2 / 3), q];
       side = off && dy < 0 ? 'left' : 'right';
-      room = (side === 'right' && Math.round((a[0] - left) / px + 0.5) >= cols) || side === 'left' ? px / 2 - 16 - off : slants(pa) || slants(pb) ? px / 2 - 28 - off : px * (small ? 0.72 : 0.6);
+      room = (side === 'right' && Math.round((a[0] - left) / px + 0.5) >= cols) || side === 'left' ? px / 2 - 16 - off : slants(pa) || slants(pb) ? px / 2 - (px < 260 ? 70 : 44) - off : px * (small ? 0.72 : 0.6);
     } else if (turned || small) {
       const [p, q]: P[] = [[a[0] + dy * off, a[1] + dy * (hh + 4)], [b[0] + dy * off, b[1] - dy * (hh + 8)]];
       const m = (p[1] + q[1]) / 2;
       whole = [p, [p[0], m], [q[0], m], q];
       side = dx > 0 ? 'right' : 'left';
-      room = px / 2 - 14;
+      room = px / 2 - 30;
     } else {
       const [p, q]: P[] = [[a[0] + dx * (hw + 4), a[1] - dx * off], [b[0] - dx * (hw + 8), b[1] - dx * off]];
       const upper = dx > 0;
@@ -129,9 +130,18 @@ function layout(d: any, way: any, width: number, small: boolean) {
     const slanted = dx !== 0 && dy !== 0;
     const curve = g.stopped ? cut(whole, slanted ? 0.8 : 0.7) : whole;
     const [, , c, e] = curve;
-    return { curve, stopped: g.stopped, steps: g.steps, mid: on(whole, g.stopped ? (slanted ? 0.46 : 0.26) : t), words: on(whole, g.stopped && slanted ? 0.46 : t), tail: e, angle: (Math.atan2(e[1] - c[1], e[0] - c[0]) * 180) / Math.PI, side, room };
+    return { curve, stopped: g.stopped, steps: g.steps, mid: on(whole, g.stopped ? (slanted ? 0.46 : 0.26) : t), words: on(whole, g.stopped && slanted ? 0.46 : t), tail: e, angle: (Math.atan2(e[1] - c[1], e[0] - c[0]) * 180) / Math.PI, side, room, slanted };
   });
-  return { height, full, quiet: !small && cols > 1 && px < 178, nw, nh, middle, arrows };
+  return { height, full, quiet: !small && cols > 1 && px < 200, nw, nh, middle, arrows };
+}
+
+/** On a phone: only the parts that this way needs, in as few rows and columns as they take. */
+function compact(d: any, way: any) {
+  const busy = new Set(way.steps.flatMap((s: any) => (s.stay ? [s.stay] : [s.from, s.to])));
+  const kept = d.parts.filter((p: any) => busy.has(p.key));
+  const [xs, ys] = ['x', 'y'].map((k) => [...new Set<number>(kept.map((p: any) => p[k]))].sort((a, b) => a - b));
+  const parts = kept.map((p: any) => ({ ...p, x: xs.indexOf(p.x), y: ys.indexOf(p.y) }));
+  return { ...d, parts, ways: [way], at: Object.fromEntries(parts.map((p: any) => [p.key, p])), cols: xs.length, rows: ys.length };
 }
 
 const PLACE: Record<Drawn['side'], (p: P, room: number) => CSSProperties> = {
@@ -141,10 +151,34 @@ const PLACE: Record<Drawn['side'], (p: P, room: number) => CSSProperties> = {
   left: ([x, y], room) => ({ left: x - 15, top: y, maxWidth: Math.min(room, 180), translate: '-100% -50%', textAlign: 'right' }),
 };
 
+/** Where the number of a step stands: on its arrow, or beside it when the arrow is too short to be seen behind it. */
+function badge(a: Drawn, k: number): CSSProperties {
+  const flat = Math.abs(a.angle) < 45 || Math.abs(a.angle) > 135;
+  const by = (k - (a.steps.length - 1) / 2) * 23;
+  const [from, , , to] = a.curve;
+  if (a.stopped && Math.hypot(to[0] - from[0], to[1] - from[1]) < 75) return flat ? { left: a.mid[0] + by, top: a.mid[1] + 17 } : { left: a.mid[0] - 17, top: a.mid[1] + 6 + by };
+  if (flat && (a.side === 'up' || a.side === 'down') && a.room < 23 * a.steps.length + 26) return { left: a.mid[0], top: a.mid[1] + (a.side === 'up' ? -1 : 1) * (16 + k * 23) };
+  return flat ? { left: a.mid[0] + by, top: a.mid[1] } : { left: a.mid[0], top: a.mid[1] + by };
+}
+
+/** Do these words fit beside an arrow, on two lines at most (three beside one that runs down)? A letter is about 7 pixels wide. */
+function fits(text: string, a: Drawn) {
+  const room = a.side === 'left' || a.side === 'right' ? Math.min(a.room, 180) : a.room;
+  let lines = 1;
+  let used = 0;
+  for (const word of text.split(' ')) {
+    const w = word.length * 7;
+    if (w > room - 6) return false;
+    if (used && used + 4 + w > room - 6) (lines++, used = w);
+    else used += (used ? 4 : 0) + w;
+  }
+  return lines <= (a.side === 'up' || a.side === 'down' || a.slanted ? 2 : 3);
+}
+
 const up = (s: string) => s.replace(/^(?!https?\b|npm |fetch|get\(|put\(|workers\.)[a-z]/, (c) => c.toUpperCase());
 
 /** Only the picture. `at` is the step that is shown, counted from 0. Without it, all of them are. */
-export function Picture({ d, way, at, small = false, label }: { d: any; way: any; at?: number | null; small?: boolean; label: string }) {
+export function Picture({ d: whole, way, at, small = false, label }: { d: any; way: any; at?: number | null; small?: boolean; label: string }) {
   const host = useRef<HTMLDivElement>(null);
   const [width, measure] = useState(0);
   useLayoutEffect(() => {
@@ -154,10 +188,14 @@ export function Picture({ d, way, at, small = false, label }: { d: any; way: any
     watch.observe(el);
     return () => watch.disconnect();
   }, []);
+  const d = useMemo(() => (!small && width && width / whole.cols < 150 ? compact(whole, way) : whole), [whole, way, width, small]);
   const l = useMemo(() => (width ? layout(d, way, width, small) : null), [d, way, width, small]);
   const now = at == null ? null : way.steps[at];
+  const said = l && now?.label && (l.quiet || !l.arrows.some((a) => a.steps.includes(at!) && fits(now.label, a))) ? up(now.label) : ''; // no room on the arrow: it stands below the picture
+  const tight = l && !small && (l.quiet || way.steps.some((s: any, n: number) => s.label && !l.arrows.some((a) => a.steps.includes(n) && fits(s.label, a))));
   const busy = new Set(way.steps.flatMap((s: any) => (s.stay ? [s.stay] : [s.from, s.to])));
   return (
+    <div className="min-w-0">
     <div ref={host} role="group" aria-label={label} className={cn('diagram', small && 'small')} style={{ height: l?.height ?? 300 }}>
       {l && (
         <>
@@ -179,16 +217,16 @@ export function Picture({ d, way, at, small = false, label }: { d: any; way: any
             const said = a.steps.filter((n) => way.steps[n].label);
             // Without the room for that, only the numbers are there, and the words of the step that is shown.
             const several = new Set(said.map((n) => way.steps[n].label)).size > 1;
-            const lines = several && !small && !l.quiet && a.room >= 145;
+            const lines = several && !small && said.every((n) => way.steps[n].label.length * 7 + 30 < a.room);
             const words = lines
               ? said.map((n) => <span key={n} className={cn('line', n === at && 'live', live && n !== at && 'dim')}><b className={cn(n === at && 'live')}>{n + 1}</b>{up(way.steps[n].label)}</span>)
               : several && !live ? '' : up(way.steps[live ? at! : said[0] ?? a.steps[0]].label);
             return (
               <div key={i} aria-hidden="true" className={cn('mark', live && 'live', dim && 'dim')}>
                 {live && !a.stopped && <i className="runner" style={{ offsetPath: `path("${path(a.curve)}")` }} />}
-                {!small && (lines ? a.steps.filter((n) => !said.includes(n)) : a.steps).map((n, k) => <b key={n} className={cn(n === at && 'live')} style={{ left: a.mid[0] + (Math.abs(a.angle) < 45 || Math.abs(a.angle) > 135 ? (k - (a.steps.length - 1) / 2) * 23 : 0), top: a.mid[1] + (Math.abs(a.angle) >= 45 && Math.abs(a.angle) <= 135 ? (k - (a.steps.length - 1) / 2) * 23 : 0) }}>{n + 1}</b>)}
+                {!small && (lines ? a.steps.filter((n) => !said.includes(n)) : a.steps).map((n, k) => <b key={n} className={cn(n === at && 'live')} style={{ ...badge(a, k) }}>{n + 1}</b>)}
                 {a.stopped && <em style={{ left: a.tail[0], top: a.tail[1] }}><I.X /></em>}
-                {words && a.room >= 44 && (!l.quiet || live) && <span style={small ? { ...PLACE[a.side](a.words, a.room), ...(a.side === 'up' ? { top: a.mid[1] - 4 } : a.side === 'right' ? { left: a.mid[0] + 7 } : a.side === 'left' ? { left: a.mid[0] - 7 } : {}) } : PLACE[a.side](a.words, a.room)}>{words}</span>}
+                {words && !l.quiet && (lines || small ? a.room >= 44 : fits(String(words), a)) && <span style={small ? { ...PLACE[a.side](a.words, a.room), ...(a.side === 'up' ? { top: a.mid[1] - 4 } : a.side === 'right' ? { left: a.mid[0] + 7 } : a.side === 'left' ? { left: a.mid[0] - 7 } : {}) } : PLACE[a.side](a.words, a.room)}>{words}</span>}
               </div>
             );
           })}
@@ -210,6 +248,8 @@ export function Picture({ d, way, at, small = false, label }: { d: any; way: any
           })}
         </>
       )}
+    </div>
+    {tight && <p aria-hidden="true" className="diagram-said type-label">{said && <><b className="live">{at! + 1}</b>{said}</>}</p>}
     </div>
   );
 }
@@ -236,7 +276,7 @@ export function Diagram({ of, title, names, as: As = 'h2', way: chosen, onWay, c
     const t = setTimeout(() => (at != null && at + 1 >= way.steps.length ? (play(false), go(null)) : go(at == null ? 0 : at + 1)), at == null ? 0 : 1500 + (way.steps[at].say.length + way.steps[at].label.length) * 28);
     return () => clearTimeout(t);
   }, [playing, at, way]);
-  const beside = d.cols <= 3;
+  const beside = d.cols <= 2;
   return (
     <Card className="min-w-0" aria-labelledby={id} role="region">
       <CardContent className="flex flex-col gap-5">
@@ -245,9 +285,9 @@ export function Diagram({ of, title, names, as: As = 'h2', way: chosen, onWay, c
             <IconButton label={playing ? 'Pause' : 'Show it step by step'} icon={playing ? <I.Pause /> : <I.Play />} onClick={() => play(!playing)} /></div>
             {d.ways.length > 1 && <OneOf label="Which way?" items={d.ways.map((w: any, i: number) => ({ value: i, label: names?.[w.name] ?? w.name }))} value={n} onChange={pick} />}
         </div>
-        <div className={cn('grid grid-cols-1 items-center gap-x-10 gap-y-6', beside && 'lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]')}>
+        <div className="@container"><div className={cn('grid grid-cols-1 items-center gap-x-10 gap-y-6', beside && '@4xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]')}>
           <Picture d={d} way={way} at={at} label={`${title}: the parts`} />
-          <ol className={cn('grid grid-cols-1 gap-1', !beside && 'md:grid-cols-2 xl:grid-cols-3')}>
+          <ol className={cn('grid grid-cols-1 gap-1', '@2xl:grid-cols-2', beside ? '@4xl:grid-cols-1' : '@5xl:grid-cols-3')}>
             {way.steps.map((s: any, i: number) => (
               <li key={`${n} ${i}`}>
                 {s.group && <p className={cn('type-small px-3 pb-1 text-muted-foreground', i > 0 && 'pt-3')}>{s.group}</p>}
@@ -263,7 +303,7 @@ export function Diagram({ of, title, names, as: As = 'h2', way: chosen, onWay, c
               </li>
             ))}
           </ol>
-        </div>
+        </div></div>
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2"><Legend d={d} />{children ?? <p className="type-small text-muted-foreground">Press a part to learn what it is.</p>}</div>
       </CardContent>
     </Card>

@@ -1,4 +1,7 @@
 /* The pictures of what happened: one part for each way to look at a run. They are drawn by src/ui/views. */
+/* An opened entry has the whole width: the limit for reading is on its texts, not on its diagram. Not in a layer, because it sets aside one. */
+.entries .measure:has(> div) { max-width: none; }
+
 @layer components {
   .view h3 { @apply type-subheading; }
   .monitor, .machine, .letter { @apply surface; }
@@ -13,7 +16,7 @@
   .legend li { display: inline-flex; align-items: center; gap: .45rem; }
   .swatch { width: 11px; height: 11px; border-radius: 50%; corner-shape: round; display: inline-block; flex: none; }
   .fall { display: grid; gap: .45rem; }
-  .fallrow { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) 4.6rem; gap: .75rem; align-items: center; }
+  .fallrow { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) 6rem; gap: .75rem; align-items: center; }
   .what { line-height: 1.25; font-size: .97rem; overflow-wrap: anywhere; }
   .what small { display: block; color: var(--soft); font-size: .87rem; }
   .fall .track { position: relative; height: 16px; background: var(--sunk); border-radius: 4px; }

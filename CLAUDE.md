@@ -41,6 +41,7 @@ npm test                                          # everything, about a minute o
 LESSON=cache,d1 node --test test/lessons-1.test.mjs   # only these lessons
 node tools/try.mjs cache                          # a lesson in the terminal, with and without its solution
 npm run types && npm run design                   # after a change on the page
+npm run build && npm run layout                   # every page at four widths: is text cut off, squeezed or covered?
 npm run facts                                     # are the sentences still in the documentation?
 cd labs/comet && npm test                         # the reference app, in Cloudflare's runtime
 ```

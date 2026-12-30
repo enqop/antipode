@@ -83,7 +83,7 @@
   .c-num { color: var(--ember); }
   .c-key { color: var(--blue-ink); font-weight: 700; }
   .c-fun { color: var(--ink); }
-  @media (max-width: 760px) {
+  @media (max-width: 1000px) {
     .matrix thead th { width: 26px; padding: .6rem 0 .5rem; top: 95px; font-size: .93rem; } .matrix thead th + th { vertical-align: bottom; } .matrix thead th span:not(.sr) { writing-mode: vertical-rl; transform: rotate(180deg); display: inline-block; white-space: nowrap; }
     .matrix td { padding: 0; } .matrix td i { inset: 0 1.5px; } .matrix .goes i::before { left: -3px; right: -3px; } .matrix .end i::after { left: -3px; width: 3px; } .matrix tbody a small { display: none; } .matrix tbody a { display: flex; align-items: center; padding-right: .6rem; hyphens: auto; } .matrix .group span { display: block; }
   }

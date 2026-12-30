@@ -43,6 +43,8 @@ jobs:
       - run: npm run design
       - run: npm run build
       - run: node --test test/repository.test.mjs
+      # Opens every page at four widths. It fails on text that is cut off, squeezed or covered.
+      - run: npm run layout
 
   comet:
     name: The comet, in Cloudflare's own runtime

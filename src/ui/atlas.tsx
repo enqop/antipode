@@ -60,7 +60,7 @@ export function AtlasPage({ at }: { at?: string }) {
 
 function Entries({ list, open }: { list: any[]; open?: string }) {
   return (
-    <Accordion defaultValue={open ? [open] : []} items={list.map((p) => ({
+    <Accordion className="entries" defaultValue={open ? [open] : []} items={list.map((p) => ({
       value: p.id,
       title: (
         <span id={`atlas-${p.id}`} className="grid flex-1 grid-cols-1 items-baseline gap-x-7 gap-y-0.5 md:grid-cols-[15.5rem_minmax(0,1fr)]">
@@ -76,16 +76,16 @@ function Entries({ list, open }: { list: any[]; open?: string }) {
 function Inside({ p }: { p: any }) {
   const l = p.lesson && lesson(p.lesson);
   const facts: [string, React.ReactNode, string?][] = [
-    ['Reach for it', <Say>{p.want}</Say>, 'text-success-text'],
-    ['Leave it alone', <Say>{p.not}</Say>, 'text-ember'],
-    ...(p.like ? [['You may know', `${p.like}.`] as [string, string]] : []),
+    ['Use it when', <Say>{p.want}</Say>, 'text-success-text'],
+    ['Skip it when', <Say>{p.not}</Say>, 'text-ember'],
+    ...(p.like ? [['Similar to', `${p.like}.`] as [string, string]] : []),
     ...alike.filter(([a, b]) => a === p.name || b === p.name).map(([a, b, ask, first, second]) => [`Or ${a === p.name ? b : a}?`, `${ask} ${first} ${second}`] as [string, string]),
   ];
   return (
-    <div className="text-foreground md:ms-[17.35rem]">
-      <dl className="flex flex-col gap-3.5">{facts.map(([dt, dd, tone]) => <div key={dt}><dt className={`type-label ${tone ?? ''}`}>{dt}</dt><dd>{dd}</dd></div>)}</dl>
-      {l && <div className="mt-6"><Diagram as="h3" of={(diagrams as any)[l.id]} title="How it works" /></div>}
-      <div className="mt-5 flex flex-wrap gap-2">
+    <div className="flex flex-col gap-6 pt-1 pb-2 text-foreground">
+      <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,17rem),1fr))] gap-x-8 gap-y-5">{facts.map(([dt, dd, tone]) => <div key={dt} className="measure"><dt className={`type-label mb-0.5 ${tone ?? ''}`}>{dt}</dt><dd>{dd}</dd></div>)}</dl>
+      {l && <Diagram as="h3" of={(diagrams as any)[l.id]} title="How it works" />}
+      <div className="flex flex-wrap gap-2">
         {l && <ButtonLink variant="outline" href={`#${l.id}`} className="h-auto min-h-(--control-height) shrink whitespace-normal py-1.5"><Play />See it work: {l.title}</ButtonLink>}
         <ButtonLink variant="ghost" href={`https://developers.cloudflare.com${p.docs}`} target="_blank" rel="noopener">Cloudflare’s documentation</ButtonLink>
       </div>

@@ -127,7 +127,7 @@ function Player({ run, options, view, over, current, hidden }: { run: Run; optio
       <IconButton label={playing ? 'Pause' : f >= 1 ? 'Play again' : 'Play'} icon={playing ? <Pause /> : f >= 1 ? <RotateCcw /> : <Play />}
         onClick={() => (playing ? play(false) : (f >= 1 && move(0), play(true)))} />
       <Scrubber label="Moment" value={Math.round(f * 1000)} max={1000} step={5} levels={heights} format={() => clock} onValueChange={(v) => (play(false), move(v / 1000))} className="h-12" />
-      <output className="min-w-[7ch] whitespace-nowrap text-end type-small font-mono text-muted-foreground">{clock}</output>
+      <output className="min-w-[7ch] shrink-0 whitespace-nowrap text-end type-small font-mono text-muted-foreground">{clock}</output>
     </div>
   );
 }

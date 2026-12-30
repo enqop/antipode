@@ -21,7 +21,7 @@ LESSON=cache node --test test/lessons-1.test.mjs      # one lesson
 node tools/try.mjs cache                              # the same lesson in the terminal, with and without its solution
 ```
 
-The simulator, the lessons and the command line need no packages and no build step, and it should stay like that: whoever clones this today can still run them in ten years. The page is made with React and the components of [Livery](https://github.com/enqop/livery), which are copied into `src/ui/components`. For a change on the page, run `npm run types` and `npm run design`, and look at it wide and at 390 pixels, light and dark, and once with the keyboard only.
+The simulator, the lessons and the command line need no packages and no build step, and it should stay like that: whoever clones this today can still run them in ten years. The page is made with React and the components of [Livery](https://github.com/enqop/livery), which are copied into `src/ui/components`. For a change on the page, run `npm run types`, `npm run design` and, after `npm run build`, `npm run layout`. The last one opens every page in Chrome at four widths and fails on text that is cut off, squeezed or covered. Then look at it wide and at 390 pixels, light and dark, and once with the keyboard only.
 
 What is where, and what matters here, is in [CLAUDE.md](CLAUDE.md). It is written for people too.
 

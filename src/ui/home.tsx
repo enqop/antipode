@@ -214,7 +214,7 @@ function Everything() {
       <h2 className="type-title max-w-[28ch]">How it all connects</h2>
       <p className="type-lead measure mt-4 mb-8 text-muted-foreground">One request can meet all of these. {lessons.length} lessons in nine chapters go through the map, from “what is a server?” to the night when everything happens at once.</p>
       <Diagram as="h3" of={world} title={p.title} names={Object.fromEntries(parts.map((x, i) => [x.id, `${i + 1}. ${x.title}`]))} way={way} onWay={go}>
-        <ButtonLink variant="link" href={`#${first.id}`}>The first lesson about it: {first.title}</ButtonLink>
+        <ButtonLink variant="link" href={`#${first.id}`} className="h-auto min-w-0 shrink whitespace-normal text-start">The first lesson about it: {first.title}</ButtonLink>
       </Diagram>
       <div className="mt-8"><ButtonLink variant="outline" href={begun ? `#${next.id}` : '#lessons'}>{begun ? `Go on with “${next.title}”` : 'See all lessons'}</ButtonLink></div>
     </div></section>

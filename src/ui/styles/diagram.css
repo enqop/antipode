@@ -8,10 +8,11 @@
 .diagram .arrow.stopped { color: var(--ember); } .diagram .arrow.stopped path { stroke-dasharray: 1 6; stroke-width: 2.5; }
 .diagram .arrow.live { color: var(--signal); } .diagram .arrow.live path { stroke-width: 3; } .diagram .arrow.live.stopped { color: var(--ember); }
 .diagram .arrow.dim { opacity: .3; } .diagram .mark.dim { opacity: .38; }
-.diagram b, .diagram-step b { display: grid; place-items: center; width: 21px; height: 21px; border-radius: 50%; corner-shape: round; background: var(--foreground); color: var(--background); font: 700 .8rem/1 var(--text); font-variant-numeric: tabular-nums; flex: none; }
+.diagram-said { display: flex; align-items: center; justify-content: center; gap: .6rem; min-height: 2.6rem; }
+.diagram b, .diagram-said b, .diagram-step b { display: grid; place-items: center; width: 21px; height: 21px; border-radius: 50%; corner-shape: round; background: var(--foreground); color: var(--background); font: 700 .8rem/1 var(--text); font-variant-numeric: tabular-nums; flex: none; }
 .diagram b { position: absolute; translate: -50% -50%; box-shadow: 0 0 0 3px var(--card); }
 .diagram-step b { margin-top: .15rem; } .diagram-step b.stopped { background: var(--ember); color: var(--card); }
-.diagram b.live, .diagram-step b.live { background: var(--signal); color: var(--signal-foreground); }
+.diagram b.live, .diagram-said b.live, .diagram-step b.live { background: var(--signal); color: var(--signal-foreground); }
 .diagram em { position: absolute; translate: -50% -50%; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; corner-shape: round; background: var(--ember); color: var(--card); } .diagram em svg { position: static !important; width: 15px; height: 15px; stroke-width: 3; }
 .diagram .mark > span { position: absolute; z-index: 1; width: max-content; font: 500 .8125rem/1.2 var(--text); color: var(--foreground); background: color-mix(in srgb, var(--card) 88%, transparent); border-radius: .3rem; padding: 0 .2rem; min-width: min-content; text-wrap: balance; pointer-events: none; }
 .diagram .mark .line { display: flex; align-items: center; gap: .35rem; padding: .1rem 0; text-align: start; transition: opacity .2s; } .diagram .mark .line.dim { opacity: .45; }
