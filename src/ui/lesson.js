@@ -2,7 +2,7 @@
 // the right.
 
 import { h, icon, calm } from './dom.js';
-import { md, inline } from './md.js';
+import { md, inline, flat } from './md.js';
 import { loadLesson, filesAt, turnKnobs, knobsOf } from '../lesson.js';
 import { perform } from './runner.js';
 import { editor, listing } from './editor.js';
@@ -120,7 +120,7 @@ export async function lessonPage(id) {
         options.forEach((b, k) => (b.setAttribute('aria-pressed', String(k === n)), b.classList.remove('right', 'wrong')));
         why.hidden = true;
         run();
-      } }, h('span', { html: inline(o) })));
+      } }, h('span', { html: flat(o) })));
       reveal = (r) => {
         const chosen = options.findIndex((b) => b.getAttribute('aria-pressed') === 'true');
         options.forEach((b, k) => (b.classList.toggle('right', k === r.right), b.classList.toggle('wrong', k === chosen && k !== r.right)));
@@ -210,7 +210,7 @@ function choice({ ask, options, note }) {
       b.setAttribute('aria-pressed', 'true');
       b.classList.add(o.good === true ? 'right' : o.good ? 'almost' : 'wrong');
       why.hidden = false;
-    } }, h('span', { html: inline(o.say) }));
+    } }, h('span', { html: flat(o.say) }));
     return [b, why];
   });
   return h('fieldset.guess', h('legend', ask), list, note ? h('p.quiet.small', { html: inline(note) }) : null);
@@ -267,7 +267,7 @@ function ordered(k, change) {
     }));
     if (!mine.length) list.append(h('li.none', 'The list is empty. Everybody goes on sleeping.'));
     const rest = k.pool.filter((p) => !mine.includes(p.id));
-    pool.replaceChildren(...rest.map((p) => h('button', { type: 'button', 'aria-label': `Add to the list: ${p.say}`, onclick: () => set([...mine, p.id], `${p.say} is now number ${mine.length + 1}.`) }, icon('plus'), h('span', p.say, p.note ? h('small', p.note) : null))));
+    pool.replaceChildren(...rest.map((p) => h('button', { type: 'button', onclick: () => set([...mine, p.id], `${p.say} is now number ${mine.length + 1}.`) }, icon('plus'), h('span.sr', 'Add to the list: '), h('span', p.say, p.note ? [' ', h('small', p.note)] : null))));
     pool.hidden = !rest.length;
   };
   draw();
@@ -325,7 +325,7 @@ function ending(lesson) {
         if (Date.now() - (p.seen ?? 0) > 43_200_000) progress.save(lesson.id, { seen: Date.now(), level: (p.level ?? 0) + 1 });
         meteor();
       }
-    } }, h('span', { html: inline(o) })));
+    } }, h('span', { html: flat(o) })));
     return h('fieldset.guess', h('legend', { html: inline(q.q) }), buttons, why);
   });
   return [

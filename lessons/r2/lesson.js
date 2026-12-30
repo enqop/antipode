@@ -104,6 +104,8 @@ R2 is one place. The [[cache]] is everywhere. The two belong together. A Worker 
       title: 'Who may put things there?',
       text: `
 Look again at the first Worker in this lesson. Anybody who sends a \`PUT\` can write into the bucket: the telescope, and also every stranger who finds the address. Buckets that are open by mistake have caused some of the largest data leaks there are.`,
+      files: { 'src/index.js': 'worker.js' },
+      show: ['src/index.js'],
       choose: {
         ask: 'How should the telescope upload its pictures?',
         options: [

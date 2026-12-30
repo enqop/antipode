@@ -24,6 +24,9 @@ export function inline(text) {
   return s.replace(/\u0001(\d+)\u0002/g, (_, i) => parts[i]);
 }
 
+/** The same without anything to click, for a text that is a button itself. */
+export const flat = (text) => inline(text.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, term, shown) => shown ?? term).replace(/ ?\[\^[a-z0-9.]+\]/g, ''));
+
 export function md(text) {
   return text.trim().split(/\n\s*\n/).map((block) => {
     const lines = block.split('\n').map((l) => l.trim());

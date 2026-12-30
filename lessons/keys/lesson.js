@@ -342,7 +342,7 @@ npx wrangler secret put HOOK_KEY_NEW`],
       ],
       after: 'If your code is public on GitHub, a Cloudflare token in it is switched off as soon as GitHub finds it [^token.scan]. That is a net under the rope. It does not read your logs, your chats or your screenshots.',
     },
-    connects: ['terraform', 'package', 'inside'],
+    connects: 'Here a key fell out of a log. More often it is taken by foreign code that runs in the same room: [A passenger in the parcel](#package). How keys and all other settings live in files is in [Settings in a file](#terraform). And what you do in the first ten minutes when one was used, you practise in [Somebody is inside](#inside).',
     ask: '/in-my-code Look for keys: in code, in settings, in the history of git, in the workflow files. For each one tell me what it opens, from where, until when, and how I would replace it without losing anything.',
   },
   recall: [

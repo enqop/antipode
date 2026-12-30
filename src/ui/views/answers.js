@@ -46,7 +46,7 @@ export function answersView(host, report, { tell, axis, tells } = {}) {
     const W = Math.max(280, box.clientWidth);
     const left = Math.min(110, W * 0.26);
     const rowH = rows.length > 10 ? 24 : 30;
-    const top = marks.length ? 34 : 10;
+    const top = marks.length > 1 ? 42 : marks.length ? 30 : 10;
     const H = top + rows.length * rowH + 26;
     const x = (t) => left + ((t - from) / (end - from)) * (W - left - 14);
     const y = (i) => top + i * rowH + rowH / 2;
@@ -58,7 +58,7 @@ export function answersView(host, report, { tell, axis, tells } = {}) {
       const px = x(m.at);
       const words = m.text ?? { deploy: m.rollback ? `back to version ${m.version}` : `version ${m.version} for ${m.percent ?? 100}%`, purge: `purge ${m.what ?? ''}`, 'dns.change': 'the DNS record changes' }[m.kind];
       const flip = px > W * 0.62;
-      el.append(svg('line', { x1: px, x2: px, y1: 22, y2: H - 22, stroke: 'var(--ember)', 'stroke-dasharray': '3 3' }), svg('text', { x: px + (flip ? -5 : 5), y: 14 + (i % 2) * 11, class: 'lab hot', 'text-anchor': flip ? 'end' : 'start' }, words));
+      el.append(svg('line', { x1: px, x2: px, y1: 20 + (i % 2) * 16, y2: H - 22, stroke: 'var(--ember)', 'stroke-dasharray': '3 3' }), svg('text', { x: px + (flip ? -5 : 5), y: 14 + (i % 2) * 16, class: 'lab hot', 'text-anchor': flip ? 'end' : 'start' }, words));
     });
     for (const t of ticks(end, W < 420 ? 3 : 6)) el.append(svg('text', { x: x(t), y: H - 6, class: 'lab', 'text-anchor': t === 0 ? 'start' : x(t) > W - 40 ? 'end' : 'middle' }, t === 0 ? axis ?? '0' : time(t)));
     for (const v of visits) {

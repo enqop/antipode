@@ -55,7 +55,7 @@ export function stage() {
   const choose = (name) => {
     current = name;
     view?.close?.();
-    tabs.replaceChildren(...(options.views ?? []).map((v) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(v === name), onclick: () => choose(v) }, VIEWS[v][0])));
+    tabs.replaceChildren(...(options.views ?? []).map((v) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(v === name), onclick: () => (choose(v), tabs.querySelector('[aria-selected="true"]').focus()) }, VIEWS[v][0])));
     tabs.hidden = (options.views ?? []).length < 2;
     pane.className = `pane v-${name}`;
     const host = h('.view');

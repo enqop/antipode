@@ -200,7 +200,7 @@ curl -sI https://quieto.example/desk | grep -i content-security`],
       ],
       after: 'Then do what this lesson has done: write ten letters to your own helper, and try to get something out of it that is not yours. If you find a way, somebody else will, too.',
     },
-    connects: ['agents', 'gateway', 'owner'],
+    connects: 'How a program with tools is built, and where its walls are, is in [Let it decide](#agents). The gateway in front of all models, with its guard and its budget, is in [A bill that surprises nobody](#gateway). And the most important wall of all has nothing to do with models: [Your number plus one](#owner).',
     ask: '/in-my-code Find every place where a language model reads text that a stranger can write. For each of them, tell me what else is in the room: which private data, and which way out. Then suggest the one thing that I should take away.',
   },
   recall: [

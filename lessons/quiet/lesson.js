@@ -293,7 +293,7 @@ export default {
       ],
       after: 'Then test it like a smoke alarm: be the stranger yourself, open thirty tickets, and wait. If no mail comes, you have learned that today, and not in the night that counts.',
     },
-    connects: ['owner', 'cron', 'inside'],
+    connects: 'The best watchman is the one who has little to do: with [Your number plus one](#owner), a login opens only what belongs to it. The nightly look at the list is a job for [Every night at sunset](#cron). And when the watchman rings, you open [Somebody is inside](#inside).',
     ask: '/in-my-code Which private things can somebody look at here, and where is it written down who has done it? Suggest one table, one question for it that would show me a stolen login, and tell me which harmless people it could find by mistake.',
   },
   recall: [

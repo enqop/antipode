@@ -210,4 +210,4 @@ export function fact(id) {
 
 export const link = (f) => f.url ?? `https://developers.cloudflare.com/${f.page}/`;
 /** What to call the source: a word for the eye, and a sentence for the ear. */
-export const source = (f) => (f.url ? { word: 'source', say: `Source: ${f.who}, ${f.when.slice(0, 4)}` } : { word: 'docs', say: 'Source: Cloudflare’s documentation' });
+export const source = (f) => (f.url ? { word: 'source', say: `source: ${f.who}, ${f.when.slice(0, 4)}` } : { word: 'docs', say: 'docs: the page of Cloudflare that says so' });

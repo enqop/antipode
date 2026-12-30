@@ -31,7 +31,7 @@ export function keysView(host, report) {
       return el;
     });
     const el = h('section.key', { 'aria-label': `The key ${t.name}` },
-      h('header', key(Math.max(1, n)), h('h4', t.name, stamp)),
+      h('header', key(Math.max(1, n)), h('h3', t.name, stamp)),
       h('dl.limits',
         h('dt', 'Opens'), h('dd', { class: n > 1 ? 'wide' : '' }, n > 1 ? `${n} doors of ${rooms.length}` : n ? '1 door' : 'nothing'),
         h('dt', 'Works from'), h('dd', { class: t.ips.length ? '' : 'wide' }, t.ips.length ? t.ips.join(', ') : 'every place in the world'),

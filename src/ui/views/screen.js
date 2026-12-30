@@ -21,7 +21,7 @@ function part(b) {
   if (b.kind === 'button') return h('.push', b.text);
   if (b.kind === 'bubble') return h('.bubble', b.text);
   if (b.kind === 'title') return null;
-  return h(/^h/.test(b.kind) ? 'h5' : 'p', { class: b.kind }, b.text);
+  return h(/^h/.test(b.kind) ? 'h3' : 'p', { class: b.kind }, b.text);
 }
 
 export function screenView(host, report) {

@@ -249,7 +249,7 @@ What made this possible? What makes it impossible next time?
 `]],
       after: 'And before that night comes, three things take ten minutes: delete the keys that nobody has used for months. Give all others an end and an address. Let only people with a second factor into the account.',
     },
-    connects: ['keys', 'quiet', 'observe'],
+    connects: 'How small a key can be is in [The key under the mat](#keys): then this night is much shorter. How you notice somebody who breaks no rule is in [The quiet one](#quiet). And what a log must contain, so that it helps you in a night like this, is in [Something is slow](#observe).',
     ask: '/on-call Somebody has used one of our API tokens at night. Go through docs/RUNBOOK.md with me and ask me what I see. Which of these commands have we never tried?',
   },
   recall: [

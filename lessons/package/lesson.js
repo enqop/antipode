@@ -293,7 +293,7 @@ jobs:
       ],
       after: 'In the dashboard, open your domain, then “Security”, then “Web assets”, and look at the client-side resources. This is the list of scripts that your visitors have really loaded.',
     },
-    connects: ['keys', 'letter', 'deploys'],
+    connects: 'What the passenger was looking for is in [The key under the mat](#keys). Foreign code in the browser and foreign words in front of a model are the same problem once more: [The letter that gives orders](#letter). And how a new version gets to people without all of them being the test is in [Friday evening](#deploys).',
     ask: '/in-my-code Which packages come along without being named in package.json, and which of them run while we build? Show me where a key is in the same job as foreign code, and suggest a workflow in which they never meet. Then tell me which small packages I could replace with a few lines of my own.',
   },
   recall: [

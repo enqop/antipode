@@ -59,7 +59,7 @@ export function notebookView(host, report, { wall } = {}) {
       return el;
     });
     return h('section.house', { 'aria-label': house.host },
-      h('h4', house.host),
+      h('h3', house.host),
       doors.length ? h('ul.doors', doors) : null,
       h('p.walls', house.walls ? `${house.walls} other knocks, all on the wall.` : doors.length ? '' : 'No door found.'));
   });
@@ -93,7 +93,7 @@ export function notebookView(host, report, { wall } = {}) {
       bag.classList.toggle('full', n > 0);
     });
   }
-  host.replaceChildren(h('.houses', houses), bag ?? '', h('.ledger', h('h4', 'Its notebook'), list), watch ? h('.ledger', h('h4', 'Its stopwatch'), watch) : '');
+  host.replaceChildren(h('.houses', houses), bag ?? '', h('.ledger', h('h3.of', 'Its notebook'), list), watch ? h('.ledger', h('h3.of', 'Its stopwatch'), watch) : '');
   let shown = 0;
   return {
     draw(t) {

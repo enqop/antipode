@@ -77,4 +77,15 @@ const lost = () => h('.wrap', h('.idle', h('div', h('p', 'There is nothing at th
 top();
 tips();
 addEventListener('hashchange', show);
+// Tabs also listen to the arrow keys, as people who use a screen reader expect.
+addEventListener('keydown', (e) => {
+  const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+  const list = step && e.target.closest?.('[role="tab"]')?.parentElement;
+  if (!list) return;
+  const all = [...list.children];
+  const to = (all.indexOf(e.target) + step + all.length) % all.length;
+  e.preventDefault();
+  all[to].click();
+  list.children[to].focus();
+});
 show();

@@ -48,6 +48,11 @@ const one = (l) =>
     for (const n of lesson.ends.numbers ?? []) assert.ok(facts[n] ?? elsewhere[n], `no fact ${n}`);
     for (const q of lesson.recall ?? []) assert.ok(q.options[q.answer], q.q);
     assert.ok(lesson.recall?.length, 'nothing to recall');
+    for (const k of ['keep', 'connects', 'ask']) assert.equal(typeof lesson.ends[k], 'string', `ends.${k} is a text`);
+    for (const [, title, to] of JSON.stringify(lesson.ends).matchAll(/\[([^\][]+)\]\(#([a-z-]+)\)/g)) {
+      const named = lessons.find((x) => x.title === title);
+      assert.ok(named ? named.id === to : [...lessons.map((x) => x.id), 'atlas', 'errors', 'security', 'playground', 'mentor', 'facts'].includes(to), `ends: ${title} does not lead to ${to}`);
+    }
     for (const [i, s] of lesson.steps.entries()) {
       await t.test(s.title, async () => {
         for (const v of s.views ?? []) assert.ok(VIEWS.includes(v), `no view ${v}`);

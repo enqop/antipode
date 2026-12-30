@@ -28,7 +28,7 @@ export function roadsView(host, report, { evening, only }) {
   host.replaceChildren(h('.roads',
     h('.lands', { 'aria-hidden': 'true' }, h('span', 'Cloudflare'), h('span', 'Your program'), h('span', 'Your data')),
     h('ol', rows),
-    e ? h('.others', h('h4', `${e.all - e.sad.length} of ${e.all} people had a normal evening`),
+    e ? h('.others', h('h3', `${e.all - e.sad.length} of ${e.all} people had a normal evening`),
       h('.dots', { 'aria-hidden': 'true' }, Array.from({ length: e.all }, (_, i) => h('i', { class: i >= e.all - e.sad.length ? 'sad' : '' }))),
       e.sad.length ? h('ul', [...Map.groupBy(e.sad, (x) => x.what)].map(([what, who]) => h('li', `${[...new Set(who.map((x) => x.who))].join(', ')}: ${what}.`))) : null) : null));
   return { draw: (t) => pieces.forEach((p) => p(t)) };

@@ -11,7 +11,7 @@ export function buildView(host, report) {
   if (!b) return host.replaceChildren(h('p.quiet', 'Nothing has been built.')), { draw() {} };
   const pieces = [];
   const jobs = b.jobs.map((j) => h('section.machine', { 'aria-label': `The job ${j.id}` },
-    h('header', h('h4', j.id), h('span', j.skipped ? `was not started, because “${j.needs[0]}” has failed` : j.needs.length ? `another new computer, after “${j.needs.join('” and “')}”` : 'a new computer')),
+    h('header', h('h3', j.id), h('span', j.skipped ? `was not started, because “${j.needs[0]}” has failed` : j.needs.length ? `another new computer, after “${j.needs.join('” and “')}”` : 'a new computer')),
     h('ol', j.steps.map((s) => {
       const lines = h('.told', s.said.map((l) => h('code', l)));
       const el = h('li', { class: [s.took.length ? 'taken' : '', s.ok ? '' : 'failed'].join(' ') },

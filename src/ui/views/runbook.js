@@ -82,9 +82,9 @@ export function runbookView(host, report, { wall }) {
   });
   host.replaceChildren(h('.drill',
     h('.tracks',
-      doors.some(Boolean) ? [h('h4', 'The doors of the stranger'), doors] : h('h4', 'The stranger has not opened any door'),
-      people.some(Boolean) || shut ? [h('h4', 'You'), people, shut] : null,
-      h('h4', 'Gone'),
+      doors.some(Boolean) ? [h('h3', 'The doors of the stranger'), doors] : h('h3', 'The stranger has not opened any door'),
+      people.some(Boolean) || shut ? [h('h3', 'You'), people, shut] : null,
+      h('h3', 'Gone'),
       h('.lane.sum', gone),
       h('.track.tall', svg('svg', { viewBox: '0 0 100 40', preserveAspectRatio: 'none', 'aria-hidden': 'true' }, area, edge)),
       h('.axis', { 'aria-hidden': 'true' }, marks), hand),

@@ -129,7 +129,7 @@ It is the line that asks whose ticket this is.
         return { walls: { of: GUESTS, bars: [
           { say: 'What is there', note: k.keep === 'month' ? 'The tickets of the last 30 days' : 'All tickets, since 2026', n },
           { say: 'What it could take in one night', note: k.limit === 'yes' ? `10 in a minute, so it needs ${Math.round(n / 10 / 5) * 5} minutes` : 'As fast as it likes, so it needs half a minute', n },
-          { say: 'What it has', note: k.watch === 'yes' ? 'After ten minutes, somebody ended it' : 'Nobody came', n: got, last: true },
+          { say: 'What it has', note: k.watch === 'yes' ? 'After ten minutes, somebody ended it' : 'Nobody stopped it', n: got, last: true },
         ] } };
       } }),
       read: (r) => [['It takes with it', `${num(r.stranger.loot.people)} people`]],
@@ -191,7 +191,7 @@ And one wall will be missing some day. Build the others in such a way that they 
 `]],
       after: 'The last part is the most useful one. A hole that you know, with a name and a date behind it, is not a secret any more.',
     },
-    connects: ['doors', 'owner', 'keys', 'letter', 'inside'],
+    connects: 'Every road of this night has a lesson of its own: the second address in [The door nobody remembers](#doors), the number in [Your number plus one](#owner), the token in [The key under the mat](#keys), the letter that gives orders in [The letter that gives orders](#letter). And for the night on which a road stays open after all, there is [Somebody is inside](#inside).',
     ask: '/threat-model Read wrangler.jsonc, our Terraform files and src/. Write THREATS.md with me: ask me what we protect and from whom, and then tell me which of the eight roads are open in our own project.',
   },
   recall: [

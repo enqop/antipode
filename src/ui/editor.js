@@ -65,7 +65,9 @@ function night(text) {
 }
 
 /** Code that can only be read. */
-export const listing = (path, text, { label } = {}) => h('figure.code', label === null ? null : h('figcaption', label ?? path), h('.scroll', { tabindex: '0', role: 'region', 'aria-label': path }, h('pre', h('code', paint(path, text)))));
+export const listing = (path, text, { label } = {}) => h('figure.code', label === null ? null : h('figcaption', label ?? path), h('.scroll', { tabindex: '0', role: 'group', 'aria-label': path || 'Code' }, h('pre', h('code', paint(path, text)))));
+
+let count = 0;
 
 /**
  * `files`: { path: text }. `open`: which can be changed. onchange(path, text), onrun().
@@ -79,7 +81,9 @@ export function editor({ files, open = Object.keys(files), show = Object.keys(fi
   const gutter = h('.gutter', { 'aria-hidden': 'true' });
   const tabs = h('.tabs', { role: 'tablist', 'aria-label': 'Files' });
   const trouble = h('p.trouble', { role: 'alert' });
-  const el = h('.editor', tabs, h('.scroll', gutter, h('.paper', behind, text)), trouble);
+  const way = h('p.sr', { id: `way-${++count}` }, 'Tab makes a space. To leave the code, press Escape and then Tab.');
+  text.setAttribute('aria-describedby', way.id);
+  const el = h('.editor', tabs, h('.scroll', gutter, h('.paper', behind, text)), way, trouble);
 
   const draw = () => {
     const value = files[path];
@@ -96,7 +100,7 @@ export function editor({ files, open = Object.keys(files), show = Object.keys(fi
     text.value = files[p];
     text.readOnly = !open.includes(p);
     text.setAttribute('aria-label', `${p}${text.readOnly ? ', can only be read' : ''}`);
-    tabs.replaceChildren(...show.map((f) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(f === p), onclick: () => choose(f) }, f, open.includes(f) ? null : h('small', ' read only'))));
+    tabs.replaceChildren(...show.map((f) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(f === p), onclick: () => (choose(f), tabs.querySelector('[aria-selected="true"]').focus()) }, f, open.includes(f) ? null : h('small', ' read only'))));
     draw();
   };
   text.addEventListener('input', () => {
@@ -110,7 +114,7 @@ export function editor({ files, open = Object.keys(files), show = Object.keys(fi
   text.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) (e.preventDefault(), onrun?.());
     else if (e.key === 'Escape') leave = true;
-    else if (e.key === 'Tab' && !e.shiftKey && !leave && !text.readOnly) (e.preventDefault(), document.execCommand('insertText', false, '  '));
+    else if (e.key === 'Tab' && !e.shiftKey && !leave && !text.readOnly) (e.preventDefault(), document.execCommand('insertText', false, '  '), way.className = 'way');
     else if (e.key === 'Enter' && !e.shiftKey && !text.readOnly) {
       // Keep the indentation of the line above.
       const before = text.value.slice(0, text.selectionStart);
