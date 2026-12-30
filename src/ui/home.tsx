@@ -1,125 +1,156 @@
-import { ButtonLink, Card, cn, RollingNumber, ToggleGroup } from '@enqop/livery';
+import { ButtonLink, Card, cn, IconButton, ToggleGroup } from '@enqop/livery';
+import { ArrowRight, Pause, Play } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { CHECKED, facts } from '../../facts/facts.js';
 import { lessons, parts } from '../content/curriculum.js';
+import { products } from '../content/atlas.js';
+import { errors } from '../content/errors.js';
 import { world } from '../content/diagrams.js';
-import { cities, colos, km, LAST_MILE, MOUNTAIN, nearest, roundTrip } from '../sim/geo.js';
+import { cities, km } from '../sim/geo.js';
 import { Diagram } from './diagram';
 import { calm, onMode } from './dom.js';
-import { PlanetMap } from './planet.js';
+import { Globe, SLOWER, wait } from './globe.js';
 import { progress } from './progress.js';
-import { ridges } from './ridges.js';
 import { perform } from './runner.js';
 import { Stage, useStage } from './stage';
 
 const BAND = 'page py-14 lg:py-22';
-export const HomePage = () => <><Poster /><Everything /><Demo /><Rooms /><Honest /></>;
+export const HomePage = () => <><Planet /><Demo /><Everything /><Rooms /><Honest /></>;
 
-// --------------------------------------------------------------- the poster ---
+// --------------------------------------------------------------- the planet ---
 
-const wait = (from: any, through: boolean) => 3 * (roundTrip(from, through ? nearest(from) : MOUNTAIN) + LAST_MILE);
+const WHO = ['berlin', 'newyork', 'lagos', 'tokyo', 'london', 'sydney', 'mumbai', 'singapore', 'sanfrancisco', 'nairobi'].map((id) => cities.find((c: any) => c.id === id));
+const LONGEST = wait(cities.reduce((a: any, b: any) => (wait(b, false) > wait(a, false) ? b : a)), false);
+const REST = 3600; // so long the result stays before the next visitor comes
 
-function Poster() {
+/** The same question on both ways at once. The numbers and bars move with the picture, so they are written directly. */
+function Planet() {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const now = useRef({ through: false, flights: [] as any[] });
-  const [through, set] = useState(false);
-  const [hint, say] = useState('Press anywhere on the planet to open the observatory’s site from there.');
-  const average = Math.round(cities.reduce((n: number, c: any) => n + wait(c, through), 0) / cities.length);
-  const launch = useRef<(from: any, mine?: boolean) => void>(() => {});
-
-  launch.current = (from, mine) => {
-    const to = through ? nearest(from) : MOUNTAIN;
-    const ms = wait(from, through);
-    now.current.flights.push({ from, to, ms, start: performance.now(), length: 500 + ms * 3.2, mine });
-    if (!mine) return;
-    const far = `${Math.round(km(from, to)).toLocaleString('en')} km away`;
-    say(`${from.name ?? 'From that spot'}: ${Math.round(ms)} ms. ${through ? `The nearest data center is in ${to.name}, ${far}.` : `The mountain is ${far}, and the question has to go there three times.`}`);
-  };
+  const lanes = useRef<HTMLDivElement>(null);
+  const [race, set] = useState<any>({ from: WHO[0], mine: false });
+  const [going, go] = useState(() => !calm());
+  const now = useRef({ race, going, start: 0 });
+  now.current.race = race;
+  now.current.going = going;
+  const [far, near] = [wait(race.from, false), wait(race.from, true)];
+  const name = race.from.name ?? 'this spot';
 
   useEffect(() => {
-    const map: any = new PlanetMap(canvas.current!, { plates: 3 });
+    const globe: any = new Globe(canvas.current!);
+    const el = canvas.current!;
     let frame = 0;
-    let next = 0;
-    let last = 0;
+    let shown: any;
+    let seen = true;
     const draw = (t: number) => {
-      frame = requestAnimationFrame(draw);
-      if (!map.ctx || !map.box) return;
-      const { through, flights } = now.current;
-      map.setTime(Date.now());
-      map.begin();
-      const c = map.c;
-      if (through) for (const p of colos) (map.dot(p, 4, c.sea), map.dot(p, 2.5, c.near));
-      map.dome(MOUNTAIN, Math.max(5, map.box.w / 130), { label: map.box.w > 520 ? 'the observatory' : '' });
-      if (!calm() && t > next && t - last > 90) {
-        launch.current(cities[Math.floor(Math.random() * cities.length)]);
-        next = t + 260 + Math.random() * 380;
-        last = t;
+      frame = seen ? requestAnimationFrame(draw) : 0;
+      const it = now.current;
+      if (shown !== it.race) {
+        shown = it.race;
+        it.start = t + (calm() ? -1e6 : 700); // first it turns, then somebody presses Enter
+        globe.face(shown.from);
       }
-      for (let i = flights.length - 1; i >= 0; i--) {
-        const f = flights[i];
-        const k = (t - f.start) / f.length;
-        if (k >= 1.25) {
-          flights.splice(i, 1);
-          continue;
-        }
-        const color = through ? c.near : c.far;
-        map.dot(f.from, f.mine ? 5 : 3, color, { ring: true, alpha: 1 - k * 0.6 });
-        if (f.mine) map.line(f.from, f.to, color, { alpha: 0.35 * (1.25 - k) });
-        // Three round trips: connect, agree on a secret, ask.
-        const p = Math.min(2.999, k * 3) % 1;
-        if (k < 1) map.comet(f.from, f.to, p < 0.5 ? p * 2 : 2 - p * 2, color, { size: f.mine ? 3.6 : 2.4, tail: p < 0.5 ? 0.3 : 0 });
-        if (f.mine && k > 0.9) {
-          const [x, y] = map.xy(f.from.lon, f.from.lat);
-          map.label(`${Math.round(f.ms)} ms`, x, y - 8, { bold: true, size: 14, color });
-        }
+      const real = Math.max(0, t - it.start) / SLOWER;
+      globe.draw(t, { from: shown.from, name: shown.from.name ?? 'You', t: real });
+      for (const row of lanes.current?.querySelectorAll<HTMLElement>('[data-ms]') ?? []) {
+        const ms = Math.min(real, Number(row.dataset.ms));
+        row.querySelector<HTMLElement>('.run')!.style.scale = `${ms / LONGEST} 1`;
+        row.querySelector('output')!.textContent = `${Math.round(ms)}`;
+        row.classList.toggle('there', real >= Number(row.dataset.ms));
+      }
+      if (it.going && real * SLOWER > wait(shown.from, false) * SLOWER + REST) {
+        set({ from: WHO[(WHO.indexOf(shown.from) + 1) % WHO.length], mine: false });
+        shown = it.race;
       }
     };
-    const fit = new ResizeObserver(() => map.resize());
-    fit.observe(canvas.current!);
-    const deaf = onMode(() => (map.base = null));
-    const press = (e: MouseEvent) => {
-      const box = canvas.current!.getBoundingClientRect();
-      const p = map.lonlat(e.clientX - box.left, e.clientY - box.top);
-      if (!p) return;
-      launch.current(cities.find((c: any) => km(c, p) < 700) ?? { ...p, id: `${p.lon.toFixed(1)},${p.lat.toFixed(1)}`, name: null }, true);
+    const fit = new ResizeObserver(() => globe.resize());
+    fit.observe(el);
+    const watch = new IntersectionObserver(([x]) => {
+      seen = x!.isIntersecting;
+      if (seen && !frame && globe.land.length) frame = requestAnimationFrame(draw);
+    });
+    watch.observe(el);
+    const deaf = onMode(() => (globe.c = null));
+
+    let from: { x: number; y: number; far: number } | null = null;
+    const spot = (e: PointerEvent) => [e.offsetX, e.offsetY] as const;
+    const down = (e: PointerEvent) => {
+      const [x, y] = spot(e);
+      from = { x, y, far: 0 };
     };
-    canvas.current!.addEventListener('click', press);
+    const move = (e: PointerEvent) => {
+      if (!from) return;
+      const [x, y] = spot(e);
+      from.far += Math.abs(x - from.x) + Math.abs(y - from.y);
+      if (from.far > 6) globe.grab(x - from.x, y - from.y);
+      Object.assign(from, { x, y });
+    };
+    const up = (e: PointerEvent) => {
+      const click = from && from.far <= 6;
+      from = null;
+      const p = click && globe.at(...spot(e));
+      if (p) set({ from: cities.find((c: any) => km(c, p) < 500) ?? { ...p, id: `${p.lon.toFixed(1)},${p.lat.toFixed(1)}`, name: null }, mine: true });
+    };
+    const lost = () => void (from = null);
+    el.addEventListener('pointerdown', down);
+    addEventListener('pointermove', move);
+    el.addEventListener('pointerup', up);
+    addEventListener('pointerup', lost);
+    addEventListener('pointercancel', lost);
     let gone = false;
-    map.ready().then(() => {
+    globe.ready().then(() => {
       if (gone) return;
-      map.resize();
-      frame = requestAnimationFrame(draw);
+      globe.resize();
+      if (!frame) frame = requestAnimationFrame(draw);
     });
     return () => {
       gone = true;
+      seen = false;
       cancelAnimationFrame(frame);
       fit.disconnect();
+      watch.disconnect();
+      removeEventListener('pointermove', move);
+      removeEventListener('pointerup', lost);
+      removeEventListener('pointercancel', lost);
       deaf();
     };
   }, []);
 
+  const Lane = ({ ms, to, kind }: { ms: number; to: string; kind: string }) => (
+    <div data-ms={ms} className={`lane ${kind}`}>
+      <span className="type-small">{to}</span>
+      <span className="road" aria-hidden="true"><i className="run" /></span>
+      <span className="type-figure text-end tabular-nums" aria-hidden="true"><output aria-live="off">0</output><small className="type-small ms-1 text-muted-foreground">ms</small></span>
+      <span className="sr-only">{Math.round(ms)} ms</span>
+    </div>
+  );
   return (
-    <section className="poster">
-      <div className="globe"><canvas ref={canvas} role="img" aria-label="A map of the world. Press a place to ask the observatory for a page from there." /></div>
-      <Card className="mx-auto w-fit max-w-[calc(100%-1rem)] p-1.5 shadow-overlay sm:-mt-10">
-        <div className="flex items-center justify-between gap-3">
-          <ToggleGroup label="How visitors reach the site" value={through ? 'near' : 'far'} onValueChange={(v) => {
-            now.current = { through: v === 'near', flights: [] };
-            set(v === 'near');
-          }} items={[{ value: 'far', label: 'Straight there' }, { value: 'near', label: 'Through Cloudflare' }]} />
-          <output className="type-subheading whitespace-nowrap pe-4"><RollingNumber value={average} /> ms<span className="type-small max-sm:sr-only font-sans text-muted-foreground"> on average</span></output>
+    <section className="planet">
+      <div className="page grid items-center lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)]">
+        <div className="relative z-1 pt-10 lg:py-8">
+          <h1 className="type-display">Learn Cloudflare on a planet you can break</h1>
+          <p className="type-lead mt-5 max-w-[44ch] text-muted-foreground">You run a small observatory in Chile, and the whole world opens its site. You write the code. The planet shows you who waits, what it costs, and who gets in.</p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <ButtonLink size="lg" href="#request">Start with the first night<ArrowRight /></ButtonLink>
+            <ButtonLink size="lg" variant="outline" href="#lessons">See all {lessons.length} lessons</ButtonLink>
+          </div>
         </div>
-        <p className="type-small w-0 min-w-full px-3 pt-2 pb-1.5 text-muted-foreground min-h-[3.4em]">{hint}</p>
-      </Card>
-      <div ref={(el) => void el?.replaceChildren(ridges())} />
-      <div className="words"><div className="page">
-        <h1 className="type-display">Antipode</h1>
-        <p className="type-lead mt-4 max-w-[38ch]">Learn Cloudflare by running a small observatory on a simulated planet. You write the code. The planet shows you what it does.</p>
-        <div className="mt-7 flex flex-wrap gap-3">
-          <ButtonLink size="lg" href="#request">Start with the first night</ButtonLink>
-          <ButtonLink size="lg" variant="outline" href="#lessons">See all lessons</ButtonLink>
-        </div>
-      </div></div>
+        <div className="ball"><canvas ref={canvas} role="img" aria-label="A globe. Two lines lead from a visitor: a long one to the observatory in Chile, and a short one to the nearest data center." /></div>
+      </div>
+      <div className="page relative z-1">
+        <Card ref={lanes} className="race grid items-center gap-x-10 gap-y-4 p-5 lg:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] lg:p-6">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="type-subheading">Somebody in {name} opens the site</p>
+              <p className="type-small mt-1 text-muted-foreground">{Math.round(far / near)} times faster through Cloudflare. Press the globe to open it from somewhere else.</p>
+            </div>
+            {!calm() && <IconButton label={going ? 'Pause' : 'Go on'} icon={going ? <Pause /> : <Play />} onClick={() => go(!going)} />}
+          </div>
+          <div className="grid gap-2.5">
+            <Lane kind="far" to="Straight to the server" ms={far} />
+            <Lane kind="near" to="Through Cloudflare" ms={near} />
+          </div>
+        </Card>
+      </div>
     </section>
   );
 }
@@ -186,22 +217,44 @@ function Everything() {
   );
 }
 
-const ROOMS = [
-  ['atlas', 'Atlas', 'Everything that Cloudflare offers, in plain words: what it is, when you would want it, what it replaces, and when to leave it alone.'],
-  ['errors', 'Errors', 'You see “522” on your screen, and people are waiting. Cause it here on purpose, watch what happens, and see how it is repaired.'],
-  ['security', 'Security', 'One night, one stranger with a language model, eight walls. And what can happen to a site today: 28 things, and who stops each of them.'],
-  ['playground', 'Playground', 'An empty planet, a Worker, and every tool from the lessons. Build your own night, and send somebody the link.'],
-  ['mentor', 'Mentor', 'Claude Code as somebody to ask: it puts your own project on the planet, breaks it, repairs it, and tells you what it costs.'],
-];
+const NIGHT = `10 people from everywhere open /
+at 1s, Kenji from Tokyo opens /stars
+at 10s, D1 breaks
+at 20s, everything is purged`;
+
+/** A room is a card with a piece of what is inside. */
+const Room = ({ id, name, say, wide, children }: { id: string; name: string; say: string; wide?: boolean; children: React.ReactNode }) => (
+  <li className={wide ? 'md:col-span-3' : 'md:col-span-2'}>
+    <a href={`#${id}`} className="pressable group block h-full rounded-surface">
+      <Card className="h-full gap-0 overflow-hidden p-0">
+        <div aria-hidden="true" className="room">{children}</div>
+        <div className="border-separator border-t p-5">
+          <h3 className="type-heading flex items-center justify-between gap-3">{name}<ArrowRight className="size-5 text-muted-foreground transition-transform group-hover:translate-x-1" /></h3>
+          <p className="mt-1.5 text-muted-foreground">{say}</p>
+        </div>
+      </Card>
+    </a>
+  </li>
+);
 const Rooms = () => (
   <section className={cn(BAND, 'pb-0 lg:pb-0')}>
     <h2 className="type-title">When you do not need a lesson</h2>
-    <ul className="mt-8">
-      {ROOMS.map(([id, name, say]) => (
-        <li key={id} className="grid grid-cols-1 items-baseline gap-x-8 gap-y-1 border-separator border-t py-5 sm:grid-cols-[minmax(9rem,1fr)_3fr]">
-          <a className="type-heading link w-fit" href={`#${id}`}>{name}</a><p className="measure">{say}</p>
-        </li>
-      ))}
+    <ul className="mt-8 grid gap-4 md:grid-cols-6">
+      <Room wide id="atlas" name="Atlas" say={`${products.length} things that Cloudflare offers, in plain words: what it is, what it replaces, and when to leave it alone.`}>
+        <div className="names">{products.slice(0, 44).map((x: any) => <span key={x.name}>{x.name}</span>)}</div>
+      </Room>
+      <Room wide id="errors" name="Errors" say="You see “522” on your screen, and people are waiting. Cause it here on purpose, and see how it is repaired.">
+        <div className="codes">{errors.filter((e: any) => /^\d+$/.test(e.code)).slice(0, 12).map((e: any) => <span key={e.id} className={e.id === '522' ? 'on' : ''}>{e.code}</span>)}</div>
+      </Room>
+      <Room id="security" name="Security" say="One night, one stranger with a language model, eight walls. Build them, and see how far it gets.">
+        <div className="walls-in">{[8, 3, 5, 2].map((n, i) => <div key={i}>{Array.from({ length: 8 }, (_, k) => <b key={k} className={k === n - 1 ? 'holds' : ''} />)}<i style={{ width: `calc(${n} * 12.5% - 6%)` }} /></div>)}</div>
+      </Room>
+      <Room id="playground" name="Playground" say="An empty planet and every tool. One sentence a line, and the night happens. Send somebody the link.">
+        <pre className="night">{NIGHT}</pre>
+      </Room>
+      <Room id="mentor" name="Mentor" say="Claude Code as somebody to ask: it puts your own project on the planet, breaks it and repairs it.">
+        <div className="talk"><p>My page is fast in Berlin. A friend in Sydney says that it is slow. Why?</p><p>Let us look. I have put your Worker on the planet, and somebody in Sydney opens it now.</p></div>
+      </Room>
     </ul>
   </section>
 );

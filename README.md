@@ -1,4 +1,4 @@
-![A flat map of the world above dark mountains with a small observatory. People open the site from cities on every continent, and through Cloudflare it takes 23 milliseconds on average.](docs/pictures/poster.webp)
+![A dark globe made of dots. A long orange line leads from Berlin to a small observatory in Chile. Below it, two bars race: straight to the server, and through Cloudflare, which has already arrived after 42 milliseconds.](docs/pictures/poster.webp)
 
 # Antipode
 

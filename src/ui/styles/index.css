@@ -29,10 +29,6 @@
   --code: var(--chart-2);  /* an answer that a Worker made */
   --far: var(--chart-4);   /* an answer that came all the way from the mountain */
 
-  --ridge-1: color-mix(in oklab, var(--foreground) 5%, var(--background));
-  --ridge-2: color-mix(in oklab, var(--foreground) 9%, var(--background));
-  --ridge-3: var(--background);
-
   --map-sea: var(--muted);
   --map-land: color-mix(in oklab, var(--foreground) 34%, var(--muted));
   --map-night: light-dark(var(--foreground), oklch(0 0 0));

@@ -66,6 +66,11 @@ export const store = {
 
 export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+export const isDark = () => {
+  const { mode } = document.documentElement.dataset;
+  return mode === 'dark' || (mode !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+};
+
 /** Light and dark can change while the page is open. Pictures on a canvas have to know. */
 export function onMode(f) {
   const seen = new MutationObserver(f);
