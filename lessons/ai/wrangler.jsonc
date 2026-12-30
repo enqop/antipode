@@ -1,0 +1,9 @@
+{
+  "name": "quieto-guide",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "routes": ["quieto.example/ask"],
+
+  // One line, and the Worker can talk to more than fifty models.
+  "ai": { "binding": "AI" }
+}

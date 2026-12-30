@@ -1,0 +1,8 @@
+{
+  "name": "quieto-guide",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "routes": ["quieto.example/ask"],
+  "ai": { "binding": "AI" },
+  "kv_namespaces": [{ "binding": "NOTES", "id": "9f1c" }]
+}

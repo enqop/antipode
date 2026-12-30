@@ -173,6 +173,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .knob input { flex: 1 1 150px; min-width: 120px; height: 44px; accent-color: var(--blue); }
 .knob output { font: 700 .95rem var(--mono); min-width: 6.5ch; text-align: right; }
 .knob .seg { background: var(--card); max-width: 100%; flex-wrap: wrap; border-radius: 22px; }
+.knob .seg button { white-space: normal; text-align: left; border-radius: 21px; line-height: 1.3; padding-block: .45rem; }
 .knob .seg button[aria-pressed='true'] { background: var(--blue); color: var(--on-blue); }
 
 .goal, .claim { border-radius: var(--r); padding: .8rem 1rem; background: var(--ember-wash); }
@@ -244,6 +245,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .cuts { position: absolute; inset: 0; pointer-events: none; }
 .cuts span { position: absolute; top: calc(50% + 7px); height: 4px; background: repeating-linear-gradient(90deg, var(--soft) 0 2px, transparent 2px 5px); opacity: .6; }
 .clock { font: 400 .9rem var(--mono); min-width: 7ch; text-align: right; color: var(--soft); white-space: nowrap; }
+.read .long { font: 500 1.05rem/1.4 var(--text); }
 .read { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: .75rem 1.25rem; margin: 0; padding-inline: .5rem; }
 .read:empty { display: none; }
 .num dt { font-size: .93rem; color: var(--soft); line-height: 1.35; }

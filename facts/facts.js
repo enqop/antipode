@@ -102,7 +102,11 @@ export const facts = {
 
   // ------------------------------------------------------------------ AI ---
   'ai.price': { v: 0.011, free: 10_000, say: 'Workers AI costs $0.011 per 1,000 neurons. The first 10,000 a day are free.', page: 'workers-ai/platform/pricing', q: 'is priced at **$0.011 per 1,000 Neurons**' },
+  'gateway.exact': { v: true, say: 'AI Gateway answers from its cache only if the whole request is exactly the same.', page: 'ai-gateway/features/caching', q: 'caching is based on **exact match** of the entire request' },
+  'gateway.policy': { v: true, say: 'A policy says who may use which models, and how much they may spend. When a budget is used up, the gateway answers 429.', page: 'ai-gateway/features/policies', q: 'If any applicable limit is used up, AI Gateway rejects the request with a `429`' },
+  'gateway.closed': { v: true, say: 'After the first policy, the gateway turns away everything that fits no policy.', page: 'ai-gateway/features/policies', q: 'When a gateway has at least one policy, requests that do not match any policy are blocked with a `403`' },
   'vectorize.price.queried': { v: 0.01, included: 50e6, say: 'Vectorize: 50 million queried dimensions a month included, then $0.01 per million.', page: 'vectorize/platform/pricing', file: 'partials/vectorize/vectorize-pricing.mdx', q: 'First 50 million queried vector dimensions / month included + $0.01 per million' },
+  'vectorize.async': { v: true, say: 'A new vector can be found after a few seconds.', page: 'vectorize/reference/client-api', q: 'It typically takes a few seconds for inserted vectors to be available for' },
   'vectorize.price.stored': { v: 0.0005, included: 10e6, say: 'Vectorize: 10 million stored dimensions included, then $0.05 per 100 million.', page: 'vectorize/platform/pricing', file: 'partials/vectorize/vectorize-pricing.mdx', q: 'First 10 million stored vector dimensions + $0.05 per 100 million' },
 
   // --------------------------------------------------------------- cache ---

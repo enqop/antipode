@@ -116,6 +116,8 @@ export const glossary = {
   rag: 'Retrieval-augmented generation: look up what you know first, and give it to the model together with the question. The model does not have to remember, or make things up.',
   hallucination: 'When a language model says something false with full confidence.',
   neuron: 'Cloudflare’s unit for the work that an AI model does. It is what you pay for.',
+  tool: 'Something a language model may ask for, such as “find free nights”. It has a name and a description. Your code does it.',
+  'ai gateway': 'One door for all calls to language models. It writes them down, remembers answers and watches the budget.',
   agent: 'A program in which a language model decides what to do next, and can do things with tools.',
 
   // Running it

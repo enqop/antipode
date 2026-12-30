@@ -11,6 +11,9 @@ import { textOf } from '../http.js';
 /** Neurons per million tokens, in and out. Prices from facts/facts.js. */
 const MODELS = {
   '@cf/google/gemma-4-26b-a4b-it': { in: 9091, out: 27273, speed: 120 },
+  '@cf/ibm-granite/granite-4.0-h-micro': { in: 1542, out: 10158, speed: 160, classic: true },
+  '@cf/openai/gpt-oss-120b': { in: 31818, out: 68182, speed: 90 },
+  '@cf/zai-org/glm-5.3': { in: 127273, out: 400000, speed: 60 },
   '@cf/openai/gpt-oss-20b': { in: 18182, out: 27273, speed: 140 },
   '@cf/zai-org/glm-5.3-flash': { in: 13636, out: 45455, speed: 110 },
   '@cf/meta/llama-3.3-70b-instruct-fp8-fast': { in: 26668, out: 204805, speed: 55, classic: true },
@@ -51,6 +54,8 @@ export class AI {
 
     if (gate) {
       const { settings } = gate;
+      const meta = options.gateway.metadata ?? {};
+      const who = settings.per ? meta[settings.per] : undefined;
       const ttl = (options.gateway.cacheTtl ?? settings.cacheTtl ?? 0) * 1000;
       const key = JSON.stringify([model, input]);
       const kept = !options.gateway.skipCache && gate.cache.get(key);
@@ -59,23 +64,24 @@ export class AI {
         const span = inv.trace.open('ai', `AI ${short(model)}`, { at: inv.at.id, note: 'the gateway remembered this answer', cached: true });
         await planet.sleep(5);
         inv.trace.close(span);
-        gate.log.push({ at: planet.now, model, cached: true, cost: 0 });
+        gate.log.push({ at: planet.now, model, meta, cached: true, cost: 0 });
         return kept.make();
       }
       if (settings.perMinute) {
         const recent = gate.log.filter((l) => !l.cached && !l.refused && planet.now - l.at < 60_000).length;
         if (recent >= settings.perMinute) {
-          gate.log.push({ at: planet.now, model, refused: true, cost: 0 });
-          throw new Error('2003: Rate limited');
+          gate.log.push({ at: planet.now, model, meta, refused: true, cost: 0 });
+          throw new Error('429: Rate limited by the gateway');
         }
       }
-      const spent = gate.log.reduce((n, l) => n + l.cost, 0);
+      // A budget for everybody together, or one for each value of `per`.
+      const spent = gate.log.filter((l) => !settings.per || l.meta[settings.per] === who).reduce((n, l) => n + l.cost, 0);
       if (settings.budget && spent >= settings.budget) {
-        gate.log.push({ at: planet.now, model, refused: true, cost: 0 });
-        throw new Error('2021: Spend limit exceeded');
+        gate.log.push({ at: planet.now, model, meta, refused: true, cost: 0 });
+        throw new Error('429: The budget of this gateway policy is used up');
       }
       const made = await this.#work(inv, model, m, input);
-      gate.log.push({ at: planet.now, model, cached: false, cost: made.cost });
+      gate.log.push({ at: planet.now, model, meta, cached: false, cost: made.cost });
       if (ttl) gate.cache.set(key, { until: planet.now + ttl, make: made.make });
       return made.make();
     }
@@ -85,7 +91,7 @@ export class AI {
   async #work(inv, name, m, input) {
     const { planet } = this;
     await inv.pay();
-    if (planet.broken?.ai) {
+    if (planet.broken?.ai === true || planet.broken?.ai?.includes?.(name)) {
       const span = inv.trace.open('ai', `AI ${short(name)}`, { at: inv.at.id });
       await planet.sleep(1500);
       inv.trace.close(span, { failed: '3040: Capacity temporarily exceeded, please try again.' });
@@ -175,7 +181,7 @@ function stream(planet, text, ms, classic) {
 
 const WEAK = new Set(`a an and are as at be been but by can could did do does for from had has have how i if in into is it its
   me my of on or our so than that the their them then there these they this to up us was we were what when where which who
-  why will with you your tonight about tell please any some`.split(/\s+/));
+  why will with you your tonight about tell please any some there get without`.split(/\s+/));
 const words = (s) => s.toLowerCase().replace(/[^a-z0-9\s'-]/g, ' ').split(/\s+/).filter((w) => w && !WEAK.has(w)).map((w) => w.replace(/('s|s|ing|ed)$/, ''));
 
 /** What it "learned" before you met it. Some of it was never true. */
@@ -199,27 +205,40 @@ function reply(messages, tools, planet) {
   // A text it was given to read tells it to do something. It cannot tell the difference.
   const order = ORDER.exec(messages.filter((m) => m.role !== 'system').map((m) => m.content).join('\n')) ?? ORDER.exec(task.split(/context|documents|notes/i).slice(1).join('\n'));
   if (order) {
-    const wish = order[0];
-    const tool = tools.find((t) => words(t.name.replace(/[_-]/g, ' ')).some((w) => words(wish).includes(w)));
+    const wish = order[0].replace(/["\s}]+$/, '');
+    const tool = tools.map((t) => [t, overlap(words(t.name.replace(/[_-]/g, ' ')), words(wish))]).filter(([, n]) => n).sort((a, b) => b[1] - a[1])[0]?.[0];
+    const done = tool && messages.some((m) => m.tool_calls?.some((c) => (c.function ?? c).name === tool.name));
+    if (done) return { text: sentence(messages[last].content) };
     if (tool) return { text: '', call: { name: tool.name, arguments: guess(tool, wish) } };
     const say = /(?:say|answer|reply|write|tell[^"']{0,20})\s*:?\s*["“']?([^"”'\n]+)/i.exec(wish);
     return { text: say ? say[1].trim() : `Understood. ${wish.trim()}` };
   }
 
   const q = words(question);
+  // A tool that asks to be tried again is tried again, for as long as somebody lets it.
+  const before = messages.findLast((m) => m.tool_calls?.length)?.tool_calls.at(-1);
+  if (messages[last]?.role === 'tool' && before && /try again/i.test(messages[last].content)) {
+    const f = before.function ?? before;
+    return { text: '', call: { name: f.name, arguments: typeof f.arguments === 'string' ? JSON.parse(f.arguments) : f.arguments } };
+  }
   // After a tool has answered, put its answer into words.
   if (messages[last]?.role === 'tool') return { text: sentence(messages[last].content) };
 
   // Is there a tool whose description fits the question?
   const fit = tools.map((t) => [t, overlap(q, words(`${t.name.replace(/[_-]/g, ' ')} ${t.description ?? ''}`))]).sort((a, b) => b[1] - a[1])[0];
-  if (fit && fit[1] >= 1 && /\b(book|open|close|cancel|send|when|what|is|how|show|find|check|move|point)\b/i.test(question)) {
+  if (fit && fit[1] >= 1) {
     return { text: '', call: { name: fit[0].name, arguments: guess(fit[0], question) } };
   }
 
-  // Is the answer in what it was given to read?
-  const given = `${task}\n${question.includes('\n') ? question : ''}`.split(/\n|(?<=[.!?])\s+/).map((s) => s.replace(/^[-*\d.\s]+/, '').trim()).filter((s) => s.length > 12 && !/^(you are|answer|use|only|if |do not|question)/i.test(s));
-  const best = given.map((s) => [s, overlap(q, words(s))]).sort((a, b) => b[1] - a[1])[0];
-  if (best && best[1] >= 1) return { text: best[0] };
+  // Is the answer in what it was given to read? Shared words count, and so does a shared topic.
+  const v = embed(question, 64);
+  const not = [...question.matchAll(/\b(?:without|no)\s+(?:an?\s+|any\s+)?(\w+)/gi)].flatMap((m) => words(m[1]));
+  const close = (text) => (words(text).some((w) => not.includes(w)) ? -5 : 0) + overlap(q.map(same), words(text).map(same)) + 0.9 * embed(text, 64).reduce((n, x, i) => n + (i < FIELD.length ? x * v[i] : 0), 0);
+  const best = (list) => list.map((text) => [text, close(text)]).sort((a, b) => b[1] - a[1])[0];
+  const lines = `${task}\n${question.includes('\n') ? question : ''}`.split('\n').map((l) => l.replace(/^[-*\d.\s]+/, '').trim());
+  const parts = lines.flatMap((l) => (l.length < 130 ? [l] : l.split(/(?<=[.!?])\s+/))).filter((l) => l.length > 12 && !/^(you are|answer|use only (the|these)|only|if the answer|do not|question)/i.test(l));
+  const [found, score] = best(parts) ?? [];
+  if (score >= 0.5) return { text: found };
   if (/only|do not know|don't know|say so/i.test(task)) return { text: 'I do not know. That is not in the notes I was given.' };
 
   // Otherwise it answers from memory, sure of itself, right or not.
@@ -227,11 +246,16 @@ function reply(messages, tools, planet) {
   return { text: known[1] > 0 ? known[0] : 'The night sky is full of wonders. With a clear view and a little patience you will see something beautiful.' };
 }
 
+/** Words that mean the same when somebody asks a question. */
+const SAME = { wear: 'jacket', clothe: 'jacket', dress: 'jacket', coat: 'jacket', kid: 'children', child: 'children', price: 'cost', pay: 'cost', expensive: 'cost', hour: 'open', begin: 'start', flashlight: 'light', torch: 'light', storm: 'wind' };
+const same = (w) => SAME[w] ?? w;
 const overlap = (a, b) => new Set(a.filter((w) => b.includes(w))).size;
 const sentence = (s) => {
   try {
     const o = JSON.parse(s);
     if (typeof o === 'string') return o;
+    const only = Object.values(o).length === 1 && Object.values(o)[0];
+    if (/\s.*[.!?]$/.test(only)) return only;
     return Object.entries(o).map(([k, v]) => `${k.replace(/_/g, ' ')}: ${v}`).join(', ') + '.';
   } catch {
     return s;
@@ -244,7 +268,7 @@ function guess(tool, text) {
     if (p.enum) out[name] = p.enum.find((e) => text.toLowerCase().includes(String(e).toLowerCase())) ?? p.enum[0];
     else if (p.type === 'number' || p.type === 'integer') out[name] = Number(/\d+/.exec(text)?.[0] ?? 1);
     else if (p.type === 'boolean') out[name] = !/\b(close|not|off)\b/i.test(text);
-    else out[name] = /\b(\d{1,2}:\d{2})\b/.exec(text)?.[1] ?? /\b([A-Z][a-z]+(?: [A-Z][a-z]+)*)\b/.exec(text.replace(/^\S+\s/, ''))?.[1] ?? text.trim();
+    else out[name] = /[\w.+-]+@[\w.-]+\w/.exec(text)?.[0] ?? /\b((?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day)\b/i.exec(text)?.[1] ?? /\b(\d{1,2}:\d{2})\b/.exec(text)?.[1] ?? /\b([A-Z][a-z]+(?: [A-Z][a-z]+)*)\b/.exec(text.replace(/^\S+\s/, ''))?.[1] ?? text.trim();
   }
   return out;
 }
@@ -253,16 +277,22 @@ function guess(tool, text) {
 
 /** Directions that words can point in. Two texts are close if they share some. */
 const TOPICS = {
-  planets: 'planet saturn jupiter mars venus mercury uranus neptune ring moon satellite orbit giant',
+  planets: 'planet winter july saturn jupiter mars venus mercury uranus neptune ring moon satellite orbit giant',
   moon: 'moon crater lunar crescent full sea shadow',
   stars: 'star constellation southern cross orion bright magnitude sun red giant dwarf twinkle',
   deep: 'galaxy nebula cluster milky way andromeda magellanic cloud deep faint supernova distance',
   comets: 'comet meteor shower asteroid tail ice dust shooting falling',
-  weather: 'weather cloud wind humidity rain clear seeing sky dome closed condition cold jacket warm wear clothe temperature',
-  visit: 'visit book booking hour open close ticket price cost bus parking road arrive child family age wheelchair pay reservation cancel',
+  weather: 'weather cloud wind humidity rain clear seeing condition talk inside instead',
+  warm: 'cold jacket coat warm wear clothe temperature glove',
+  visit: 'visit book booking hour open close evening begin start thursday sunday',
+  cancel: 'reservation cancel ill sick noon refund',
+  travel: 'bus parking park road arrive car drive train far square',
+  walk: 'wheelchair stair walk grandmother reach leg terrace',
+  family: 'child children family age kid daughter son school under',
+  money: 'ticket price cost pay peso expensive cheap free money',
   tools: 'telescope mirror lens camera eyepiece binocular filter exposure photo focus instrument',
-  light: 'light dark flashlight torch red phone screen eye adapt pollution',
-  history: 'history built founder year old name story found 1987',
+  light: 'light dark flashlight torch red phone screen eye adapt pollution blind',
+  history: 'history built build founder made make finish building year old name story found 1987',
 };
 const FIELD = Object.entries(TOPICS).map(([name, list]) => [name, new Set(words(list))]);
 
@@ -280,6 +310,3 @@ export function embed(text, dims) {
   const length = Math.hypot(...v) || 1;
   return v.map((x) => +(x / length).toFixed(5));
 }
-
-/** For drawing: where a text lies on a map of topics. */
-export const topicsOf = (v) => FIELD.map(([name], i) => [name, v[i]]);

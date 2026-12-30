@@ -50,7 +50,7 @@ export function stage() {
   const numbers = (list) => {
     read.replaceChildren(...list.map(([label, value, note]) => {
       const was = before?.find((b) => b[0] === label)?.[1];
-      return h('.num', h('dt', label), h('dd', String(value), note ? h('small', ` ${note}`) : null, was !== undefined && String(was) !== String(value) ? h('span.was', `was ${was}`) : null));
+      return h('.num', h('dt', label), h('dd', { class: String(value).length > 26 ? 'long' : '' }, String(value), note ? h('small', ` ${note}`) : null, was !== undefined && String(was) !== String(value) ? h('span.was', `was ${was}`) : null));
     }));
     before = list;
   };

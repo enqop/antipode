@@ -1,0 +1,9 @@
+{
+  "name": "quieto-guide",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "routes": ["quieto.example/ask"],
+  "ai": { "binding": "AI" },
+  "d1_databases": [{ "binding": "DB", "database_name": "visits", "database_id": "7e1e" }],
+  "kv_namespaces": [{ "binding": "BOOK", "id": "b00c" }]
+}

@@ -11,15 +11,16 @@ export function gatesView(host, report) {
   for (const v of report.visits) {
     if (!v.gates) continue;
     const end = [...v.gates].reverse().find((g) => ['block', 'redirect', 'challenge'].includes(g.decision));
+    let stopped = false;
     for (const g of v.gates) {
       const row = rows.get(g.gate);
       if (!row) continue;
       if (g.decision !== 'none') row.active = true;
       if (g.rule && g.decision !== 'pass') row.rules.add(g.rule);
-      if (g === end && !(g.decision === 'challenge' && v.status < 400) && (g.decision !== 'redirect' || !v.redirects)) row.stopped.push(v);
+      if (g === end && !(g.decision === 'challenge' && v.status < 400) && (g.decision !== 'redirect' || !v.redirects)) (row.stopped.push(v), stopped = true);
       else if (g.decision === 'challenge') row.asked.push(v);
     }
-    if (v.status < 400 && !v.failed) through.push(v);
+    if (!stopped && !v.failed) through.push(v);
   }
   const seats = [];
   const one = (v, stopped) => {

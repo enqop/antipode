@@ -25,7 +25,9 @@ export class Vectors {
     const put = (list) => trip(`upsert ${list.length}`, 20, () => {
       for (const v of list) {
         check(v.values);
-        items.set(v.id, { ...structuredClone(v), values: [...v.values], ready: planet.now + SETTLE });
+        // Until the new one can be found, the old one still is.
+        const before = visible(items.get(v.id), planet.now);
+        items.set(v.id, { ...structuredClone(v), values: [...v.values], ready: planet.now + SETTLE, before });
       }
       return { mutationId: planet.uuid() };
     }, { write: true });
@@ -34,14 +36,14 @@ export class Vectors {
       insert: put,
       upsert: put,
       deleteByIds: (ids) => trip('delete', 20, () => (ids.forEach((i) => items.delete(i)), { mutationId: planet.uuid() }), { write: true }),
-      getByIds: (ids) => trip('get', 15, () => ids.map((i) => items.get(i)).filter((v) => v && v.ready <= planet.now)),
+      getByIds: (ids) => trip('get', 15, () => ids.map((i) => visible(items.get(i), planet.now)).filter(Boolean)),
       describe: () => trip('describe', 10, () => ({ dimensions: this.dimensions, vectorCount: items.size })),
       query: (vector, { topK = 5, returnMetadata = 'none', returnValues = false, filter, namespace } = {}) => {
         check(vector);
         const most = returnMetadata === 'all' || returnValues ? 50 : 100;
         if (topK > most) throw new Error(`VECTOR_QUERY_ERROR (code = 40025): top_k should be ≤ ${most}`);
         return trip(`query, best ${topK}`, 25, (span) => {
-          const ready = [...items.values()].filter((v) => v.ready <= planet.now && (!namespace || v.namespace === namespace) && fits(v.metadata, filter));
+          const ready = [...items.values()].map((v) => visible(v, planet.now)).filter((v) => v && (!namespace || v.namespace === namespace) && fits(v.metadata, filter));
           planet.meter('vectorize.queried', (items.size + 1) * this.dimensions);
           const matches = ready
             .map((v) => ({ id: v.id, score: +cosine(vector, v.values).toFixed(4), ...(returnMetadata !== 'none' && { metadata: v.metadata }), ...(returnValues && { values: v.values }) }))
@@ -61,6 +63,8 @@ export class Vectors {
     }
   }
 }
+
+const visible = (v, now) => (!v || v.ready <= now ? v : visible(v.before, now));
 
 const fits = (meta = {}, filter) =>
   !filter || Object.entries(filter).every(([k, f]) => (typeof f === 'object' && f

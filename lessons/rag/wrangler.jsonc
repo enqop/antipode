@@ -1,0 +1,12 @@
+{
+  "name": "quieto-guide",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "routes": ["quieto.example/ask"],
+  "ai": { "binding": "AI" },
+
+  // An index holds directions, and finds the closest ones.
+  "vectorize": [{ "binding": "NOTES", "index_name": "handbook" }],
+  "kv_namespaces": [{ "binding": "PAGES", "id": "9f1c" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "notes", "database_id": "c0de" }]
+}
