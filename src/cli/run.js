@@ -16,7 +16,7 @@ export async function prepare(folder, { night: words, say = [], database, ...opt
   const notes = [...f.notes];
   const own = words ?? f.files['night.txt'];
   const text = [own ?? (say.length ? '' : DEFAULT), ...say].filter(Boolean).join('\n');
-  if (own === undefined && !say.length) notes.push(`There is no night.txt, so I took “${DEFAULT}”. Say more with --say, or write a night.txt. “lenticular help night” shows what can happen in one.`);
+  if (own === undefined && !say.length) notes.push(`There is no night.txt, so I took “${DEFAULT}”. Say more with --say, or write a night.txt. “antipode help night” shows what can happen in one.`);
   const scene = night(text);
   const { resources } = scene;
 

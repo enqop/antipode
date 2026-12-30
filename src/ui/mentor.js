@@ -114,8 +114,8 @@ function talk() {
 // ---------------------------------------------------------------- the rest ---
 
 const BEGIN = {
-  false: ['The repository has everything: the lessons, the planet, and the skills.', `git clone https://github.com/${REPOSITORY}\ncd lenticular\nclaude`],
-  true: ['The skills come as a plugin, and bring the planet along. Then they work in any folder. In Claude Code, type:', `/plugin marketplace add ${REPOSITORY}\n/plugin install lenticular@lenticular`],
+  false: ['The repository has everything: the lessons, the planet, and the skills.', `git clone https://github.com/${REPOSITORY}\ncd antipode\nclaude`],
+  true: ['The skills come as a plugin, and bring the planet along. Then they work in any folder. In Claude Code, type:', `/plugin marketplace add ${REPOSITORY}\n/plugin install antipode-lessons@antipode`],
 };
 
 /** What people usually write for a model, and what is written here. */
@@ -160,6 +160,6 @@ export function mentorPage() {
     h('section', h('.wrap',
       h('h2', 'It also works without Claude'),
       h('.prose', h('p', 'The command line is for people first. In the folder of any Worker project:')),
-      listing('terminal', 'lenticular run . --say "200 people from Europe open /" --say "at 5s, D1 breaks"\nlenticular stranger . --form /login --field "/search?q="\nlenticular price workers.requests=30M d1.read=2B r2.gb=500\nlenticular find 1101', { label: null }),
-      h('.prose', h('p', { html: inline('In this repository, write `node bin/lenticular.mjs` in place of `lenticular`, or call `npm link` once.') })))));
+      listing('terminal', 'antipode run . --say "200 people from Europe open /" --say "at 5s, D1 breaks"\nantipode stranger . --form /login --field "/search?q="\nantipode price workers.requests=30M d1.read=2B r2.gb=500\nantipode find 1101', { label: null }),
+      h('.prose', h('p', { html: inline('In this repository, write `node bin/antipode.mjs` in place of `antipode`, or call `npm link` once.') })))));
 }

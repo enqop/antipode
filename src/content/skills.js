@@ -14,6 +14,6 @@ export const skills = [
 ];
 
 /** The same request in this repository, and with the plugin in a project of your own. */
-export const spoken = (text, own) => (own ? text.replace(/^\//, '/lenticular:') : text);
+export const spoken = (text, own) => (own ? text.replace(/^\//, '/antipode-lessons:') : text);
 
-export const REPOSITORY = 'enqop/lenticular';
+export const REPOSITORY = 'enqop/antipode';

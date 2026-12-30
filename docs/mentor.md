@@ -16,7 +16,7 @@ In November 2026, engineers at Anthropic wrote about [“unhobbling”](https://
 
 **What it cannot know.** The skills do not explain what a Worker is. They contain what is specific: what usually goes wrong on this platform ([traps.md](../.claude/skills/architect/traps.md)), what the tool can do, where the current facts are, what a finished example looks like.
 
-**One tool that explains itself.** `lenticular help` is written for people. A model reads it when it needs it, so no skill repeats it. All commands also give JSON.
+**One tool that explains itself.** `antipode help` is written for people. A model reads it when it needs it, so no skill repeats it. All commands also give JSON.
 
 **Trust, and one real border.** Nobody checks each step. The borders are not made of words, either: before anything changes a real account, Claude Code asks you. That is in [settings.json](../.claude/settings.json), as a rule of the program and not as a request to the model. Files with secrets cannot be read. And `ship` starts only if you call it by name.
 
@@ -37,11 +37,11 @@ We have no proof that each sentence helps. If you use this, and a skill makes an
 ## In your own project
 
 ```
-/plugin marketplace add enqop/lenticular
-/plugin install lenticular@lenticular
+/plugin marketplace add enqop/antipode
+/plugin install antipode-lessons@antipode
 ```
 
-The skills are then called `/lenticular:mentor`, `/lenticular:break-it` and so on, and the planet comes along. A plugin cannot bring settings with it, so the border in front of your real account is yours to build. A good beginning for `.claude/settings.json`:
+The skills are then called `/antipode-lessons:mentor`, `/antipode-lessons:break-it` and so on, and the planet comes along. A plugin cannot bring settings with it, so the border in front of your real account is yours to build. A good beginning for `.claude/settings.json`:
 
 ```json
 {

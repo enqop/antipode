@@ -1,4 +1,4 @@
-# Lenticular
+# Antipode
 
 A place to learn Cloudflare: 51 lessons, a playground and a command line around one simulator, which runs real Worker code, real `wrangler.jsonc` and real Terraform on an invented planet. No build step, no dependencies at runtime, no account.
 
@@ -21,6 +21,7 @@ Two kinds of people work here with you. **Learners** have cloned it to understan
 | `src/sim/` | the planet. `run.js` takes a scene and returns a report, as plain data |
 | `src/content/` | everything that is text: order of the lessons, atlas, errors, threats, words |
 | `src/ui/`, `css/site.css` | the page. `h()` makes elements, the hash is the address |
+| `css/system.css` | the design system: tokens, our theme, and the rule for what is current. Made by `tools/make-design.mjs`, never by hand |
 | `src/cli/`, `bin/` | the command line |
 | `labs/comet/` | the last lesson as a real project, with its own packages and tests |
 | `facts/` | numbers with their sources |
@@ -36,5 +37,7 @@ node tools/try.mjs cache                          # a lesson in the terminal, wi
 npm run facts                                     # are the sentences still in the documentation?
 cd labs/comet && npm test                         # the reference app, in Cloudflare's runtime
 ```
+
+Amber (`--signal`) means one thing on the page: you are here. Blue (`--primary`) is the main action, one at a time. Orange, blue and green on the planet say where an answer came from. New colors go in as tokens.
 
 For a change on the page, look at it: wide and at 390 pixels, light and dark, and with the keyboard only.

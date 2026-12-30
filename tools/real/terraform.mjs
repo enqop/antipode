@@ -39,7 +39,7 @@ if (!wanted.length) {
 }
 
 const run = (args, cwd) => new Promise((done) => execFile(terraform, args, { cwd, env: { ...process.env, CHECKPOINT_DISABLE: '1' } }, (error, out, err) => done({ error, out, err })));
-const base = await mkdtemp(join(tmpdir(), 'lenticular-'));
+const base = await mkdtemp(join(tmpdir(), 'antipode-'));
 const provider = 'terraform {\n  required_providers {\n    cloudflare = {\n      source  = "cloudflare/cloudflare"\n      version = "~> 5.0"\n    }\n  }\n}\n';
 const home = join(base, 'home');
 await mkdir(home);

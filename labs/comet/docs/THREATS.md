@@ -2,7 +2,7 @@
 
 This page is for everybody who works on this project, and for every assistant that writes code here. Read it before you add a page, a key, a tool or a package.
 
-Made with `/threat-model` from Lenticular. Last looked at: 30 December 2026.
+Made with `/threat-model` from Antipode. Last looked at: 30 December 2026.
 
 ## What we have
 

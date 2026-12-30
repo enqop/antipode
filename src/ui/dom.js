@@ -39,7 +39,7 @@ const FILLED = new Set(['play', 'pause']);
 export const icon = (name, label) =>
   svg('svg', { viewBox: '0 0 20 20', 'aria-hidden': label ? null : 'true', role: label ? 'img' : null, 'aria-label': label }, svg('path', { d: ICONS[name], fill: FILLED.has(name) ? 'currentColor' : 'none', stroke: FILLED.has(name) ? 'none' : 'currentColor', 'stroke-width': 1.7, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
 
-const KEY = 'lenticular';
+const KEY = 'antipode';
 /** Progress and answers, kept in this browser and nowhere else. */
 export const store = {
   read() {

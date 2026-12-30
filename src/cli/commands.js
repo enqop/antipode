@@ -1,5 +1,5 @@
-// What `lenticular <command>` does. Each command gets its arguments and says what
-// it has to say. bin/lenticular.mjs only decides which of them runs.
+// What `antipode <command>` does. Each command gets its arguments and says what
+// it has to say. bin/antipode.mjs only decides which of them runs.
 
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -89,11 +89,11 @@ function result(r, o, text) {
 
 export async function make(args) {
   const { _: [id, folder] } = parse(args);
-  if (!id) return say('Beginnings for a night of your own: lenticular new <name> <folder>', '', ...table(beginnings.map((b) => [b.id, b.name, b.say]))), 0;
+  if (!id) return say('Beginnings for a night of your own: antipode new <name> <folder>', '', ...table(beginnings.map((b) => [b.id, b.name, b.say]))), 0;
   const b = beginnings.find((x) => x.id === id) ?? fail(`There is no beginning called ${id}. There is ${beginnings.map((x) => x.id).join(', ')}.`);
   const at = folder ?? join('my', id);
   await put(at, b.files);
-  say(`${bold(at)} holds ${Object.keys(b.files).join(', ')}.`, `Change something, and then: lenticular run ${at}`);
+  say(`${bold(at)} holds ${Object.keys(b.files).join(', ')}.`, `Change something, and then: antipode run ${at}`);
   return 0;
 }
 
@@ -107,7 +107,7 @@ async function put(folder, files) {
 
 // --------------------------------------------------------------- lessons ---
 
-const STATE = '.lenticular.json';
+const STATE = '.antipode.json';
 const text = async (l, i) => {
   const s = l.steps[i];
   const out = [bold(`${about(l.id).title}, step ${i} of ${l.steps.length - 1}: ${s.title}`), '', plain((s.text ?? '').trim())];
@@ -122,13 +122,13 @@ export async function lesson(args) {
   if (!id) {
     if (o.json) return say(JSON.stringify(parts.map((p) => ({ ...p, lessons: lessons.filter((l) => l.part === p.id) })), null, 1)), 0;
     for (const p of parts) say(bold(p.title), ...table(lessons.filter((l) => l.part === p.id).map((l) => [l.id, l.title, dim(l.line)])), '');
-    say('Read one: lenticular lesson cache. Work on one in your own editor: lenticular start cache');
+    say('Read one: antipode lesson cache. Work on one in your own editor: antipode start cache');
     return 0;
   }
-  if (!about(id)) fail(`There is no lesson called ${id}. “lenticular lesson” shows all of them, and “lenticular find ${id}” looks for the word.`);
+  if (!about(id)) fail(`There is no lesson called ${id}. “antipode lesson” shows all of them, and “antipode find ${id}” looks for the word.`);
   const l = await loadLesson(id);
   if (o.json) return say(JSON.stringify({ ...about(id), part: partOf(id).title, steps: l.steps.map((s, i) => ({ step: i, title: s.title, text: s.text, guess: s.guess && { ask: s.guess.ask, options: s.guess.options }, goal: s.goal?.say, hints: s.hints, because: s.because, knobs: s.knobs?.map((k) => k.label), solution: o.solution ? s.answer : s.answer && 'with --solution' })), ends: l.ends, recall: l.recall }, null, 1)), 0;
-  if (step === undefined) say(bold(about(id).title), about(id).line, '', ...table(l.steps.map((s, i) => [String(i), s.title, dim(s.goal ? plain(s.goal.say) : s.guess ? plain(s.guess.ask) : '')])), '', `A step in full: lenticular lesson ${id} 0. On the page: #${id}`);
+  if (step === undefined) say(bold(about(id).title), about(id).line, '', ...table(l.steps.map((s, i) => [String(i), s.title, dim(s.goal ? plain(s.goal.say) : s.guess ? plain(s.guess.ask) : '')])), '', `A step in full: antipode lesson ${id} 0. On the page: #${id}`);
   else {
     const i = Number(step);
     if (!l.steps[i]) fail(`${id} has the steps 0 to ${l.steps.length - 1}.`);
@@ -147,20 +147,20 @@ async function solution(l, i) {
 export async function start(args) {
   const o = only(parse(args), ['step']);
   const [id, folder = join('my', id ?? '')] = o._;
-  if (!id || !about(id)) fail(id ? `There is no lesson called ${id}.` : 'Which lesson? For example: lenticular start cache');
+  if (!id || !about(id)) fail(id ? `There is no lesson called ${id}.` : 'Which lesson? For example: antipode start cache');
   const l = await loadLesson(id);
   const step = o.step === undefined ? l.steps.findIndex(isWork) : Number(o.step);
-  if (step < 0) return say(`${about(id).title} has nothing to write. It is for the page: lenticular open, and then #${id}`), 0;
+  if (step < 0) return say(`${about(id).title} has nothing to write. It is for the page: antipode open, and then #${id}`), 0;
   if (!l.steps[step]) fail(`${id} has the steps 0 to ${l.steps.length - 1}.`);
   await put(folder, { ...(await filesAt(l, step)), [STATE]: `${JSON.stringify({ lesson: id, step, hints: 0 })}\n` });
-  say(await text(l, step), '', `The files are in ${bold(folder)}. Change them, and then: ${bold(`lenticular check ${folder}`)}`);
+  say(await text(l, step), '', `The files are in ${bold(folder)}. Change them, and then: ${bold(`antipode check ${folder}`)}`);
   return 0;
 }
 
 /** The folder that somebody works in, and where they are. */
 async function desk(folder = '.') {
   const file = join(folder, STATE);
-  const state = JSON.parse(await readFile(file, 'utf8').catch(() => fail(`${folder} was not made by “lenticular start”. Is it the right folder?`)));
+  const state = JSON.parse(await readFile(file, 'utf8').catch(() => fail(`${folder} was not made by “antipode start”. Is it the right folder?`)));
   const l = await loadLesson(state.lesson);
   const files = {};
   for (const path of Object.keys(await filesAt(l, state.step))) files[path] = await readFile(join(folder, path), 'utf8').catch(() => fail(`${path} is gone.`));
@@ -176,8 +176,8 @@ export async function check(args) {
   if (!r.ok) return say(`${red('It did not run.')} ${mistake(r.mistake)}`), 1;
   if (r.read.length) say(...table(r.read), '');
   if (r.after) say(plain(r.after), '');
-  if (!r.goal?.met) return say(`${bold('Not yet.')} ${plain(r.goal?.why ?? '')}`, '', dim(`Stuck? lenticular hint ${d.folder}`)), 1;
-  say(`${green('Reached.')} ${plain(s.goal.met ?? '')}`, ...(s.because ? ['', plain(s.because)] : []), '', `Go on: lenticular next ${d.folder}`);
+  if (!r.goal?.met) return say(`${bold('Not yet.')} ${plain(r.goal?.why ?? '')}`, '', dim(`Stuck? antipode hint ${d.folder}`)), 1;
+  say(`${green('Reached.')} ${plain(s.goal.met ?? '')}`, ...(s.because ? ['', plain(s.because)] : []), '', `Go on: antipode next ${d.folder}`);
   return 0;
 }
 
@@ -208,7 +208,7 @@ export async function next(args) {
   if (!steps[i]) {
     say(`That was ${bold(about(d.lesson).title)}. ${plain(d.l.ends?.keep ?? '')}`);
     const after = lessons[lessons.findIndex((l) => l.id === d.lesson) + 1];
-    if (after) say('', `The next one is ${bold(after.title)}: ${after.line}`, `lenticular start ${after.id}`);
+    if (after) say('', `The next one is ${bold(after.title)}: ${after.line}`, `antipode start ${after.id}`);
     return 0;
   }
   // The files of the next step, with what was right before. What they wrote stays next to it.
@@ -251,7 +251,7 @@ export function search(query) {
 
 export async function find(args) {
   const o = only(parse(args, { flags: ['json'] }), ['json']);
-  const query = o._.join(' ') || fail('What are you looking for? For example: lenticular find 1101, or: lenticular find d1 rows');
+  const query = o._.join(' ') || fail('What are you looking for? For example: antipode find 1101, or: antipode find d1 rows');
   const r = search(query);
   if (o.json) return say(JSON.stringify(r, null, 1)), 0;
   if (!Object.values(r).some((l) => l.length)) return say(`Nothing here knows “${query}”. Try one word, or ask Cloudflare’s documentation: https://developers.cloudflare.com/search/?q=${encodeURIComponent(query)}`), 1;
@@ -271,7 +271,7 @@ export async function threatList(args) {
   const o = only(parse(args, { flags: ['json', 'file'] }), ['json', 'file', 'have', 'name']);
   const [id] = o._;
   if (id) {
-    const t = threat(id) ?? fail(`There is no threat called ${id}. “lenticular threats” shows all of them.`);
+    const t = threat(id) ?? fail(`There is no threat called ${id}. “antipode threats” shows all of them.`);
     if (o.json) return say(JSON.stringify(t, null, 1)), 0;
     say(bold(`${t.name}. ${t.short}`), '', plain(t.what), '', `${bold('What is new.')} ${plain(t.now)}`, '', bold('How you notice it'), ...t.signs.map((s) => `  ${plain(s)}`), '', bold('What stands in its way'),
       ...table(LAYERS.filter((l) => t.walls[l.id]).map((l) => [`  ${l.name}`, t.walls[l.id][0] === 2 ? green('stops it') : 'helps', plain(t.walls[l.id][1])])), '', `${bold('Do.')} ${plain(t.do)}`, '', dim([t.owasp.length && `OWASP ${t.owasp.join(', ')}`, `lessons ${t.lessons.join(', ')}`, `page #security-${t.id}`].filter(Boolean).join('  ')));
@@ -286,7 +286,7 @@ export async function threatList(args) {
     const l = list.filter((t) => t.group === group);
     if (l.length) say(`${bold(title)}  ${dim(about)}`, ...table(l.map((t) => [`  ${t.id}`, t.name, dim(t.short)])), '');
   }
-  say(bold('What a project can have, for --have'), ...table(HAVE.map((h) => [`  ${h.id}`, h.say])), '', 'One in full: lenticular threats hints. A page for your project: lenticular threats --have login,personal --file > THREATS.md');
+  say(bold('What a project can have, for --have'), ...table(HAVE.map((h) => [`  ${h.id}`, h.say])), '', 'One in full: antipode threats hints. A page for your project: antipode threats --have login,personal --file > THREATS.md');
   return 0;
 }
 
@@ -303,7 +303,7 @@ const SIZE = { k: 1e3, thousand: 1e3, m: 1e6, million: 1e6, b: 1e9, billion: 1e9
 
 export async function price(args) {
   const o = only(parse(args, { flags: ['json'] }), ['json']);
-  if (!o._.length) return say('What does a month cost? Say how much of what: lenticular price workers.requests=10M workers.cpu=40M d1.read=2B r2.gb=500', '', ...table(Object.entries(METERS))), 0;
+  if (!o._.length) return say('What does a month cost? Say how much of what: antipode price workers.requests=10M workers.cpu=40M d1.read=2B r2.gb=500', '', ...table(Object.entries(METERS))), 0;
   const usage = {};
   const stored = {};
   for (const a of o._) {
@@ -323,32 +323,32 @@ export async function price(args) {
 // ------------------------------------------------------------------ help ---
 
 const HELP = {
-  '': `Lenticular: learn Cloudflare on a simulated planet, or put your own project on it.
+  '': `Antipode: learn Cloudflare on a simulated planet, or put your own project on it.
 
-  lenticular                        open the page, at http://localhost:4173
+  antipode                        open the page, at http://localhost:4173
 
 Learn
-  lenticular lesson                 all lessons
-  lenticular start objects          work on a lesson in your own editor, in the folder my/objects
-  lenticular check my/objects       is the goal reached? Then: next. Stuck? hint, or answer
-  lenticular find 1101              look up an error, a product, a number, a word
-  lenticular threats                what can happen to a site today, and what stops it
+  antipode lesson                 all lessons
+  antipode start objects          work on a lesson in your own editor, in the folder my/objects
+  antipode check my/objects       is the goal reached? Then: next. Stuck? hint, or answer
+  antipode find 1101              look up an error, a product, a number, a word
+  antipode threats                what can happen to a site today, and what stops it
 
 Try things out
-  lenticular new seats my/seats     a small project to play with
-  lenticular run .                  put a Worker project on the planet and see who waits, for what, and why
-  lenticular stranger .             let somebody try to get in
-  lenticular price d1.read=2B       what a month costs
+  antipode new seats my/seats     a small project to play with
+  antipode run .                  put a Worker project on the planet and see who waits, for what, and why
+  antipode stranger .             let somebody try to get in
+  antipode price d1.read=2B       what a month costs
 
-More about one of them: lenticular help run, help night, help stranger, help honest
+More about one of them: antipode help run, help night, help stranger, help honest
 Every command that shows data also takes --json.`,
-  run: `lenticular run [folder] [--say "…"]… [--night file] [--env name] [--seed file.sql] [--domain name] [--all] [--json]
+  run: `antipode run [folder] [--say "…"]… [--night file] [--env name] [--seed file.sql] [--domain name] [--all] [--json]
 
 Reads the project in a folder: wrangler.jsonc, .json or .toml, the code with its packages and TypeScript, static files, migrations or schema.sql, and Terraform files. Then it runs the code in as many cities as the visitors need, with their distances, caches, databases and limits, and says what happened. No account, no network, no cost. The same input always gives the same output.
 
 Who comes, and what goes wrong, is written in sentences. They stand in night.txt in the folder, in another file (--night), or here:
 
-  lenticular run . --say "200 people from Europe open /" --say "at 5s, D1 breaks"
+  antipode run . --say "200 people from Europe open /" --say "at 5s, D1 breaks"
 
   --say       one more sentence, as often as you like
   --night     a file with sentences instead of night.txt. A minus sign reads them from the input
@@ -361,7 +361,7 @@ Who comes, and what goes wrong, is written in sentences. They stand in night.txt
 It runs the code of the folder on your computer, like “wrangler dev”. So run your own projects, and not those of strangers. It never opens .env or .dev.vars: a secret gets an invented value.
 
 What can go wrong with it: products that the simulation does not have (it names them), and times. They are estimates from distances and rows, good for “three times slower”, and not for “212 ms”.`,
-  stranger: `lenticular stranger [folder] [--try /path]… [--form /path]… [--field "/search?q="] [--number "/tickets/{41}"] [--cookie "session=…"] [--json]
+  stranger: `antipode stranger [folder] [--try /path]… [--form /path]… [--field "/search?q="] [--number "/tickets/{41}"] [--cookie "session=…"] [--json]
 
 A simulated visitor that wants to get in. It reads the page, public lists of names, side doors under workers.dev, test versions and usual addresses, compares the answers and writes everything into a notebook. It only sees what a browser would see. It cannot leave the simulation: there is no way to point it at a real site.
 
@@ -374,7 +374,7 @@ A simulated visitor that wants to get in. It reads the page, public lists of nam
 An open door is a finding. A quiet notebook is no proof: this visitor follows a few plain rules, and has not read your code.`,
   honest: () => ['What is simplified here:', '', ...honest.flatMap(([what, how]) => [bold(what), `  ${plain(how)}`, ''])].join('\n'),
   night: () => ['A night is a text with one sentence in each line. # begins a comment.', '', ...table(SENTENCES), '', 'Times: 300 ms, 5s, 2 min, 1h. Places: cities, or Europe, Asia, Africa, Oceania, North America, South America, everywhere.'].join('\n'),
-  price: () => ['lenticular price workers.requests=10M workers.cpu=40M d1.read=2B r2.gb=500 [--json]', '', 'One month on the paid plan. Numbers may end in k, M or B. The meters:', '', ...table(Object.entries(METERS))].join('\n'),
+  price: () => ['antipode price workers.requests=10M workers.cpu=40M d1.read=2B r2.gb=500 [--json]', '', 'One month on the paid plan. Numbers may end in k, M or B. The meters:', '', ...table(Object.entries(METERS))].join('\n'),
 };
 
 export async function help(args = []) {

@@ -1,14 +1,14 @@
 {
-  "name": "lenticular",
+  "name": "@enqop/antipode",
   "version": "1.0.0",
   "description": "Learn Cloudflare by running a small observatory on a simulated planet. Real Worker code, real configuration, visible consequences.",
   "type": "module",
   "license": "MIT",
   "private": true,
   "engines": { "node": ">=22.13" },
-  "bin": { "lenticular": "bin/lenticular.mjs" },
+  "bin": { "antipode": "bin/antipode.mjs" },
   "scripts": {
-    "start": "node bin/lenticular.mjs open",
+    "start": "node bin/antipode.mjs open",
     "test": "node --test \"test/*.test.mjs\"",
     "facts": "node tools/check-facts.mjs"
   }

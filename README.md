@@ -1,6 +1,6 @@
 ![A flat map of the world in blue and white above a dark mountain with a small observatory. People open the site from cities on every continent, and through Cloudflare it takes 23 milliseconds on average.](docs/pictures/poster.webp)
 
-# Lenticular
+# Antipode
 
 **Learn Cloudflare by running a small observatory on a simulated planet.** You change real Worker code, real `wrangler.jsonc` and real Terraform. Then the planet turns, people all over the world open your site, and you see what your change did to them: who waited, for what, what it cost, and who got in who should not.
 
@@ -13,8 +13,8 @@ It begins with “what is a server?” and ends with a night when everything hap
 You need [Node.js](https://nodejs.org) 22.13 or newer. There is nothing to install and nothing to build.
 
 ```sh
-git clone https://github.com/enqop/lenticular
-cd lenticular
+git clone https://github.com/enqop/antipode
+cd antipode
 npm start          # http://localhost:4173
 ```
 
@@ -143,10 +143,10 @@ at 50s, D1 comes back
 ```
 
 ```sh
-node bin/lenticular.mjs run ../my-project         # who waited, for what, what broke, what a month like this costs
-node bin/lenticular.mjs stranger ../my-project    # somebody tries to get in
-node bin/lenticular.mjs price d1.read=40B r2.gb=500
-node bin/lenticular.mjs find 1101                 # an error, a product, a limit, a word
+node bin/antipode.mjs run ../my-project         # who waited, for what, what broke, what a month like this costs
+node bin/antipode.mjs stranger ../my-project    # somebody tries to get in
+node bin/antipode.mjs price d1.read=40B r2.gb=500
+node bin/antipode.mjs find 1101                 # an error, a product, a limit, a word
 ```
 
 It is quick, it always gives the same result, and it says what it had to leave out. It is good for comparing two designs. It is not a load test.
@@ -170,8 +170,8 @@ If you use [Claude Code](https://code.claude.com), open it in this folder and ju
 In your own project, the same comes as a plugin:
 
 ```
-/plugin marketplace add enqop/lenticular
-/plugin install lenticular@lenticular
+/plugin marketplace add enqop/antipode
+/plugin install antipode-lessons@antipode
 ```
 
 [How the mentor is made, and why](docs/mentor.md): goals instead of steps, reasons instead of commands, one good tool, and one real border in front of your account.
@@ -209,6 +209,6 @@ What that does is the lesson “The parts that never change”.
 
 Found something that is wrong, or that you did not understand? Both are bugs. [CONTRIBUTING.md](CONTRIBUTING.md) says how to change a lesson, add one, or repair a number that has changed.
 
-Lenticular is an independent project. It is not made, endorsed or checked by Cloudflare. The names of the products belong to their owners. [MIT license](LICENSE). The database is [SQLite](vendor/sqlite.LICENSE), the map is from [Natural Earth](https://www.naturalearthdata.com), and the typefaces are [Jost, Atkinson Hyperlegible Next and Atkinson Hyperlegible Mono](assets/fonts/README.md).
+Antipode is an independent project. It is not made, endorsed or checked by Cloudflare. The names of the products belong to their owners. [MIT license](LICENSE). The database is [SQLite](vendor/sqlite.LICENSE), the map is from [Natural Earth](https://www.naturalearthdata.com), the look comes from the design system [Enqop UI](https://github.com/enqop/ui), and the typefaces are [Jost, Atkinson Hyperlegible Next and Atkinson Hyperlegible Mono](assets/fonts/README.md).
 
-*A lenticular cloud stands still over a mountain while the wind goes through it. Pilots avoid them, astronomers curse them, and everybody takes a photo.*
+*The antipode is the point on exactly the other side of the planet. For this observatory in Chile it is in the south of China, 20,000 kilometers away. Light in a cable needs a tenth of a second to get there, and nobody can make it faster. Everything here is about not having to go that far.*

@@ -23,7 +23,7 @@ const list = table;
 /** Markdown from the lessons, without the marks that only a page needs. */
 export const plain = (s) => s
   .replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, '$2').replace(/\[\[([^\]]+)\]\]/g, '$1')
-  .replace(/ ?\[\^([\w.-]+)\]/g, '').replace(/\[([^\]]+)\]\(#([\w-]+)\)/g, '$1 (lenticular lesson $2)').replace(/\*\*([^*]+)\*\*/g, (_, t) => bold(t));
+  .replace(/ ?\[\^([\w.-]+)\]/g, '').replace(/\[([^\]]+)\]\(#([\w-]+)\)/g, '$1 (antipode lesson $2)').replace(/\*\*([^*]+)\*\*/g, (_, t) => bold(t));
 
 const when = (ms) => (ms < 60_000 ? `${(ms / 1000).toFixed(1)}s` : `${Math.floor(ms / 60_000)}:${String(Math.floor((ms % 60_000) / 1000)).padStart(2, '0')}`);
 export const mistake = (m) => `${m.file ? `${m.file}${m.line ? `:${m.line}` : ''}  ` : ''}${m.message}`;
@@ -97,7 +97,7 @@ export function night(r, { all = false, logs = 12 } = {}) {
   return out.join('\n');
 }
 
-export const notes = (all) => (all.length ? [bold('What to know about this result'), ...all.map((n) => `  ${n}`), '  How real is it? lenticular help honest', ''] : ['  How real is it? lenticular help honest', '']);
+export const notes = (all) => (all.length ? [bold('What to know about this result'), ...all.map((n) => `  ${n}`), '  How real is it? antipode help honest', ''] : ['  How real is it? antipode help honest', '']);
 
 export function money(b) {
   const rows = [];

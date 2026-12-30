@@ -180,7 +180,7 @@ export async function lessonPage(id) {
       } }, 'Show me the solution') : null;
       help = (met) => met && (more?.remove(), solve?.remove());
       parts.push(h('.actions',
-        h('button.btn', { class: edits ? 'hot' : '', type: 'button', onclick: () => run() }, icon('play'), s.run ?? (edits ? 'Deploy to the planet' : 'Play it again')),
+        h('button.btn', { class: edits ? 'main' : '', type: 'button', onclick: () => run() }, icon('play'), s.run ?? (edits ? 'Deploy to the planet' : 'Play it again')),
         edits ? h('button.btn.plain', { type: 'button', onclick: () => (forget(), code.replace({ ...base }, { mark: false }), run({ quick: true })) }, 'Start over') : null,
         more ?? solve), hints);
     }
@@ -295,9 +295,12 @@ function knob(k, change) {
   const scale = k.values;
   const out = h('output', show(k.value));
   const range = h('input', { type: 'range', min: String(scale ? 0 : k.min), max: String(scale ? scale.length - 1 : k.max), step: String(scale ? 1 : k.step ?? 1), value: String(scale ? scale.indexOf(k.value) : k.value), 'aria-label': k.label });
+  const fill = () => range.style.setProperty('--f', `${((range.value - range.min) / (range.max - range.min)) * 100}%`);
+  fill();
   range.addEventListener('input', () => {
     const v = scale ? scale[range.value] : Number(range.value);
     out.textContent = show(v);
+    fill();
     range.setAttribute('aria-valuetext', show(v));
     change(v);
   });

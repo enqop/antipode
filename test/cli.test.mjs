@@ -12,11 +12,11 @@ import { readFolder } from '../src/cli/folder.js';
 import { toml } from '../src/cli/toml.js';
 import { search } from '../src/cli/commands.js';
 
-const BIN = fileURLToPath(new URL('../bin/lenticular.mjs', import.meta.url));
+const BIN = fileURLToPath(new URL('../bin/antipode.mjs', import.meta.url));
 const COMET = fileURLToPath(new URL('../labs/comet', import.meta.url));
 const cli = (args, cwd) => new Promise((done) => execFile(process.execPath, [BIN, ...args], { cwd, env: { ...process.env, NO_COLOR: '1' }, maxBuffer: 1e8 }, (e, out, err) => done({ code: e?.code ?? 0, out, err })));
 async function folder(files) {
-  const at = await mkdtemp(join(tmpdir(), 'lenticular-test-'));
+  const at = await mkdtemp(join(tmpdir(), 'antipode-test-'));
   for (const [path, text] of Object.entries(files)) {
     await mkdir(dirname(join(at, path)), { recursive: true });
     await writeFile(join(at, path), text);

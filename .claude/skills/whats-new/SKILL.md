@@ -1,8 +1,8 @@
 ---
 name: whats-new
-description: Find out what has changed at Cloudflare and what it means for a project, a lesson or a number in this repository. Use it for "what is new at Cloudflare", "is this still true", "is there a better way by now", and to bring the facts of Lenticular up to date.
+description: Find out what has changed at Cloudflare and what it means for a project, a lesson or a number in this repository. Use it for "what is new at Cloudflare", "is this still true", "is there a better way by now", and to bring the facts of Antipode up to date.
 argument-hint: "[a project, a product, or nothing]"
-allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/../../../bin/lenticular.mjs" *), Read, Grep, Glob, WebFetch(domain:developers.cloudflare.com), WebFetch(domain:blog.cloudflare.com)
+allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/../../../bin/antipode.mjs" *), Read, Grep, Glob, WebFetch(domain:developers.cloudflare.com), WebFetch(domain:blog.cloudflare.com)
 ---
 
 For: $ARGUMENTS
@@ -13,7 +13,7 @@ Cloudflare publishes something almost every day. Hardly any of it matters to one
 
 - The changelog, by product: <https://developers.cloudflare.com/changelog/>. The documentation server `cloudflare-docs`, if it is connected, searches the current pages.
 - For what a project uses: its `wrangler.jsonc`, `package.json` and Terraform files. Look at the compatibility date, too. Newer dates change how things behave, and the list is at <https://developers.cloudflare.com/workers/configuration/compatibility-flags/>.
-- `node "${CLAUDE_SKILL_DIR}/../../../bin/lenticular.mjs" find <word>` says what was true on the day when the facts were last checked, which it prints.
+- `node "${CLAUDE_SKILL_DIR}/../../../bin/antipode.mjs" find <word>` says what was true on the day when the facts were last checked, which it prints.
 
 Give the date and the link for each thing. Announced, in beta, and available to everybody are three different things. So are the free plan and Enterprise.
 

@@ -1,6 +1,6 @@
 # The comet
 
-One evening, sixty seats next to the big telescope, and a whole planet that wants to look. This is the last lesson of Lenticular as a real project: small enough to read in half an hour, and finished enough to put online.
+One evening, sixty seats next to the big telescope, and a whole planet that wants to look. This is the last lesson of Antipode as a real project: small enough to read in half an hour, and finished enough to put online.
 
 ![The page: a comet over a dark mountain, and the number of seats left](../../assets/comet.png)
 
@@ -18,8 +18,8 @@ Everything here runs on Cloudflare's free plan, and first of all on your own com
 From the root of the repository:
 
 ```sh
-node bin/lenticular.mjs run labs/comet
-node bin/lenticular.mjs stranger labs/comet --form /api/book --try /office
+node bin/antipode.mjs run labs/comet
+node bin/antipode.mjs stranger labs/comet --form /api/book --try /office
 ```
 
 The first one plays the evening from [night.txt](night.txt): 120 people, a robot, and a queue that breaks in the middle of it. Change a sentence in it, or a line in `src/`, and play it again.

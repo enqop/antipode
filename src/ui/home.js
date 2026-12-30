@@ -102,7 +102,7 @@ export function poster() {
     h('.reading', h('.line', h('.seg', { role: 'group', 'aria-label': 'How visitors reach the site' }, buttons), out), hint),
     ridges(),
     h('.words', h('.wrap',
-      h('h1', 'Lenticular'),
+      h('h1', 'Antipode'),
       h('p.lead', 'Learn Cloudflare by running a small observatory on a simulated planet. You write the code. The planet shows you what it does.'),
       h('.row', h('a.btn.hot', { href: '#request' }, 'Start with the first night'), h('a.btn', { href: '#lessons' }, 'See all lessons')))));
 

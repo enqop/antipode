@@ -1,6 +1,6 @@
 # What goes wrong on Cloudflare, again and again
 
-How it looks in code, what happens then, and what to do. The word at the end is the lesson in which it can be seen. Limits and prices are in `lenticular find`, with their sources. This list says what to look for.
+How it looks in code, what happens then, and what to do. The word at the end is the lesson in which it can be seen. Limits and prices are in `antipode find`, with their sources. This list says what to look for.
 
 ## In the program
 

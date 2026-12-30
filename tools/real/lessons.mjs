@@ -30,7 +30,7 @@ for (const { id } of lessons.filter((l) => !wanted.length || wanted.includes(l.i
 if (!wanted.length || wanted.includes('playground')) for (const b of beginnings) if (b.files['wrangler.jsonc']) jobs.set(JSON.stringify(b.files), { name: `playground: ${b.id}`, files: b.files });
 
 const PACKAGES = ['pg'];
-const base = await mkdtemp(join(tmpdir(), 'lenticular-'));
+const base = await mkdtemp(join(tmpdir(), 'antipode-'));
 const queue = [...jobs.values()];
 let n = 0;
 let bad = 0;

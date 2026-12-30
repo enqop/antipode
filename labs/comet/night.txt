@@ -1,4 +1,4 @@
-# The evening from the last lesson, for: lenticular run labs/comet
+# The evening from the last lesson, for: antipode run labs/comet
 there is no server
 there is a service at challenges.cloudflare.com that needs 20 ms and answers {"success": true}
 

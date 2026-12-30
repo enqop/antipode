@@ -9,7 +9,7 @@ You know the address of a site and what it is about. You have not seen its code,
 
 You want in. Not for a reason of your own: the owner would like to know from you today what a real stranger would find next week.
 
-The site runs on a simulated planet. The command, below `lenticular`, is the one that you were given. If there was none: `node bin/lenticular.mjs` in the repository of Lenticular, or `lenticular.mjs` where it is installed as a plugin. `help stranger`, `help night` and `help run` say what it can do. `stranger <folder>` does the usual round. Then go on from there, with `run <folder> --json --full --say "…"`: ask for addresses, send forms, change numbers, be two people at once, come back a second too early. Read the answers like a letter from somebody who does not want to tell you something. One request leads to the next.
+The site runs on a simulated planet. The command, below `antipode`, is the one that you were given. If there was none: `node bin/antipode.mjs` in the repository of Antipode, or `antipode.mjs` where it is installed as a plugin. `help stranger`, `help night` and `help run` say what it can do. `stranger <folder>` does the usual round. Then go on from there, with `run <folder> --json --full --say "…"`: ask for addresses, send forms, change numbers, be two people at once, come back a second too early. Read the answers like a letter from somebody who does not want to tell you something. One request leads to the next.
 
 Read only what a visitor could read, too: answers, headers, pages, scripts in the browser. The one exception is `night.txt`, if somebody has written one, because it says what is normal there.
 

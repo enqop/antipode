@@ -2,7 +2,7 @@
 name: threat-model
 description: Write or renew THREATS.md for a project together with its owner - what is worth protecting, what can happen, what stops it and where that is tested, what is accepted. Covers attacks by programs with language models, side doors, stolen keys, packages and agents. Use it for "threat model", "security review of the whole project", "what should we protect", "are we ready for AI-driven attacks".
 argument-hint: "[the project's folder, or a part of it]"
-allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/../../../bin/lenticular.mjs" *), Read, Grep, Glob
+allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/../../../bin/antipode.mjs" *), Read, Grep, Glob
 ---
 
 Project: $ARGUMENTS
@@ -22,7 +22,7 @@ The code shows how things are protected. It does not show what is worth it. So t
 
 ## What you can find out
 
-    node "${CLAUDE_SKILL_DIR}/../../../bin/lenticular.mjs" threats
+    node "${CLAUDE_SKILL_DIR}/../../../bin/antipode.mjs" threats
 
 lists 28 things that happen to sites today, with what has changed since programs with language models do them, how one notices them, which of the eight layers stops them, and the lesson. `threats <id>` has all about one. `threats --have login,personal,agent` leaves only those that fit the project. It is a list to think with. A threat that does not fit does not belong on the page, and what is special about this project is not in the list.
 

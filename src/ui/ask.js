@@ -1,5 +1,5 @@
 // Something to say to Claude Code. In this repository a skill is called /mentor.
-// Installed as a plugin, in a project of your own, it is /lenticular:mentor.
+// Installed as a plugin, in a project of your own, it is /antipode-lessons:mentor.
 
 import { h, icon, store } from './dom.js';
 import { spoken } from '../content/skills.js';

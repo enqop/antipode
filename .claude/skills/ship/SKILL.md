@@ -3,7 +3,7 @@ name: ship
 description: Put a project on a real Cloudflare account, or change what is already there - first deployment, new version, migration, secrets, domain, Terraform plan - with the person knowing what will happen, what it costs and how to get back.
 argument-hint: "[what to put online, or what has changed]"
 disable-model-invocation: true
-allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/../../../bin/lenticular.mjs" *), Bash(npx wrangler whoami *), Bash(npx wrangler deployments list *), Bash(npx wrangler deploy --dry-run *), Read, Grep, Glob
+allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/../../../bin/antipode.mjs" *), Bash(npx wrangler whoami *), Bash(npx wrangler deployments list *), Bash(npx wrangler deploy --dry-run *), Read, Grep, Glob
 ---
 
 Ship this: $ARGUMENTS
@@ -36,7 +36,7 @@ Some things need a question of their own, also in the middle of an approved plan
 - For more than a few visitors: a part of them first (`npx wrangler versions upload`, then `versions deploy`), and then the others.
 - What you remember about commands may be old. `npx wrangler <command> --help` is not, and neither is the documentation.
 
-A finished example, with the settings, Terraform and a runbook: `${CLAUDE_SKILL_DIR}/../../../labs/comet/README.md`. The planet, to try it before: `node "${CLAUDE_SKILL_DIR}/../../../bin/lenticular.mjs" help`.
+A finished example, with the settings, Terraform and a runbook: `${CLAUDE_SKILL_DIR}/../../../labs/comet/README.md`. The planet, to try it before: `node "${CLAUDE_SKILL_DIR}/../../../bin/antipode.mjs" help`.
 
 ## Afterwards
 

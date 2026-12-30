@@ -42,7 +42,7 @@ test('every file, command, skill, agent and lesson that they name is there', asy
   const ids = new Set(lessons.map((l) => l.id));
   for (const [id, text] of Object.entries(texts)) {
     for (const [, path] of text.matchAll(/\$\{CLAUDE_SKILL_DIR\}\/([\w./-]*\w)/g)) assert.ok(await exists(join('.claude/skills', id, path)), `${id}: ${path}`);
-    for (const [, c] of text.matchAll(/\blenticular (run|stranger|new|lesson|start|check|hint|answer|next|find|price|help|open|threats|[a-z]+ing)\b/g)) assert.ok(commands[c] || ['open'].includes(c), `${id}: lenticular ${c}`);
+    for (const [, c] of text.matchAll(/\bantipode (run|stranger|new|lesson|start|check|hint|answer|next|find|price|help|open|threats|[a-z]+ing)\b/g)) assert.ok(commands[c] || ['open'].includes(c), `${id}: antipode ${c}`);
     for (const [, s] of text.matchAll(/`\/([a-z-]+)`/g)) assert.ok(made.includes(s), `${id}: /${s}`);
     for (const [, a] of text.matchAll(/the agent `([\w-]+)`/g)) assert.ok(agents.includes(a), `${id}: ${a}`);
     assert.ok(!/\b(NEVER|ALWAYS|MUST|IMPORTANT)\b/.test(text), `${id}: say why, and do not shout`);
@@ -60,14 +60,14 @@ test('every lesson ends with something to say, to a skill that exists', async ()
     const { ask } = (await loadLesson(id)).ends;
     assert.ok(made.includes(/^\/([a-z-]+) \S/.exec(ask)?.[1]), `${id}: ${ask}`);
   }
-  assert.equal(spoken('/mentor Why?', true), '/lenticular:mentor Why?');
+  assert.equal(spoken('/mentor Why?', true), '/antipode-lessons:mentor Why?');
 });
 
 test('the plugin has everything', async () => {
   const plugin = JSON.parse(await read('.claude-plugin/plugin.json'));
   const market = JSON.parse(await read('.claude-plugin/marketplace.json'));
   const pack = JSON.parse(await read('package.json'));
-  assert.deepEqual([plugin.name, plugin.version, market.plugins[0].name], [pack.name, pack.version, pack.name]);
+  assert.deepEqual([plugin.version, market.plugins[0].name], [pack.version, plugin.name]);
   assert.deepEqual(plugin.agents.map((a) => a.replace(/^.*\/|\.md$/g, '')).sort(), [...agents].sort());
   for (const p of [...plugin.agents, ...plugin.skills]) assert.ok(await exists(p), p);
   const { permissions } = JSON.parse(await read('.claude/settings.json'));

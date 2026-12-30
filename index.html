@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lenticular</title>
+<title>Antipode</title>
 <meta name="description" content="Learn Cloudflare by running a small observatory on a simulated planet. You write real Worker code and real configuration, and see what it does to the world.">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/system.css">
 <link rel="stylesheet" href="css/site.css">
 <script>
   try {
-    const t = localStorage.getItem('lenticular.theme');
+    const t = localStorage.getItem('antipode.theme');
     if (t && !document.documentElement.dataset.theme) document.documentElement.dataset.theme = t;
   } catch {}
 </script>
@@ -20,7 +21,7 @@
 <header class="top" id="top"></header>
 <main id="main" tabindex="-1"></main>
 <footer class="foot" id="foot"></footer>
-<noscript><p style="padding:2rem">Lenticular simulates a planet in your browser, and that needs JavaScript.</p></noscript>
+<noscript><p style="padding:2rem">Antipode simulates a planet in your browser, and that needs JavaScript.</p></noscript>
 <script type="module" src="src/ui/main.js"></script>
 </body>
 </html>

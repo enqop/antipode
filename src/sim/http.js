@@ -24,7 +24,7 @@ class Stream extends ReadableStream {
 
 /** An error knows where it happened. Of that, keep what is in the Worker's own files. */
 export const tidy = (s) => (!/\n\s+at |\\n\s+at /.test(s) ? s : s.replace(/(\\n|\n)\s+at (?:async )?(?:([\w.$<> ]+?) \()?([^\s()"\\]+)[^\n"\\]*/g, (_, line, name, where) => {
-  const own = /lenticular-\d+\/([^\s)]+)/.exec(where)?.[1];
+  const own = /antipode-\d+\/([^\s)]+)/.exec(where)?.[1];
   return own ? `${line}    at ${name ? `${name} (${own})` : own}` : '';
 }));
 

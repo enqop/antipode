@@ -114,7 +114,7 @@ export async function playgroundPage(at) {
     h('.lesson',
       h('.left',
         desk,
-        h('.actions', h('button.btn.hot', { type: 'button', onclick: run }, icon('play'), 'Run'), more, window === window.top ? h('button.btn.plain.small', { type: 'button', onclick: share }, 'Share') : null),
+        h('.actions', h('button.btn.main', { type: 'button', onclick: run }, icon('play'), 'Run'), more, window === window.top ? h('button.btn.plain.small', { type: 'button', onclick: share }, 'Share') : null),
         link, status,
         h('details.say', { open: innerWidth > 1000 }, h('summary', 'What can happen in a night'),
           h('p.quiet', `Every line of ${NIGHT} is one sentence. Press one to add it.`),

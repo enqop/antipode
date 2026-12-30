@@ -7,7 +7,7 @@ import { tips } from './tips.js';
 
 const main = document.getElementById('main');
 const PAGES = {
-  home: ['Lenticular', homePage],
+  home: ['Antipode', homePage],
   lessons: ['Lessons', lessonsPage],
   atlas: ['Atlas', async () => (await import('./atlas.js')).atlasPage()],
   errors: ['Errors', async () => (await import('./errors.js')).errorsPage()],
@@ -31,7 +31,7 @@ function top() {
     const t = theme() === 'dark' ? 'light' : 'dark';
     document.documentElement.dataset.theme = t;
     try {
-      localStorage.setItem('lenticular.theme', t);
+      localStorage.setItem('antipode.theme', t);
     } catch {
       // Then only for now.
     }
@@ -41,11 +41,11 @@ function top() {
   paint();
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', paint);
   document.getElementById('top').replaceChildren(h('.wrap.wide',
-    h('a.brand', { href: '#home' }, 'Lenticular'),
+    h('a.brand', { href: '#home' }, h('img', { src: 'assets/icon.svg', alt: '', width: 30, height: 30 }), 'Antipode'),
     h('nav', { 'aria-label': 'Main' }, MENU.map((id) => h('a', { href: `#${id}`, 'data-id': id }, PAGES[id][0]))),
     button));
   document.getElementById('foot').replaceChildren(h('.wrap.wide',
-    h('p', 'Lenticular is an independent project. It is not made or endorsed by Cloudflare.'),
+    h('p', 'Antipode is an independent project. It is not made or endorsed by Cloudflare.'),
     h('p', h('a', { href: '#facts' }, 'Where the numbers come from'))));
 }
 
@@ -63,7 +63,7 @@ async function show() {
     el = h('.wrap', h('.idle', h('div', h('p', 'This page could not be opened.'), h('p.small', e.message), h('p', h('a', { href: '#lessons' }, 'Back to the lessons')))));
   }
   if (mine !== turn) return;
-  document.title = page && id !== 'home' ? `${page[0]} · Lenticular` : 'Lenticular';
+  document.title = page && id !== 'home' ? `${page[0]} · Antipode` : 'Antipode';
   main.replaceChildren(el);
   for (const a of document.querySelectorAll('.top nav a')) {
     if (a.dataset.id === (page?.[2] ?? id)) a.setAttribute('aria-current', 'page');

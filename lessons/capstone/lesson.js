@@ -186,7 +186,7 @@ Inés wants a page about it. It should help the people who will work here in fiv
     real: {
       title: 'Build it for real',
       say: 'The whole evening is in this repository as a real project, with tests, with settings in Terraform, and without the mistake. It runs on the free plan, and first of all on your own computer.',
-      files: [['terminal', 'git clone https://github.com/enqop/lenticular\ncd lenticular/labs/comet\nnpm install\nnpm test          # sells the last seat, again and again\nnpx wrangler dev  # http://localhost:8787\n\n# When you are ready, and only then:\nnpx wrangler deploy']],
+      files: [['terminal', 'git clone https://github.com/enqop/antipode\ncd antipode/labs/comet\nnpm install\nnpm test          # sells the last seat, again and again\nnpx wrangler dev  # http://localhost:8787\n\n# When you are ready, and only then:\nnpx wrangler deploy']],
       after: 'Then change something. Give it a waiting list. Send a reminder an hour before. You know where to look.',
     },
     connects: 'There is no next lesson. There is a [playground](#playground) in which you can build your own night, an [atlas](#atlas) with everything that we have not visited, and a [collection of errors](#errors) for the day on which something breaks.',

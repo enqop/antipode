@@ -6,7 +6,7 @@ const [name, ...args] = process.argv.slice(2);
 if (!name || name === 'open') {
   const { serve } = await import('../src/cli/serve.js');
   const { url } = await serve();
-  console.log(`Lenticular is open: ${url}${args[0] ? `/#${args[0].replace(/^#/, '')}` : ''}`);
+  console.log(`Antipode is open: ${url}${args[0] ? `/#${args[0].replace(/^#/, '')}` : ''}`);
 } else if (['-h', '--help'].includes(name) || args.includes('--help')) {
   await help([name.replace(/^-+(h|help)$/, '')]);
 } else if (commands[name]) {

@@ -1,8 +1,8 @@
 ---
 name: new-lesson
-description: Make a new interactive lesson for Lenticular, or change one - about a Cloudflare product, a mistake, or an incident that really happened to somebody's team. Use it when a person wants to teach something with the simulator, or to contribute a lesson.
+description: Make a new interactive lesson for Antipode, or change one - about a Cloudflare product, a mistake, or an incident that really happened to somebody's team. Use it when a person wants to teach something with the simulator, or to contribute a lesson.
 argument-hint: "[what it should teach, or what happened]"
-allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/../../../bin/lenticular.mjs" *), Bash(node tools/try.mjs *), Bash(node --test *), Read, Grep, Glob
+allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/../../../bin/antipode.mjs" *), Bash(node tools/try.mjs *), Bash(node --test *), Read, Grep, Glob
 ---
 
 A lesson about: $ARGUMENTS

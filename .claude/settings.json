@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "permissions": {
     "allow": [
-      "Bash(node bin/lenticular.mjs *)",
+      "Bash(node bin/antipode.mjs *)",
       "Bash(node tools/try.mjs *)",
       "Bash(node tools/check-facts.mjs *)",
       "Bash(node --test *)",

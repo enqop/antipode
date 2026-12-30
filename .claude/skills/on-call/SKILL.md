@@ -2,7 +2,7 @@
 name: on-call
 description: Help when a site on Cloudflare is broken, slow or under attack right now, or practise such a night with an invented incident on the simulator. Use it for error pages and codes (1101, 1102, 522, 525, too many redirects), sudden traffic, a leaked token, "the site is down", "why is it slow in Asia", and for "let us practise an incident".
 argument-hint: "[what you see, or: practise]"
-allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/../../../bin/lenticular.mjs" *), Read, Grep, Glob
+allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/../../../bin/antipode.mjs" *), Read, Grep, Glob
 ---
 
 What they say: $ARGUMENTS
@@ -20,7 +20,7 @@ Somebody is standing in the kitchen in the middle of the night with a laptop. Sh
 - Everything that changes the real account needs a yes from them, for this one thing. A wrong move at night is the second incident. Reading is always fine.
 - If somebody has got in, the order is different: close, look for the second door that they have made, put back what is ours, tell people. The lesson `inside` explains why, and an old version can bring an old key back.
 
-Where to look: `lenticular find 522` (below) knows the errors that people meet, what they mean, where to look, and what never helps. For the other ones, the documentation. `npx wrangler tail --status error`, `npx wrangler deployments list`, <https://www.cloudflarestatus.com>, `https://their-site/cdn-cgi/trace`, the headers `cf-ray`, `cf-cache-status` and `server-timing`.
+Where to look: `antipode find 522` (below) knows the errors that people meet, what they mean, where to look, and what never helps. For the other ones, the documentation. `npx wrangler tail --status error`, `npx wrangler deployments list`, <https://www.cloudflarestatus.com>, `https://their-site/cdn-cgi/trace`, the headers `cf-ray`, `cf-cache-status` and `server-timing`.
 
 If you can make it happen on the planet, you have understood it. And there you can try the repair before it goes to the real one.
 
@@ -28,7 +28,7 @@ If you can make it happen on the planet, you have understood it. And there you c
 
 You play the world: the graphs, the logs, the colleagues, a customer who writes in capitals. They play the one who is awake. It is only useful if the cause is real and stays hidden until they find it. So make it with the planet, and do not invent the numbers:
 
-1. Choose something that could happen to them, a little above what they can do. Their own project is best, a copy of it. Otherwise `labs/comet`, or something from `lenticular new`.
+1. Choose something that could happen to them, a little above what they can do. Their own project is best, a copy of it. Otherwise `labs/comet`, or something from `antipode new`.
 2. Write the night into a temporary file, with the thing that breaks in it, run it with `--json`, and keep what really happened to yourself.
 3. Show only what somebody would see at this minute, and only what they ask for. A dashboard does not explain anything.
 4. When they do something, do it to the copy, run it again, and show what the world looks like now. Also if it makes things worse.
@@ -38,6 +38,6 @@ Afterwards: at which minute was the first sign visible, and when did they see it
 
 ## The planet
 
-    node "${CLAUDE_SKILL_DIR}/../../../bin/lenticular.mjs" help
+    node "${CLAUDE_SKILL_DIR}/../../../bin/antipode.mjs" help
 
-Called `lenticular` here. `help night` shows what can break: the server, the tunnel, D1, KV, R2, the queues, the model, another company.
+Called `antipode` here. `help night` shows what can break: the server, the tunnel, D1, KV, R2, the queues, the model, another company.

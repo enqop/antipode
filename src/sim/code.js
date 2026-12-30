@@ -219,7 +219,7 @@ function bind(clause, object) {
 // ---------------------------------------------------------------- loading ---
 
 const isNode = typeof process !== 'undefined' && Boolean(process.versions?.node);
-const shelf = (globalThis.__lenticular ??= []);
+const shelf = (globalThis.__antipode ??= []);
 
 function moduleUrl(code) {
   if (isNode) return 'data:text/javascript;base64,' + Buffer.from(code).toString('base64');
@@ -242,7 +242,7 @@ export class CodeError extends Error {
  */
 export async function load(files, main, globals, modules) {
   const id = shelf.push({ ...globals, modules }) - 1;
-  const here = `globalThis.__lenticular[${id}]`;
+  const here = `globalThis.__antipode[${id}]`;
   const names = Object.keys(globals).join(', ');
   const urls = new Map();
 
@@ -261,7 +261,7 @@ export async function load(files, main, globals, modules) {
       if (/\.m?js$/.test(path)) {
         const wrong = mistakes(src);
         if (wrong) throw new CodeError(wrong.text, path, wrong.line);
-        code = `const { ${names} } = ${here}; ${prepare(src, link(path))}\n//# sourceURL=lenticular-${id}/${path}`;
+        code = `const { ${names} } = ${here}; ${prepare(src, link(path))}\n//# sourceURL=antipode-${id}/${path}`;
       } else {
         code = `export default ${/\.json$/.test(path) ? src : JSON.stringify(src)}`;
       }
@@ -295,7 +295,7 @@ function resolve(from, name) {
 export function whereIn(e, file) {
   const stack = String(e?.stack ?? '');
   for (const line of stack.split('\n')) {
-    const m = /lenticular-\d+\/([^\s:)]+):(\d+)(?::\d+)?/.exec(line);
+    const m = /antipode-\d+\/([^\s:)]+):(\d+)(?::\d+)?/.exec(line);
     if (m && (!file || m[1] === file)) return Number(m[2]);
   }
   return undefined;

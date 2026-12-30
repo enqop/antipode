@@ -2,7 +2,7 @@
 name: break-it
 description: Find out how a Cloudflare project, a rule, a query or a design breaks, before its users or a stranger do - wrong data, two people with the same seat, open side doors, outages, bills. Every finding comes with something that proves it. Use it for "what could go wrong", "is this safe", "find the bug before I ship", "can somebody get around this rule".
 argument-hint: "[what to break: a folder, a file, a rule, an idea]"
-allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/../../../bin/lenticular.mjs" *), Read, Grep, Glob
+allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/../../../bin/antipode.mjs" *), Read, Grep, Glob
 ---
 
 Break this: $ARGUMENTS
@@ -34,11 +34,11 @@ What the usual mistakes look like in code: `${CLAUDE_SKILL_DIR}/../architect/tra
 
 ## The planet
 
-    node "${CLAUDE_SKILL_DIR}/../../../bin/lenticular.mjs" help
+    node "${CLAUDE_SKILL_DIR}/../../../bin/antipode.mjs" help
 
-Called `lenticular` here. `run <folder> --say "…"` plays an evening with exactly the people and the outages that you describe. Compare: `--say "8s to 9s, 50 people from everywhere post {\"seat\": 7} to /book"`. With `--json --full`, you see every visit, every question to the database, every log line. `stranger <folder>` sends a visitor that looks for side doors, foreign numbers and open searches; give it addresses with `--form`, `--field`, `--number`, `--cookie`. Its quiet notebook proves nothing: it has not read the code. You have.
+Called `antipode` here. `run <folder> --say "…"` plays an evening with exactly the people and the outages that you describe. Compare: `--say "8s to 9s, 50 people from everywhere post {\"seat\": 7} to /book"`. With `--json --full`, you see every visit, every question to the database, every log line. `stranger <folder>` sends a visitor that looks for side doors, foreign numbers and open searches; give it addresses with `--form`, `--field`, `--number`, `--cookie`. Its quiet notebook proves nothing: it has not read the code. You have.
 
-The simulated Durable Objects, queues, D1 and KV behave like the real ones in what they promise: one at a time, at least once, a minute late. What is different is in `lenticular help honest`.
+The simulated Durable Objects, queues, D1 and KV behave like the real ones in what they promise: one at a time, at least once, a minute late. What is different is in `antipode help honest`.
 
 ## Where it stops
 

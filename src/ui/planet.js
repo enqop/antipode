@@ -43,8 +43,12 @@ export class PlanetMap {
   }
 
   colors() {
-    const s = getComputedStyle(this.canvas);
-    const v = (n) => s.getPropertyValue(n).trim();
+    // A color can be one thing by day and another by night. The browser picks when it is somebody's color, so it is ours for a moment.
+    const { style } = this.canvas;
+    const v = (n) => {
+      style.color = `var(${n})`;
+      return getComputedStyle(this.canvas).color;
+    };
     return (this.c = {
       sea: v('--map-sea'), land: v('--map-land'), night: v('--map-night'), rim: v('--map-rim'), plate: v('--map-plate'), plate2: v('--map-plate-2'),
       far: v('--far'), near: v('--near'), code: v('--code'), ink: v('--ink'), paper: v('--card'), dot: v('--map-dot'), label: v('--map-label'), halo: v('--map-sea'), good: v('--good'),

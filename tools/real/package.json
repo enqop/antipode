@@ -1,5 +1,5 @@
 {
-  "name": "lenticular-real",
+  "name": "antipode-real",
   "description": "Only for tools/real/compare.mjs: the same small programs on Cloudflare's own runtime.",
   "private": true,
   "type": "module",

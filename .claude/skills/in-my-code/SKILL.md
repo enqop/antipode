@@ -2,7 +2,7 @@
 name: in-my-code
 description: Find in somebody's own project what they have just learned about Cloudflare - state shared between requests, waiting in line, full table scans, missing time limits, public doors - and show what it does there, with numbers. Use it when a person asks to apply a lesson or an idea to their own code, or asks "do we do this?", "where do we have this?", "what could we learn from this project?".
 argument-hint: "[what to look for, or nothing]"
-allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/../../../bin/lenticular.mjs" *), Read, Grep, Glob
+allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/../../../bin/antipode.mjs" *), Read, Grep, Glob
 ---
 
 Look for: $ARGUMENTS
@@ -23,7 +23,7 @@ If there is nothing to find, that is a good answer. Say what you have looked at.
 
 ## The planet
 
-    node "${CLAUDE_SKILL_DIR}/../../../bin/lenticular.mjs" run . --say "10 people from Sydney open /orders"
+    node "${CLAUDE_SKILL_DIR}/../../../bin/antipode.mjs" run . --say "10 people from Sydney open /orders"
 
 It takes the project as it is: `wrangler.jsonc`, `.json` or `.toml`, TypeScript, packages, migrations, static files, Terraform. It runs their code on this computer, like `wrangler dev`, and nothing leaves it. It never opens `.env` or `.dev.vars`, and says at the end what it had to invent. The waterfall of a visit shows where the time goes, and `--json` has every question to the database with the rows it has read. `--seed file.sql` fills the tables; without rows, every query is fast. `help run` and `help night` have the rest.
 

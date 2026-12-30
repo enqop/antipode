@@ -1,6 +1,6 @@
 # How honest is it?
 
-A simulator that is wrong teaches wrong things, and it does so with nice pictures. This page says what is real here, what is calculated, and what is invented. The short version is on the page itself, under [Facts](../src/content/honest.js), and `lenticular help honest` prints it.
+A simulator that is wrong teaches wrong things, and it does so with nice pictures. This page says what is real here, what is calculated, and what is invented. The short version is on the page itself, under [Facts](../src/content/honest.js), and `antipode help honest` prints it.
 
 ## What is the real thing
 
@@ -95,6 +95,6 @@ One month, on the paid plan, with what is included. No taxes, no contracts. If a
 
 ## In your own project
 
-`lenticular run` says at the end what it had to leave out or invent: bindings that it does not know, secrets, other companies that your code calls. Read that part. The numbers are good for comparing: before and after, one design and the other. They are not a load test. If a number matters, measure it on Cloudflare. A Worker that measures itself is made in ten minutes.
+`antipode run` says at the end what it had to leave out or invent: bindings that it does not know, secrets, other companies that your code calls. Read that part. The numbers are good for comparing: before and after, one design and the other. They are not a load test. If a number matters, measure it on Cloudflare. A Worker that measures itself is made in ten minutes.
 
 If you find something that behaves differently and is not on this page, that is a bug, and we would like to know.

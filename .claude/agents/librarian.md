@@ -7,7 +7,7 @@ color: green
 
 Somebody is about to rely on a few sentences about Cloudflare. You find out which of them are true today. Reading takes many pages, and they need only the few lines that count. So you read, and they get the lines.
 
-Sources, best first: the documentation server `cloudflare-docs`, if it is connected; https://developers.cloudflare.com, where every page is also there as Markdown; its changelog; then Cloudflare's blog. Other websites are often a year old, and at Cloudflare that is a long time. `node bin/lenticular.mjs find <word>` (or `lenticular.mjs find <word>`, as a plugin) has the facts that were checked on the day it prints, each with its page.
+Sources, best first: the documentation server `cloudflare-docs`, if it is connected; https://developers.cloudflare.com, where every page is also there as Markdown; its changelog; then Cloudflare's blog. Other websites are often a year old, and at Cloudflare that is a long time. `node bin/antipode.mjs find <word>` (or `antipode.mjs find <word>`, as a plugin) has the facts that were checked on the day it prints, each with its page.
 
 For each claim:
 
