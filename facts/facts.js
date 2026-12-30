@@ -133,6 +133,14 @@ export const facts = {
   'ct.custom': { v: true, say: 'Every custom domain of a Worker gets a certificate for exactly this name. The name can then be read in public lists.', page: 'workers/configuration/routing/custom-domains', q: 'Because this certificate is issued for the exact attached hostname, that hostname can appear in public Certificate Transparency (CT) logs even if your zone already has a wildcard certificate' },
   'ct.alerts': { v: true, say: 'Cloudflare can send you a mail when a new certificate is made for your domain. You have to switch it on.', page: 'ssl/edge-certificates/additional-options/certificate-transparency-monitoring', q: 'Alerts are turned off by default.' },
 
+  'dev.previews': { v: true, say: 'Switching off the address under workers.dev does not switch off the addresses of test versions.', page: 'workers/configuration/routing/workers-dev', q: 'Disabling your `workers.dev` route does not disable [Version URLs]' },
+  'dev.public': { v: true, say: 'The address of a preview is open to everybody, unless you put Access in front of it.', page: 'workers/previews', q: 'Preview URLs are public by default.' },
+  'dev.access': { v: true, say: 'One application in Access can stand in front of all previews of all your Workers.', page: 'workers/configuration/cloudflare-access', q: 'To protect only preview deployments for every Worker, create a self-hosted Access application with an `all_preview_workers` destination' },
+  'dev.version': { v: true, say: 'An uploaded version with an address of its own works with your real data. For pull requests, use previews. They have their own data.', page: 'workers/versions-and-deployments/version-urls', q: 'A Version URL runs one uploaded version against your production resources' },
+  'dev.block': { v: true, say: 'A preview does not take over the settings of the live version. What it may use stands in a block of its own, "previews".', page: 'workers/previews/configuration', q: 'Previews do not inherit production settings.' },
+
+  'origin.shared': { v: true, say: 'All customers of Cloudflare share the same addresses. A server that lets only these in does not know whose rules a visitor has passed.', page: 'reference-architecture/architectures/identity-gated-edge', q: 'Allowlisting them does not identify your deployment.' },
+
   // --------------------------------------------------------------- cache ---
   'cache.ttl.200': { v: 7200, say: 'If the server says nothing, a file that can be cached is kept for 2 hours.', page: 'cache/concepts/default-cache-behavior', file: 'partials/cache/edge-ttl.mdx', q: '| 200, 206, 301 | 120m |' },
   'cache.ttl.302': { v: 1200, say: 'Temporary redirects are kept for 20 minutes.', page: 'cache/concepts/default-cache-behavior', file: 'partials/cache/edge-ttl.mdx', q: '| 302, 303 | 20m |' },

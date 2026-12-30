@@ -1,0 +1,14 @@
+{
+  "name": "comet",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "routes": [{ "pattern": "quieto.example", "custom_domain": true }],
+
+  // For testing, until the domain is ready.
+  "workers_dev": true,
+
+  // Every pull request gets an address, so that Inés can look at it.
+  "preview_urls": true,
+
+  "d1_databases": [{ "binding": "DB", "database_name": "quieto" }]
+}

@@ -111,6 +111,7 @@ export async function lessonPage(id) {
 
     if (s.guess) {
       const why = h('.why', { hidden: true });
+      const skip = h('button.btn.plain.small', { type: 'button', onclick: () => run() }, 'Show me without guessing');
       const options = s.guess.options.map((o, n) => h('button.option', { type: 'button', 'aria-pressed': 'false', onclick: () => {
         const g = { ...progress.of(id).guess, [i]: n };
         progress.save(id, { guess: g });
@@ -122,9 +123,10 @@ export async function lessonPage(id) {
         const chosen = options.findIndex((b) => b.getAttribute('aria-pressed') === 'true');
         options.forEach((b, k) => (b.classList.toggle('right', k === r.right), b.classList.toggle('wrong', k === chosen && k !== r.right)));
         why.hidden = false;
+        skip.hidden = true;
         why.innerHTML = `<p><strong>${chosen < 0 ? '' : chosen === r.right ? 'Yes. ' : 'Not quite. '}</strong>${inline(r.why ?? '')}</p>`;
       };
-      parts.push(h('fieldset.guess', h('legend', s.guess.ask), options, why, h('button.btn.plain.small', { type: 'button', onclick: () => run() }, 'Show me without guessing')));
+      parts.push(h('fieldset.guess', h('legend', s.guess.ask), options, why, skip));
     }
 
     if (s.choose) parts.push(choice(s.choose));

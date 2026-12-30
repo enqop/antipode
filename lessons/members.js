@@ -38,3 +38,10 @@ ${MEMBERS.slice(0, n).map((m) => `  ('${m.email}', '${m.name}', '${m.salt}', '${
 CREATE TABLE sessions (id TEXT PRIMARY KEY, email TEXT, name TEXT, role TEXT);
 INSERT INTO sessions VALUES ('s-ines-51c2', 'ines@quieto.example', 'Inés', 'staff'), ('s-lucia-7f3e', 'lucia@quieto.example', 'Lucía', 'staff');
 ${more}`;
+
+const NIGHTS = ['2027-01-04', '2027-01-05', '2027-01-08', '2027-01-09'];
+/** What they have booked. All of it lies in the future. */
+export const bookings = (who = MEMBERS) => `
+CREATE TABLE bookings (id INTEGER PRIMARY KEY, email TEXT, night TEXT, seats INTEGER);
+INSERT INTO bookings (email, night, seats) VALUES
+${who.map((m, i) => `  ('${m.email}', '${NIGHTS[i % 4]}', ${1 + (i % 3)})`).join(',\n')};`;

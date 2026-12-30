@@ -144,7 +144,7 @@ What helps is doing the same work. If nobody has this address, stir the password
         ["import { fits, scramble } from './passwords.js';", "import { fits, scramble } from './passwords.js';\n\n// A lock without a key. Trying it takes as long as trying a real one.\nconst NOBODY = { salt: '00'.repeat(16), hash: '00'.repeat(32) };"],
         ["  if (!member) return new Response('This address and this password do not fit together.', { status: 401 });\n  if (!(await fits(password, member)))", '  const right = await fits(password, member ?? NOBODY);\n  if (!member || !right)'],
       ] },
-      because: 'And now the price. Every knock costs you 40 ms of [[processor time]], also the ones that lead nowhere. Whoever sends a million of them makes you work for eleven hours. That is why a login needs a [[rate limit]], too. On the free plan, 40 ms are more than one request may use [^workers.free.cpu].',
+      because: 'And now the price. Every knock costs you 40 ms of [[cpu time|processor time]], also the ones that lead nowhere. Whoever sends a million of them makes you work for eleven hours. That is why a login needs a [[rate limit]], too. On the free plan, 40 ms are more than one request may use [^workers.free.cpu].',
       views: ['notebook', 'journey', 'answers'],
       scene: () => ({ resources, stranger: { plan: async (s, world) => { await s.baseline(); world.found = await s.tell(LIST, knock(s), { by: ['clock'] }); } }, people: [carla(30_000)], collect: (w) => ({ found: w.found.found }) }),
       read: (r) => [['Nobody', ms(r.stranger.clock.zero)], ['The slowest answer', ms(Math.max(...r.stranger.clock.times.map((t) => t.ms)))], ['It knows now', r.extra.found.length ? `${r.extra.found.length} members` : 'nothing']],

@@ -1,11 +1,8 @@
 import { count, Response } from '../kit.js';
-import { MEMBERS } from '../members.js';
+import { bookings } from '../members.js';
 
 const HOST = 'tickets.quieto.example';
-const NIGHTS = ['2027-01-04', '2027-01-05', '2027-01-08', '2027-01-09'];
-const resources = {
-  d1: { quieto: { location: 'wnam', schema: `CREATE TABLE bookings (email TEXT, night TEXT, seats INTEGER);\nINSERT INTO bookings VALUES ${MEMBERS.map((m, i) => `('${m.email}', '${NIGHTS[i % 4]}', ${1 + (i % 3)})`).join(', ')};` } },
-};
+const resources = { d1: { quieto: { location: 'wnam', schema: bookings() } } };
 const page = (type, text) => new Response(text, { headers: { 'content-type': type } });
 /** The old website on the mountain. Its script knows more than the page says. */
 const site = {
@@ -130,13 +127,13 @@ Begin with the first two. The stranger does not only want to take things. Someti
       sort: {
         bins: [['take', 'It wants to take this away'], ['change', 'It wants to change this'], ['use', 'It wants to use this, and you pay'], ['none', 'Nothing to get']],
         items: [
-          { say: 'The addresses of 2,400 members', best: 'take', why: { change: 'It could. But a list of people who love telescopes and answer letters from you is worth more as it is.', use: 'It will: to write to them in your name. But first it has to take the list away.', none: 'Every name is somebody who trusts a letter from Quieto.' } },
-          { say: 'The page that says if the sky is clear tonight', best: 'none', also: { change: 'True, somebody could write “closed” on it. Think about that one, too.' }, why: { take: 'It is for everybody. Please take it.', use: 'It comes from the cache. That costs you nothing.' } },
-          { say: 'The box where visitors can ask the language model something', best: 'use', why: { take: 'There is nothing in it. But each answer costs money.', change: 'Not the box. But what goes into it is worth a lesson of its own.', none: 'It is a language model that somebody else pays for. There are lists of such boxes.' } },
-          { say: 'The button that opens the roof', best: 'change', why: { take: 'A roof is hard to carry.', use: 'Nobody else needs your roof.', none: 'Rain on a mirror of two metres. Somebody could ask money for not doing that.' } },
-          { say: 'The passwords of the members', best: 'take', why: { change: 'It would rather have them the way they are.', use: 'Yes, but somewhere else: at the bank and the post office of the same people.', none: 'Many people use one password for everything. So these are keys to other houses.' } },
-          { say: 'Your good name as somebody who sends mail', best: 'use', why: { take: 'It wants to borrow it. A letter from quieto.example lands in the inbox, a letter from nowhere does not.', change: 'It will be changed afterwards, but that is not what it wants.', none: 'Mail from a domain with a good name gets through. That is worth money.' } },
-          { say: 'The key to your Cloudflare account', best: 'change', also: { take: 'Yes. And with it, everything else.', use: 'That, too. Other people’s programs, on your bill.' }, why: { none: 'It opens every other thing on this list.' } },
+          { say: 'The addresses of 2,400 members', best: 'take', why: { take: 'A list of people who love telescopes and open every letter from you. It can be sold, and it can be used.', change: 'It could. But a list of people who love telescopes and answer letters from you is worth more as it is.', use: 'It will: to write to them in your name. But first it has to take the list away.', none: 'Every name is somebody who trusts a letter from Quieto.' } },
+          { say: 'The page that says if the sky is clear tonight', best: 'none', also: { change: 'True, somebody could write “closed” on it. Think about that one, too.' }, why: { none: 'It is for everybody. The most you can lose is a little pride.', take: 'It is for everybody. Please take it.', use: 'It comes from the cache. That costs you nothing.' } },
+          { say: 'The box where visitors can ask the language model something', best: 'use', why: { use: 'It is a language model that somebody else pays for. Programs look for such boxes. So: a limit, and a budget.', take: 'There is nothing in it. But each answer costs money.', change: 'Not the box. But what goes into it is worth a lesson of its own.', none: 'It is a language model that somebody else pays for. There are lists of such boxes.' } },
+          { say: 'The button that opens the roof', best: 'change', why: { change: 'Rain on a mirror of two metres. Somebody could ask for money, for not pressing it.', take: 'A roof is hard to carry.', use: 'Nobody else needs your roof.', none: 'Rain on a mirror of two metres. Somebody could ask money for not doing that.' } },
+          { say: 'The passwords of the members', best: 'take', why: { take: 'Not because of Quieto. Many people have one password for everything, so these are keys to other houses.', change: 'It would rather have them the way they are.', use: 'Yes, but somewhere else: at the bank and the post office of the same people.', none: 'Many people use one password for everything. So these are keys to other houses.' } },
+          { say: 'Your good name as somebody who sends mail', best: 'use', why: { use: 'Mail from a domain with a good name gets through. When the stranger has used it for a week, yours does not any more.', take: 'It wants to borrow it. A letter from quieto.example lands in the inbox, a letter from nowhere does not.', change: 'It will be changed afterwards, but that is not what it wants.', none: 'Mail from a domain with a good name gets through. That is worth money.' } },
+          { say: 'The key to your Cloudflare account', best: 'change', also: { take: 'Yes. And with it, everything else.', use: 'That, too. Other people’s programs, on your bill.' }, why: { change: 'With it, your address can lead anywhere. It opens every other thing on this list.', none: 'It opens every other thing on this list.' } },
         ],
       },
     },
@@ -149,13 +146,13 @@ Three things decide. How easy is it for them? How bad would it be? And how much 
       sort: {
         bins: [['today', 'Today'], ['month', 'This month'], ['live', 'We live with it']],
         items: [
-          { say: 'An old test page with real bookings, open to everybody', best: 'today', why: { month: 'The stranger came after a minute and a half. A month is long.', live: 'This is the easiest thing for them, the worst for you, and ten minutes of work.' } },
-          { say: 'The firewall of Cloudflare only writes attacks down. It does not stop them yet.', best: 'today', also: { month: 'If you first have to look which honest visitors it would stop, take the time. But put the date into the calendar.' }, why: { live: 'A camera that films the burglar is not a lock.' } },
-          { say: 'Members log in with a password only', best: 'month', why: { today: 'A second step has to be built well, and explained to 2,400 people. Do not rush it.', live: 'Of all logins that work, 41 in a hundred use a password that has already been stolen somewhere.' } },
-          { say: 'Nobody has ever tried to bring back a backup', best: 'month', why: { today: 'It takes an afternoon and a calm head. Soon, but not at midnight.', live: 'Then you do not have a backup. You have a hope.' } },
-          { say: 'A secret service with a lot of time wants to know who looks at Saturn', best: 'live', why: { today: 'Against them you would need people, money and years. For what?', month: 'The things you do against the others will annoy them, too. That is enough.' } },
-          { say: 'Somebody makes a copy of your website, with photos and all', best: 'live', why: { today: 'What everybody may see, everybody can copy.', month: 'You cannot prevent it. If it pretends to be you and collects passwords, report it.' } },
-          { say: 'Lucía, Tomás and Inés share one login for the dashboard', best: 'today', why: { month: 'New accounts for three people take ten minutes, and are free.', live: 'When something happens, you want to know who it was. And you want to lock out one of them, not all.' } },
+          { say: 'An old test page with real bookings, open to everybody', best: 'today', why: { today: 'The easiest thing for them, the worst for you, and ten minutes of work.', month: 'The stranger came after a minute and a half. A month is long.', live: 'This is the easiest thing for them, the worst for you, and ten minutes of work.' } },
+          { say: 'The firewall of Cloudflare only writes attacks down. It does not stop them yet.', best: 'today', also: { month: 'If you first have to look which honest visitors it would stop, take the time. But put the date into the calendar.' }, why: { today: 'One word in a file. A camera that films the burglar is not a lock.', live: 'A camera that films the burglar is not a lock.' } },
+          { say: 'Members log in with a password only', best: 'month', why: { month: 'Of all logins that work, 41 in a hundred use a password that was already stolen somewhere [^seen.reuse]. Worth doing, and worth doing well.', today: 'A second step has to be built well, and explained to 2,400 people. Do not rush it.', live: 'Of all logins that work, 41 in a hundred use a password that has already been stolen somewhere.' } },
+          { say: 'Nobody has ever tried to bring back a backup', best: 'month', why: { month: 'It takes an afternoon and a calm head. Without it you do not have a backup, you have a hope.', today: 'It takes an afternoon and a calm head. Soon, but not at midnight.', live: 'Then you do not have a backup. You have a hope.' } },
+          { say: 'A secret service with a lot of time wants to know who looks at Saturn', best: 'live', why: { live: 'You would need people, money and years against them. The things that you do against the others will have to do.', today: 'Against them you would need people, money and years. For what?', month: 'The things you do against the others will annoy them, too. That is enough.' } },
+          { say: 'Somebody makes a copy of your website, with photos and all', best: 'live', why: { live: 'What everybody may see, everybody can copy. If the copy asks for passwords, report it.', today: 'What everybody may see, everybody can copy.', month: 'You cannot prevent it. If it pretends to be you and collects passwords, report it.' } },
+          { say: 'Lucía, Tomás and Inés share one login for the dashboard', best: 'today', why: { today: 'Three accounts take ten minutes and cost nothing. When something happens, you want to know who it was, and lock out one and not all.', month: 'New accounts for three people take ten minutes, and are free.', live: 'When something happens, you want to know who it was. And you want to lock out one of them, not all.' } },
         ],
       },
     },

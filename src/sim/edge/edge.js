@@ -195,7 +195,7 @@ export class Edge {
     trace.gates.push({ gate: 'Access', decision: door.ok ? 'pass' : 'block', rule: door.why });
     if (door.open) return null;
     if (!door.ok) {
-      if (visitor.identity === undefined && !visitor.bot) {
+      if (visitor.identity === undefined) {
         return new Response(null, { status: 302, headers: { location: `https://quieto.cloudflareaccess.com/cdn-cgi/access/login/${url.hostname}` } });
       }
       this.blocked.push({ at: this.planet.now, why: 'Access', path: url.pathname, ip: visitor.ip });

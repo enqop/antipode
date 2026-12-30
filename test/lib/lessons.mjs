@@ -32,9 +32,13 @@ function words(x, path = '') {
   } else if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) words(v, `${path}.${k}`);
 }
 
-/** The lessons are split over several files, because Node runs files side by side. */
+/**
+ * The lessons are split over several files, because Node runs files side by side.
+ * To look at some of them only:  LESSON=doors,owner node --test test/lessons-1.test.mjs
+ */
 export const check = (part, parts) => {
-  for (const l of lessons.filter((x) => made.includes(x.id)).filter((_, i) => i % parts === part)) one(l);
+  const only = process.env.LESSON?.split(',');
+  for (const l of lessons.filter((x) => made.includes(x.id)).filter((x, i) => (only ? only.includes(x.id) : i % parts === part))) one(l);
 };
 const one = (l) =>
   test(`${l.id}: ${l.title}`, async (t) => {

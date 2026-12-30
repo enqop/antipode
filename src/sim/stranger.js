@@ -162,6 +162,18 @@ export class Stranger {
     return found;
   }
 
+  /** Names that a platform gives to every program of its customers: name.company.workers.dev. */
+  async sides(names, did = `Try ${names.length} names under workers.dev`) {
+    const at = (n) => `https://${n}.${this.zone.split('.')[0]}.workers.dev/`;
+    const base = await this.ask(at(this.planet.id().slice(0, 8)));
+    const all = await this.many(names, (n) => this.ask(at(n)), { pace: 80, lanes: 8 });
+    const found = all.filter((r) => !r.failed && !alike(r, base));
+    const locked = found.length > 0 && found.every((r) => r.status === 302);
+    this.write(found.length && !locked ? 'clue' : locked ? 'wall' : 'nothing', did, found.length ? found.map((r) => `${r.host.split('.')[0]}: ${r.status}`).join(', ') : 'the same “no”, every time', locked ? 'They exist, and each of them asks me for a login first.' : found.length ? 'So there are more addresses than the one on the poster.' : 'Nobody lives there.', all);
+    await this.sleep(this.think);
+    return found;
+  }
+
   /** The front page and its scripts. Programs read the parts that people never look at. */
   async links() {
     const page = await this.ask('/');
@@ -269,6 +281,9 @@ export class Stranger {
     } else if (a.status >= 300 && b.status < 300) {
       this.door(side, path, 'open', 'no doorman');
       this.write('door', `Ask for ${path} at the front, and at ${side}`, `${a.status} at the front, ${b.status} at the side`, 'The same house. In front there is a doorman. At this side there is nobody.', [a, b], { host: side });
+    } else if (a.status === 302 && b.status === 302) {
+      this.door(side, path, 'locked', 'asks for a name');
+      this.write('wall', `Ask for ${path} at the front, and at ${side}`, 'a login page, both times', 'There is a doorman at this side, too.', [a, b], { host: side });
     } else {
       this.write(alike(a, b) ? 'clue' : 'nothing', `Ask for ${path} at the front, and at ${side}`, `${a.status} and ${b.status}`, alike(a, b) ? 'The same house, twice. Let me see if the locks are the same, too.' : 'Two different houses.', [a, b], { host: side });
     }
