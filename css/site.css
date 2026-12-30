@@ -818,3 +818,11 @@ li.door-note .so, .notes .loot .so { color: var(--ember); }
   .matrix thead th { width: 26px; padding: .6rem 0 .5rem; top: 95px; font-size: .93rem; } .matrix thead th + th { vertical-align: bottom; } .matrix thead th span:not(.sr) { writing-mode: vertical-rl; transform: rotate(180deg); display: inline-block; white-space: nowrap; }
   .matrix td { padding: 0; } .matrix td i { inset: 0 1.5px; } .matrix .goes i::before { left: -3px; right: -3px; } .matrix .end i::after { left: -3px; width: 3px; } .matrix tbody a small { display: none; } .matrix tbody a { display: flex; align-items: center; padding-right: .6rem; hyphens: auto; } .matrix .group span { display: block; }
 }
+
+/* Where the numbers come from */
+.factspage { padding-bottom: 4rem; } .ledger > h2 { font-size: clamp(1.7rem, 3.4vw, 2.3rem); margin-top: 3rem; } .ledger > h2 + p { margin-top: .5rem; max-width: 66ch; }
+.ledger section { display: grid; grid-template-columns: minmax(0, 13rem) minmax(0, 1fr); gap: .6rem 2.4rem; padding-block: 1.6rem; border-top: 1px solid var(--line); margin-top: 1rem; } .ledger section + section { margin-top: 0; }
+.ledger h3 { font-size: 1.35rem; } .ledger ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.05rem; } .ledger li { max-width: 72ch; } .ledger li p { margin: 0; line-height: 1.45; }
+.ledger .words { color: var(--soft); font-size: .93rem; margin-top: .15rem; overflow-wrap: anywhere; }
+.unreal { margin-top: 4rem; } .unreal h2 { font-size: clamp(1.7rem, 3.4vw, 2.3rem); margin-bottom: .8rem; outline: none; scroll-margin-top: 110px; } .unreal dl { margin: 1.6rem 0 0; } .unreal dl > div { display: grid; grid-template-columns: minmax(0, 13rem) minmax(0, 1fr); gap: .3rem 2.4rem; padding-block: 1.1rem; border-top: 1px solid var(--line); } .unreal dt { font: 500 1.2rem/1.25 var(--head); } .unreal dd { margin: 0; max-width: 72ch; }
+@media (max-width: 700px) { .ledger section, .unreal dl > div { grid-template-columns: minmax(0, 1fr); } }

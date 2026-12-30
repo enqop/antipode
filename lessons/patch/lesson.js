@@ -207,16 +207,24 @@ These are seven of them. Three questions help more than the word “critical”.
       title: 'Be ready before the news',
       say: 'An empty bridge in a drawer, and a way to know what you have.',
       files: [
-        ['zone.tf', `# A rule for a bad morning. It is switched off until you need it.
-{
-  description = "Bridge: only known values for ?theme= on /forum"
-  enabled     = false
-  expression  = <<-EOT
-    http.request.uri.path eq "/forum"
-    and any(http.request.uri.args.names[*] == "theme")
-    and not all(http.request.uri.args["theme"][*] in {"night" "day"})
-  EOT
-  action = "block"
+        ['zone.tf', `resource "cloudflare_ruleset" "custom" {
+  zone_id = var.zone_id
+  name    = "Our own rules"
+  kind    = "zone"
+  phase   = "http_request_firewall_custom"
+  rules = [
+    # A rule for a bad morning. It is switched off until you need it.
+    {
+      description = "Bridge: only known values for ?theme= on /forum"
+      enabled     = false
+      expression  = <<-EOT
+        http.request.uri.path eq "/forum"
+        and any(http.request.uri.args.names[*] == "theme")
+        and not all(http.request.uri.args["theme"][*] in {"night" "day"})
+      EOT
+      action = "block"
+    },
+  ]
 }`],
         ['terminal', `# What have we installed, and what is known about it?
 npm audit --omit=dev

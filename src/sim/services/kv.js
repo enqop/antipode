@@ -6,9 +6,17 @@
 
 import { MODEL } from '../numbers.js';
 import { place, nearest } from '../geo.js';
-import { payloadOf, textOf } from '../http.js';
+import { payloadOf, textOf, bytesOf, sizeOf } from '../http.js';
 
 const STORES = ['ORD', 'FRA'].map(place);
+
+/** Is this a name that KV takes? */
+function named(key, doing) {
+  if (key === '') throw new TypeError('Key name cannot be empty.');
+  if (key === '.' || key === '..') throw new TypeError(`"${key}" is not allowed as a key name.`);
+  const size = sizeOf(String(key));
+  if (size > 512) throw new Error(`KV ${doing} failed: 414 UTF-8 encoded length of ${size} exceeds key length limit of 512.`);
+}
 
 export class KV {
   constructor(planet, name) {
@@ -73,8 +81,8 @@ export class KV {
     const as = async (entry, type) => {
       if (!entry) return null;
       if (type === 'json') return JSON.parse(await textOf(entry.value));
-      if (type === 'arrayBuffer') return new TextEncoder().encode(await textOf(entry.value)).buffer;
-      if (type === 'stream') return new Blob([await textOf(entry.value)]).stream();
+      if (type === 'arrayBuffer') return (await bytesOf(entry.value)).slice().buffer;
+      if (type === 'stream') return new Blob([await bytesOf(entry.value)]).stream();
       return textOf(entry.value);
     };
     const options = (o) => (typeof o === 'string' ? { type: o } : (o ?? {}));
@@ -82,6 +90,7 @@ export class KV {
     return {
       async get(key, o) {
         const { type = 'text', ...rest } = options(o);
+        for (const k of [key].flat()) named(k, 'GET');
         if (Array.isArray(key)) {
           return new Map(await Promise.all(key.map(async (k) => [k, await as(await kv.#read(k, rest), type)])));
         }
@@ -94,6 +103,10 @@ export class KV {
       },
       async put(key, value, { expirationTtl, expiration, metadata = null } = {}) {
         const inv = planet.clock.owner;
+        named(key, 'PUT');
+        if (value === null || (typeof value === 'object' && !(value instanceof ArrayBuffer || ArrayBuffer.isView(value) || value instanceof ReadableStream))) {
+          throw new TypeError('KV put() accepts only strings, ArrayBuffers, ArrayBufferViews, and ReadableStreams as values.');
+        }
         kv.#limit(inv);
         if (expirationTtl != null && expirationTtl < 60) {
           throw new Error(`KV PUT failed: 400 Invalid expiration_ttl of ${expirationTtl}. Expiration TTL must be at least 60.`);

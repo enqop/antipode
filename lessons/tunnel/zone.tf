@@ -21,7 +21,7 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_config" "mountain" {
 resource "cloudflare_dns_record" "site" {
   zone_id = var.zone_id
   type    = "CNAME"
-  name    = "@"
+  name    = "quieto.example"
   content = "${cloudflare_zero_trust_tunnel_cloudflared.mountain.id}.cfargotunnel.com"
   proxied = true
   ttl     = 1

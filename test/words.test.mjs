@@ -7,7 +7,8 @@ import { atlas, alike, products, find } from '../src/content/atlas.js';
 import { errors, error } from '../src/content/errors.js';
 import { glossary } from '../src/content/glossary.js';
 import { lesson } from '../src/content/curriculum.js';
-import { facts, fact } from '../facts/facts.js';
+import { facts, fact, chapters, elsewhereChapters, byChapter } from '../facts/facts.js';
+import { elsewhere } from '../facts/elsewhere.js';
 import { loadLesson, filesAt, patch, perform } from '../src/lesson.js';
 import { diff } from '../src/diff.js';
 
@@ -131,4 +132,9 @@ test('facts say something, and say where it is written', () => {
     const f = fact(id);
     assert.ok(f.say?.length > 10 && f.page && f.q, id);
   }
+  for (const [list, titles] of [[facts, chapters], [elsewhere, elsewhereChapters]]) {
+    for (const [title, first] of titles) assert.ok(list[first], title);
+    assert.deepEqual(byChapter(list, titles).flatMap(([, l]) => l.map(([id]) => id)), Object.keys(list));
+  }
+  for (const [id, f] of Object.entries(elsewhere)) assert.ok(f.say && f.who && /^20\d\d/.test(f.when) && f.url.startsWith('https://'), id);
 });

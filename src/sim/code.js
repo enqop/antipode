@@ -137,6 +137,7 @@ export function prepare(src, link) {
 
   for (let i = 0; i < T.length; i++) {
     const t = T[i];
+    if (t.text === 'eval' && t.type === 'name' && T[i - 1]?.text !== '.' && T[next(i)]?.text === '(') cuts.push([t.at, t.at + 4, '$eval']);
     if (t.type !== 'keyword') continue;
 
     if (t.text === 'while' || t.text === 'for') {

@@ -44,7 +44,7 @@ export function payloadOf(body) {
   }
   if (body instanceof FormData) return { form: body, size: 200, type: 'multipart/form-data; boundary=quieto' };
   if (body.size != null && (body.kind || body.text != null)) return body;
-  return { text: String(body), size: sizeOf(String(body)) };
+  return { text: String(body), size: sizeOf(String(body)), type: 'text/plain;charset=UTF-8' };
 }
 
 /** A big file whose content nobody will look at: only its size matters. */
@@ -66,7 +66,7 @@ async function drain(stream) {
   return out;
 }
 
-async function bytesOf(p) {
+export async function bytesOf(p) {
   if (!p) return new Uint8Array();
   if (p.stream) {
     p.bytes = await drain(p.stream);
@@ -163,7 +163,7 @@ export class Request extends Body {
     this.cf = init.cf ?? from?.cf;
     this.payload = payloadOf(init.body) ?? (from && !from.bodyUsed ? from.payload : null);
     if (this.payload && (this.method === 'GET' || this.method === 'HEAD')) {
-      if (init.body != null) throw new TypeError(`Request with a ${this.method} or HEAD method cannot have a body.`);
+      if (init.body != null) throw new TypeError('Request with a GET or HEAD method cannot have a body.');
       this.payload = null;
     }
     if (this.payload?.type && !this.headers.has('content-type')) this.headers.set('content-type', this.payload.type);
@@ -208,6 +208,7 @@ export class Response extends Body {
     return new Response(JSON.stringify(value), { ...init, headers });
   }
   static redirect(url, status = 302) {
+    if (![301, 302, 303, 307, 308].includes(status)) throw new RangeError(`${status} is not a redirect status code. It must be one of: 301, 302, 303, 307, or 308.`);
     return new Response(null, { status, headers: { location: String(url) } });
   }
   static error() {

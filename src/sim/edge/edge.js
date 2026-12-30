@@ -764,6 +764,7 @@ export class Edge {
         },
         async put(request, response) {
           const { inv, cache } = store();
+          if (new Request(request).method !== 'GET') throw new TypeError('Cannot cache response to non-GET request.');
           await inv.pay();
           const d = decide(edge.planet, '/x', response, { eligible: true });
           await edge.planet.sleep(MODEL.cacheWork);

@@ -3,7 +3,8 @@
 
 import { MODEL } from '../numbers.js';
 import { place, REGIONS, nearest, HOMES } from '../geo.js';
-import { payloadOf, textOf, Response } from '../http.js';
+import { payloadOf, textOf, bytesOf, Response } from '../http.js';
+import { md5 } from '../md5.js';
 
 export class R2 {
   constructor(planet, name, { location } = {}) {
@@ -18,9 +19,9 @@ export class R2 {
   }
 
   #store(key, payload, { httpMetadata = {}, customMetadata = {} } = {}) {
-    let h = 7;
-    for (const c of key + (payload?.text ?? '') + payload?.size + this.planet.now) h = (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0;
-    const etag = h.toString(16).padStart(8, '0').repeat(4);
+    // The etag is the MD5 of the content. A photo of which we only know the size gets one of its description.
+    const content = payload?.bytes ?? new TextEncoder().encode(payload ? payload.text ?? `${key} ${payload.kind} ${payload.size} ${this.planet.now}` : '');
+    const etag = md5(content);
     const meta = httpMetadata instanceof Headers
       ? { contentType: httpMetadata.get('content-type'), cacheControl: httpMetadata.get('cache-control') }
       : { ...httpMetadata };
@@ -47,10 +48,11 @@ export class R2 {
     };
   }
 
-  #body(f) {
+  async #body(f, range) {
     const r = new Response(null);
     r.payload = f.payload;
-    return Object.defineProperties(this.#head(f), {
+    if (range && !f.payload.kind) r.payload = await cut(f.payload, range);
+    return Object.defineProperties(Object.assign(this.#head(f), range && { range }), {
       body: { get: () => r.body, enumerable: true },
       bodyUsed: { get: () => r.bodyUsed },
       text: { value: () => r.text() },
@@ -89,11 +91,11 @@ export class R2 {
         !(only.uploadedBefore && !(f?.uploaded < only.uploadedBefore)));
 
     return {
-      get: (key, { onlyIf } = {}) => trip(`R2 get ${key}`, 'r2.b', (span) => {
+      get: (key, { onlyIf, range } = {}) => trip(`R2 get ${key}`, 'r2.b', (span) => {
         const f = this.files.get(key);
         if (!f) return null;
         span.size = f.payload.size;
-        return matches(f, onlyIf instanceof Headers ? { etagDoesNotMatch: onlyIf.get('if-none-match')?.replace(/"/g, '') } : onlyIf) ? this.#body(f) : this.#head(f);
+        return matches(f, onlyIf instanceof Headers ? { etagDoesNotMatch: onlyIf.get('if-none-match')?.replace(/"/g, '') } : onlyIf) ? this.#body(f, part(range, f.payload.size)) : this.#head(f);
       }),
       head: (key) => trip(`R2 head ${key}`, 'r2.b', () => (this.files.has(key) ? this.#head(this.files.get(key)) : null)),
       put: async (key, value, options = {}) => {
@@ -126,4 +128,22 @@ export class R2 {
       }),
     };
   }
+}
+
+/** Which part of a file: { offset, length, suffix }, or the header `range: bytes=0-99`. */
+function part(range, size) {
+  if (!range) return null;
+  if (range instanceof Headers) {
+    const m = /^bytes=(\d*)-(\d*)$/.exec(range.get('range') ?? '');
+    if (!m) return null;
+    range = m[1] ? { offset: +m[1], length: m[2] ? m[2] - m[1] + 1 : undefined } : { suffix: +m[2] };
+  }
+  if (range.suffix) return { offset: Math.max(0, size - range.suffix), length: Math.min(size, range.suffix) };
+  const offset = range.offset ?? 0;
+  if (offset >= size) throw new Error('get: The requested range is not satisfiable (10039)');
+  return { offset, length: Math.min(range.length ?? Infinity, size - offset) };
+}
+async function cut(payload, { offset, length }) {
+  const bytes = (await bytesOf(payload)).slice(offset, offset + length);
+  return { bytes, size: bytes.length };
 }

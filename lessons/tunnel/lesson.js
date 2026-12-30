@@ -50,11 +50,11 @@ People should see the picture at \`camera.quieto.example\`. Two things are missi
       },
       hints: [
         'In the list, add `{ hostname = "camera.quieto.example", service = "http://localhost:3000" },`. It has to be above the last line, because that one fits everything.',
-        'For the DNS, copy the whole block at the end. The new one needs another name in the first line, such as `"camera"`, and `name = "camera"`.',
+        'For the DNS, copy the whole block at the end. The new one needs another name in the first line, such as `"camera"`, and `name = "camera.quieto.example"`.',
       ],
       answer: { 'zone.tf': [
         ['      { service = "http_status:404" },', '      { hostname = "camera.quieto.example", service = "http://localhost:3000" },\n      { service = "http_status:404" },'],
-        ['  proxied = true\n  ttl     = 1\n}', '  proxied = true\n  ttl     = 1\n}\n\nresource "cloudflare_dns_record" "camera" {\n  zone_id = var.zone_id\n  type    = "CNAME"\n  name    = "camera"\n  content = "${cloudflare_zero_trust_tunnel_cloudflared.mountain.id}.cfargotunnel.com"\n  proxied = true\n  ttl     = 1\n}'],
+        ['  proxied = true\n  ttl     = 1\n}', '  proxied = true\n  ttl     = 1\n}\n\nresource "cloudflare_dns_record" "camera" {\n  zone_id = var.zone_id\n  type    = "CNAME"\n  name    = "camera.quieto.example"\n  content = "${cloudflare_zero_trust_tunnel_cloudflared.mountain.id}.cfargotunnel.com"\n  proxied = true\n  ttl     = 1\n}'],
       ] },
       views: ['answers', 'journey', 'planet'],
       focus: (r) => r.visits.find((v) => v.host === 'camera.quieto.example').id,

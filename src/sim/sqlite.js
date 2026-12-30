@@ -47,19 +47,27 @@ class Database {
 
   /** One statement. Returns its rows and what they cost. */
   run(sql, params = []) {
+    if (wants(sql) !== params.length) throw Object.assign(new Error('Wrong number of parameter bindings for SQL query.'), { plain: true });
     const kind = /^\s*(?:--.*\n\s*)*(\w+)/.exec(sql)?.[1].toLowerCase();
     const steps = kind === 'explain' || kind === 'pragma' ? [] : this.plan(sql, params);
     const simple = steps.filter((s) => s.table).length === 1 && !/\b(union|intersect|except|with|join)\b/i.test(sql);
     const counted = simple ? count(sql) : null;
 
     this.#seen = 0;
-    const stmt = this.#db.prepare(counted ?? sql);
+    let stmt;
+    try {
+      stmt = this.#db.prepare(counted ?? sql);
+    } catch (e) {
+      throw where(e, sql);
+    }
     const rows = [];
     let columns = [];
     try {
       if (params.length) stmt.bind(params.map(value));
       columns = stmt.getColumnNames();
       while (stmt.step()) rows.push(Object.fromEntries(columns.map((c, i) => [c, stmt.get()[i]])));
+    } catch (e) {
+      throw this.#explain(e);
     } finally {
       stmt.free();
     }
@@ -77,6 +85,19 @@ class Database {
       lastId: kind === 'insert' || kind === 'replace' ? this.#one('select last_insert_rowid()') : 0,
       plan: steps,
     };
+  }
+
+  /** SQLite's name for a broken promise, as D1 shows it. */
+  #explain(e) {
+    const m = /^(UNIQUE|NOT NULL|CHECK|FOREIGN KEY) constraint failed(?:: (.*))?/.exec(e.message);
+    if (!m) return e;
+    let kind = { UNIQUE: 'UNIQUE', 'NOT NULL': 'NOTNULL', CHECK: 'CHECK', 'FOREIGN KEY': 'FOREIGNKEY' }[m[1]];
+    if (kind === 'UNIQUE') {
+      const [table] = m[2].split('.');
+      const keys = this.#db.exec(`select name from pragma_table_info('${table}') where pk > 0`)[0]?.values.flat() ?? [];
+      if (m[2].split(', ').map((x) => x.split('.')[1]).sort().join() === keys.sort().join()) kind = 'PRIMARYKEY';
+    }
+    return Object.assign(e, { code: `SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_${kind})` });
   }
 
   #one(sql) {
@@ -136,6 +157,31 @@ class Database {
   close() {
     this.#db.close();
   }
+}
+
+/** The code behind the words, at the end of every message. */
+export const told = (e) => (e.plain || /^D1_/.test(e.message) ? e.message : `${e.message}: ${e.code ?? 'SQLITE_ERROR'}`);
+
+/** Where in the question does it stop to make sense? */
+function where(e, sql) {
+  const word = /^near "([\s\S]+)": syntax error$/.exec(e.message)?.[1] ?? /^no such column: (?:\w+\.)?(\w+)/.exec(e.message)?.[1];
+  const at = word ? sql.indexOf(word) : -1;
+  if (at >= 0) e.message += ` at offset ${new TextEncoder().encode(sql.slice(0, at)).length}`;
+  return e;
+}
+
+/** How many values does this question wait for? */
+const waiting = new Map();
+function wants(sql) {
+  if (!sql.includes('?')) return 0;
+  if (!waiting.has(sql)) {
+    const text = words(sql).filter((t) => t.type !== 'string' && t.type !== 'comment').map((t) => t.text).join('');
+    let n = 0;
+    for (const [, number] of text.matchAll(/\?(\d+)?/g)) n = Math.max(n, number ? Number(number) : n + 1);
+    if (waiting.size > 500) waiting.clear();
+    waiting.set(sql, n);
+  }
+  return waiting.get(sql);
 }
 
 const value = (v) => {

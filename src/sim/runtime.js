@@ -2,6 +2,7 @@
 // its own memory, started when the first request arrives and forgotten when
 // nobody has called for a while.
 
+import { HTMLRewriter } from './rewriter.js';
 import { MODEL } from './numbers.js';
 import { place, REGIONS, nearest } from './geo.js';
 import { load, whereIn, CodeError } from './code.js';
@@ -17,6 +18,10 @@ import { AI } from './services/ai.js';
 import { Vectors } from './services/vectors.js';
 import { pairOf } from './services/sockets.js';
 import { Assets, Postgres, limiter, mailbox, metrics } from './services/small.js';
+
+const noCode = () => {
+  throw new EvalError('Code generation from strings disallowed for this context');
+};
 
 export class Runtime {
   workers = new Map();
@@ -317,6 +322,9 @@ export class Runtime {
     });
     return {
       $turn: planet.turn,
+      $eval: noCode,
+      Function: new Proxy(Function, { construct: noCode, apply: noCode }),
+      HTMLRewriter,
       Date: planet.Date,
       Math: Object.create(Math, { random: { value: () => planet.dice() } }),
       Request, Response,

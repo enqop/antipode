@@ -1,7 +1,7 @@
 resource "cloudflare_dns_record" "mail" {
   zone_id  = var.zone_id
   type     = "MX"
-  name     = "@"
+  name     = "quieto.example"
   content  = "mx.mailhost.example"
   priority = 10
   ttl      = 1
@@ -11,7 +11,7 @@ resource "cloudflare_dns_record" "mail" {
 resource "cloudflare_dns_record" "spf" {
   zone_id = var.zone_id
   type    = "TXT"
-  name    = "@"
+  name    = "quieto.example"
   content = "v=spf1 include:_spf.mailhost.example ~all"
   ttl     = 1
 }
@@ -28,7 +28,7 @@ resource "cloudflare_dns_record" "dkim_mailhost" {
 resource "cloudflare_dns_record" "dkim_posta" {
   zone_id = var.zone_id
   type    = "CNAME"
-  name    = "posta"
+  name    = "posta.quieto.example"
   content = "quieto.dkim.posta.example"
   proxied = false
   ttl     = 1
@@ -38,7 +38,7 @@ resource "cloudflare_dns_record" "dkim_posta" {
 resource "cloudflare_dns_record" "dmarc" {
   zone_id = var.zone_id
   type    = "TXT"
-  name    = "_dmarc"
+  name    = "_dmarc.quieto.example"
   content = "v=DMARC1; p=none; rua=mailto:reports@quieto.example"
   ttl     = 1
 }

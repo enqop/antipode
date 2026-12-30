@@ -48,6 +48,10 @@ export class Planet {
       static now() {
         return planet.date;
       }
+      // A date that has travelled between two programs is a date as well.
+      static [Symbol.hasInstance](v) {
+        return v instanceof Date;
+      }
     };
   }
 

@@ -188,6 +188,19 @@ export const facts = {
   'error.524': { v: 125_000, say: 'Cloudflare waits 125 seconds for your server to answer: error 524.', page: 'support/troubleshooting/http-status-codes/cloudflare-5xx-errors/error-524', q: 'the origin did not provide an HTTP response before the default 125 seconds' },
 };
 
+/** The chapters of both lists: a title, and the fact that comes first. */
+export const chapters = [
+  ['Workers', 'workers.free.requests'], ['KV', 'kv.ttl'], ['R2', 'r2.price.storage'], ['D1', 'd1.price.read'], ['Hyperdrive', 'hyperdrive.price'], ['Durable Objects', 'do.place'], ['Queues and Workflows', 'queues.once'],
+  ['Keeping it running', 'versions.random'], ['Rules, limits and logins', 'waf.rules'], ['Models', 'ai.price'], ['Against the stranger', 'workers.timingsafe'], ['The cache', 'cache.ttl.200'], ['Errors', 'error.522'],
+];
+export const elsewhereChapters = [['Who comes, and why', 'seen.ct'], ['Passwords, voices and letters', 'seen.reuse'], ['Keys', 'seen.key8'], ['Models and packages', 'seen.trifecta'], ['Holes', 'seen.react'], ['Afterwards', 'law.72h']];
+
+/** The same as [title, [[id, fact], …]]. */
+export function byChapter(list = facts, titles = chapters) {
+  const ids = Object.keys(list);
+  return titles.map(([title, first], i) => [title, ids.slice(ids.indexOf(first), titles[i + 1] ? ids.indexOf(titles[i + 1][1]) : undefined).map((id) => [id, list[id]])]);
+}
+
 /** A fact by its name. Asking for one that does not exist is a mistake in our code. */
 export function fact(id) {
   const f = facts[id] ?? elsewhere[id];

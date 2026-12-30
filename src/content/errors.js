@@ -26,7 +26,7 @@ const config = (more = {}) => JSON.stringify({ name: 'quieto', main: 'worker.js'
 const RECORD = `resource "cloudflare_dns_record" "site" {
   zone_id = var.zone_id
   type    = "A"
-  name    = "@"
+  name    = "quieto.example"
   content = "${IP}"
   proxied = true
   ttl     = 1
@@ -36,7 +36,7 @@ const WWW = `
 resource "cloudflare_dns_record" "www" {
   zone_id = var.zone_id
   type    = "CNAME"
-  name    = "www"
+  name    = "www.quieto.example"
   content = "quieto.example"
   proxied = true
   ttl     = 1
@@ -51,7 +51,7 @@ const ssl = (mode) => `resource "cloudflare_zone_setting" "ssl" {
 const shop = (target) => `resource "cloudflare_dns_record" "shop" {
   zone_id = var.zone_id
   type    = "CNAME"
-  name    = "shop"
+  name    = "shop.quieto.example"
   content = "${target}"
   proxied = true
   ttl     = 1

@@ -5,6 +5,7 @@
 // Because it does one thing at a time, two people cannot take the same hour.
 // Both of these are why it exists, and both are why it can become a bottleneck.
 
+import { told } from '../sqlite.js';
 import { MODEL } from '../numbers.js';
 import { nearest, place, REGIONS, HOMES } from '../geo.js';
 import { Request, Response } from '../http.js';
@@ -270,7 +271,7 @@ class DurableThing {
         try {
           r = open().run(query, params);
         } catch (e) {
-          throw new Error(`${e.message}: SQLITE_ERROR`);
+          throw new Error(told(e));
         }
         planet.meter('do.read', r.read);
         planet.meter('do.written', r.written);

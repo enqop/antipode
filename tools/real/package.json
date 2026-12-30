@@ -1,0 +1,7 @@
+{
+  "name": "lenticular-real",
+  "description": "Only for tools/real/compare.mjs: the same small programs on Cloudflare's own runtime.",
+  "private": true,
+  "type": "module",
+  "dependencies": { "miniflare": "5.20261217.1", "wrangler": "4.177.0" }
+}

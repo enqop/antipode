@@ -2,7 +2,7 @@
 resource "cloudflare_dns_record" "mail" {
   zone_id  = var.zone_id
   type     = "MX"
-  name     = "@"
+  name     = "quieto.example"
   content  = "mx.mailhost.example"
   priority = 10
   ttl      = 1
