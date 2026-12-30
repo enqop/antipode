@@ -1,6 +1,9 @@
 // The museum of errors: cause it, look at it, repair it.
 
-import { ButtonLink, Card, cn, PageHeader } from '@enqop/livery';
+import { ButtonLink } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { cn } from '@/components/lib/cn';
+import { PageHeader } from '@/components/ui/page-header';
 import { ArrowLeft, ArrowRight, Check, Play, X } from 'lucide-react';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { lesson } from '../content/curriculum.js';

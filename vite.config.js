@@ -13,6 +13,7 @@ const output = {
 
 export default defineConfig(({ command }) => ({
   base: './', // so that the built page also works in a folder
+  resolve: { alias: { '@': new URL('./src/ui', import.meta.url).pathname } },
   plugins: [react(), tailwindcss()],
   worker: { format: 'es', rolldownOptions: { output } },
   build: { assetsInlineLimit: 0, chunkSizeWarningLimit: 1500, target: 'es2023', rolldownOptions: { output } },

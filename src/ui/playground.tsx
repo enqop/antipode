@@ -1,6 +1,12 @@
 // The playground: an empty planet, your files, and a night written in plain sentences.
 
-import { Accordion, ActionButton, Alert, Button, Field, Input, PageHeader } from '@enqop/livery';
+import { Accordion } from '@/components/ui/accordion';
+import { ActionButton } from '@/components/ui/action-button';
+import { Alert } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Field } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { PageHeader } from '@/components/ui/page-header';
 import { Copy, Mail, Play, Plus, Share2, TriangleAlert } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { additions, beginnings, commands, pack, unpack } from '../content/playground.js';

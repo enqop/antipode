@@ -1,7 +1,10 @@
 // Claude Code with this repository: three conversations to watch, how to begin,
 // what to say, and why there are so few rules in it.
 
-import { Button, cn, PageHeader, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@enqop/livery';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/components/lib/cn';
+import { PageHeader } from '@/components/ui/page-header';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Play, RotateCcw } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { REPOSITORY, skills, spoken } from '../content/skills.js';

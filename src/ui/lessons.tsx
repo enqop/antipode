@@ -1,4 +1,7 @@
-import { Badge, Button, ButtonLink, Card, CardContent, PageHeader } from '@enqop/livery';
+import { Badge } from '@/components/ui/badge';
+import { Button, ButtonLink } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { PageHeader } from '@/components/ui/page-header';
 import { Check } from 'lucide-react';
 import { useState } from 'react';
 import { lesson as about, lessons, parts } from '../content/curriculum.js';

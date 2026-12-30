@@ -22,7 +22,9 @@ Two kinds of people work here with you. **Learners** have cloned it to understan
 | `src/content/` | everything that is text: order of the lessons, atlas, errors, threats, words |
 | `src/content/diagrams.js` | the diagrams: parts, arrows and steps, as text. The format is explained at the top |
 | `src/ui/` | the page, in React. The hash is the address. `views/` draws what happened in a run |
-| `src/ui/styles/` | the pictures only. Buttons, tabs, forms and colors come from Livery |
+| `src/ui/components/` | Livery: buttons, tabs, forms, colors. Copied in with `npx shadcn@latest add enqop/livery/<name>`, and only what the page uses |
+| `src/ui/styles/` | our pictures only |
+| `scripts/livery/` | Livery's check for `npm run design`, copied in the same way |
 | `vendor/` | SQLite, as it came |
 | `src/cli/`, `bin/` | the command line |
 | `labs/comet/` | the last lesson as a real project, with its own packages and tests |
@@ -43,6 +45,6 @@ npm run facts                                     # are the sentences still in t
 cd labs/comet && npm test                         # the reference app, in Cloudflare's runtime
 ```
 
-The page wears Livery's theme Onyx **as it is**, dark unless somebody chooses light. Do not add a theme of our own, and do not change its colors, corners, sizes or typefaces. `src/ui/styles/index.css` gives the pictures short names for the theme's colors, and a new color is one of those. If something in Livery is wrong, repair it there. Read `node_modules/@enqop/livery/docs/index.md` before you use a component. One default button at a time, and the signal color only for what is current or running.
+The page wears Livery's theme Onyx **as it is**, dark unless somebody chooses light. Do not add a theme of our own, and do not change its colors, corners, sizes or typefaces. `src/ui/styles/index.css` gives the pictures short names for the theme's colors, and a new color is one of those. The files in `src/ui/components/` are Livery's, so repair a mistake there first in [Livery](https://github.com/enqop/livery), and then take the new version with the same command and `--overwrite`. Its [docs](https://github.com/enqop/livery/blob/main/docs/index.md) say when to use which component. One default button at a time, and the signal color only for what is current or running.
 
 For a change on the page, look at it: wide and at 390 pixels, light and dark, and with the keyboard only.

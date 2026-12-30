@@ -1,8 +1,8 @@
 /* The page. It wears Livery's theme Onyx as it is: index.html names it, and nothing here changes it.
    What is here belongs to this site alone: its pictures, drawn in the colors of the theme. */
 @import "tailwindcss";
-@import "@enqop/livery/styles.css";
-@import "@enqop/livery/themes/onyx.css";
+@import "../components/styles/index.css";
+@import "../components/styles/themes/onyx.css";
 @import "./pages.css";
 @import "./views.css";
 @import "./diagram.css";

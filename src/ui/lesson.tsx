@@ -1,7 +1,16 @@
 // One lesson, one step at a time: words and controls on the left, the planet on
 // the right. The address says which step: #cache/2.
 
-import { Accordion, Alert, Button, ButtonLink, Card, CardContent, cn, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, IconButton, Slider, SortableList, Steps } from '@enqop/livery';
+import { Accordion } from '@/components/ui/accordion';
+import { Alert } from '@/components/ui/alert';
+import { Button, ButtonLink } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { IconButton } from '@/components/ui/icon-button';
+import { cn } from '@/components/lib/cn';
+import { Slider } from '@/components/ui/slider';
+import { SortableList } from '@/components/ui/sortable-list';
+import { Steps } from '@/components/ui/steps';
 import { ArrowLeft, ArrowRight, Check, ListOrdered, Play, Plus, Target, X, Zap } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { diagrams } from '../content/diagrams.js';

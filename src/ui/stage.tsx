@@ -1,6 +1,11 @@
 // The right half of a lesson: views of the last run, a clock, and the numbers.
 
-import { Card, cn, IconButton, Scrubber, Stat, Tabs, TabsContent, TabsList, TabsTrigger } from '@enqop/livery';
+import { Card } from '@/components/ui/card';
+import { IconButton } from '@/components/ui/icon-button';
+import { cn } from '@/components/lib/cn';
+import { Scrubber } from '@/components/ui/scrubber';
+import { Stat } from '@/components/ui/stat';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Pause, Play, RotateCcw } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { calm, time } from './dom.js';

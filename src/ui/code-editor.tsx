@@ -1,7 +1,9 @@
 // A small code editor: a text field with a colored copy of its text behind it.
 // The design system has no editor, so this part is our own. The tabs above it are not.
 
-import { Alert, Card, Tabs, TabsList, TabsTrigger } from '@enqop/livery';
+import { Alert } from '@/components/ui/alert';
+import { Card } from '@/components/ui/card';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useId, useRef, useState, type KeyboardEvent } from 'react';
 import { Painted } from './parts';
 

@@ -1,7 +1,9 @@
 // Something to say to Claude Code. In this repository a skill is called /mentor.
 // Installed as a plugin, in a project of your own, it is /antipode-lessons:mentor.
 
-import { Card, IconButton, ToggleGroup } from '@enqop/livery';
+import { Card } from '@/components/ui/card';
+import { IconButton } from '@/components/ui/icon-button';
+import { ToggleGroup } from '@/components/ui/toggle-group';
 import { Check, Copy } from 'lucide-react';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { spoken } from '../content/skills.js';

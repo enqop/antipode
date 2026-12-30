@@ -1,6 +1,8 @@
 // A view draws with its own hands. Where it needs a control, it puts one of the design system's here.
 
-import { Accordion, Select, ToggleGroup } from '@enqop/livery';
+import { Accordion } from '@/components/ui/accordion';
+import { Select } from '@/components/ui/select';
+import { ToggleGroup } from '@/components/ui/toggle-group';
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';

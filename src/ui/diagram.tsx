@@ -1,7 +1,11 @@
 // A diagram: parts with names, arrows with words, and the steps in their order.
 // The parts are real buttons that explain themselves. Only the arrows are drawn.
 
-import { Button, Card, CardContent, cn, IconButton, Popover, PopoverContent, PopoverTrigger } from '@enqop/livery';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { IconButton } from '@/components/ui/icon-button';
+import { cn } from '@/components/lib/cn';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import * as I from 'lucide-react';
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { read } from '../content/diagrams.js';

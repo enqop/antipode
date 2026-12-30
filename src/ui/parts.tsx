@@ -1,6 +1,13 @@
 // The pieces of a page that come up again and again. Each one is made of the design system's own parts.
 
-import { Alert, Button, cn, CodeBlock, Fieldset, Term, ToggleGroup, type SelectProps } from '@enqop/livery';
+import { Alert } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { CodeBlock } from '@/components/ui/code-block';
+import { Fieldset } from '@/components/ui/field';
+import { cn } from '@/components/lib/cn';
+import { type SelectProps } from '@/components/ui/select';
+import { Term } from '@/components/ui/term';
+import { ToggleGroup } from '@/components/ui/toggle-group';
 import { Circle, CircleCheck, CircleDot, CircleMinus, CircleX } from 'lucide-react';
 import { createElement, Fragment, useEffect, useState, type ReactNode } from 'react';
 import { fact, link, source } from '../../facts/facts.js';
