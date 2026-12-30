@@ -12,6 +12,7 @@ const PAGES = {
   atlas: ['Atlas', async () => (await import('./atlas.js')).atlasPage()],
   errors: ['Errors', async () => (await import('./errors.js')).errorsPage()],
   playground: ['Playground', async () => (await import('./playground.js')).playgroundPage()],
+  security: ['Security', async () => (await import('./security.js')).securityPage()],
   claude: ['Claude', async () => (await import('./claude.js')).claudePage()],
   facts: ['Facts', async () => (await import('./facts.js')).factsPage()],
 };
@@ -19,9 +20,10 @@ const PAGES = {
 const WITHIN = {
   atlas: async (at) => (await import('./atlas.js')).atlasPage(at),
   errors: async (at) => (await import('./errors.js')).errorsPage(at),
+  security: async (at) => (await import('./security.js')).securityPage(at),
   playground: async (at) => (await import('./playground.js')).playgroundPage(at),
 };
-const MENU = ['lessons', 'atlas', 'errors', 'playground', 'claude'];
+const MENU = ['lessons', 'atlas', 'errors', 'security', 'playground', 'claude'];
 
 function top() {
   const theme = () => document.documentElement.dataset.theme ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
@@ -51,7 +53,7 @@ let turn = 0;
 async function show() {
   const mine = ++turn;
   const id = location.hash.slice(1) || 'home';
-  const [, room, at] = /^(atlas|errors|playground)-(.+)$/.exec(id) ?? [];
+  const [, room, at] = /^(atlas|errors|security|playground)-(.+)$/.exec(id) ?? [];
   const page = lesson(id) ? [lesson(id).title, () => lessonPage(id), 'lessons'] : room ? [PAGES[room][0], () => WITHIN[room](at), room] : PAGES[id];
   let el;
   try {

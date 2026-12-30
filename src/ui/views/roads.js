@@ -5,8 +5,8 @@ import { h } from '../dom.js';
 
 const STOP = { nobody: [7, 'There is no such door'], firewall: [22, 'The firewall holds'], access: [29, 'Access asks who it is'], key: [29, 'The key does not work from there'], pace: [36, 'The brake holds'], code: [59, 'Your program says no'], inside: [100, ''] };
 
-export function roadsView(host, report, { evening }) {
-  const { roads } = report.extra;
+export function roadsView(host, report, { evening, only }) {
+  const roads = report.extra.roads.filter((r) => !only || r.id === only);
   const pieces = [];
   const rows = roads.map((r) => {
     const [to, word] = STOP[r.at];
