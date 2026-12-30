@@ -172,8 +172,8 @@ Three things decide. How easy is it for them? How bad would it be? And how much 
     ask: '/architect write a THREATS.md for my project, and ask me what you cannot see in the code',
   },
   recall: [
-    { q: 'You make a new address, and tell nobody. How can a stranger find it within minutes?', options: ['It tries all possible names', 'Every new certificate is in a public list', 'Cloudflare publishes it'], answer: 1, why: 'The lists are there so that nobody can secretly get a certificate for your bank. They tell everybody your new names, too.' },
-    { q: 'Why did small sites have little to fear for so long?', options: ['They were better protected', 'Nobody knew them', 'A break-in cost more than it brought'], answer: 2, why: 'It cost a person’s evening. A program that can read costs a few dollars, and then almost everybody is worth a visit.' },
-    { q: 'What should you do first with a page that is not finished?', options: ['Give it a name that nobody can guess', 'Put a lock in front, then make the address', 'Switch it off at night'], answer: 1, why: 'Even a name that is hard to guess gets out: through a script, a letter, a list.' },
+    { q: 'You make a new address, and tell nobody. How can a stranger find it within minutes?', options: ['It tries every possible name, one by one', 'Every new certificate is in a public list', 'Cloudflare shows all new sites in a list'], answer: 1, why: 'The lists are there so that nobody can secretly get a certificate for your bank. They tell everybody your new names, too.' },
+    { q: 'Why did small sites have little to fear for so long?', options: ['Their programs were simpler and safer', 'Nobody knew their names and addresses', 'A break-in cost more than it brought'], answer: 2, why: 'It cost a person’s evening. A program that can read costs a few dollars, and then almost everybody is worth a visit.' },
+    { q: 'What should you do first with a page that is not finished?', options: ['Make the address, with a name nobody guesses', 'Put a lock in front, then make the address', 'Make the address, and lock it when it is done'], answer: 1, why: 'Even a name that is hard to guess gets out: through a script, a letter, a list.' },
   ],
 };

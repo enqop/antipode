@@ -5,7 +5,7 @@
   "send_email": [{ "name": "EMAIL" }],
   "queues": {
     "producers": [{ "binding": "PHOTOS", "queue": "photos" }],
-    "consumers": [{ "queue": "photos", "max_batch_size": 10, "max_batch_timeout": 5 }]
+    "consumers": [{ "queue": "photos", "max_batch_size": 10, "max_batch_timeout": 5, "dead_letter_queue": "not-developed" }]
   },
   // The table "mailed" has one column: id TEXT PRIMARY KEY
   "d1_databases": [

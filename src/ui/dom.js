@@ -43,8 +43,10 @@ const KEY = 'antipode';
 /** Progress and answers, kept in this browser and nowhere else. */
 export const store = {
   read() {
+    if (this.refused) return this.memory;
     try {
-      return JSON.parse(localStorage.getItem(KEY)) ?? {};
+      const all = JSON.parse(localStorage.getItem(KEY));
+      return all && typeof all === 'object' && !Array.isArray(all) ? all : {};
     } catch {
       return this.memory ?? {};
     }
@@ -59,7 +61,8 @@ export const store = {
     try {
       localStorage.setItem(KEY, JSON.stringify(all));
     } catch {
-      // Private windows may refuse. Then it lasts as long as the page does.
+      // Private windows may refuse, and storage can be full. Then it lasts as long as the page does.
+      this.refused = true;
     }
   },
 };

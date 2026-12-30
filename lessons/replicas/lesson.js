@@ -146,6 +146,6 @@ A replica is a question to you and not to the database: **who is hurt if this is
   },
   recall: [
     { q: 'You switch on read replication. Nothing gets faster. Why?', options: ['It takes a day', 'The code does not open a session', 'Replicas are only for writing'], answer: 1, why: 'Without `withSession`, every query goes to the original.' },
-    { q: 'What does a bookmark promise?', options: ['That everybody sees the newest data', 'That you will not see less than you have seen before', 'That the query is fast'], answer: 1, why: 'A copy that is behind waits until it has caught up to your bookmark.' },
+    { q: 'What does a bookmark promise?', options: ['That everybody sees the newest data at the same moment', 'That you will not see less than you have seen before', 'That your question goes to the closest copy every time'], answer: 1, why: 'A copy that is behind waits until it has caught up to your bookmark.' },
   ],
 };

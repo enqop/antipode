@@ -133,7 +133,7 @@ A program that waits for a person used to be hard to write. You had to save ever
         ask: 'Inés answers after three days. How much processor time has the program used?',
         options: ['Three days', 'About a minute, for looking every now and then', 'Some milliseconds'],
         right: 2,
-        why: (r) => `${ms(r.usage['workers.cpu'])} for everything. While it waits, the program is not in memory at all. Only its log exists. When the answer comes, it begins with the first line, reads the log, and is back where it was. Waiting costs nothing [^workflows.idle], and it may take up to five years [^workflows.sleep].`,
+        why: (r) => `${ms(r.usage['workers.cpu'])} for everything. While it waits, the program is not in memory at all. Only its log exists. When the answer comes, it begins with the first line, reads the log, and is back where it was. Waiting uses no processor time [^workflows.idle], and it may take up to five years [^workflows.sleep].`,
       },
       knobs: [{ id: 'days', label: 'Inés answers after', value: 72, options: [{ value: 0.05, label: '3 minutes' }, { value: 1, label: '1 hour' }, { value: 72, label: '3 days' }, { value: 480, label: '20 days' }] }],
       views: ['lanes', 'logs'],
@@ -175,7 +175,7 @@ You now have three ways to do something later. They are a ladder: each one can d
     ask: '/architect Our signup sends three emails over a week and creates an account in two systems. Queue or workflow? Show me the steps and what happens if each one fails.',
   },
   recall: [
-    { q: 'A workflow crashes after step 3 of 5. What runs after the restart?', options: ['Everything again', 'The program from the first line, but steps 1 to 3 come from the log', 'Only step 5'], answer: 1, why: 'And the code **between** the steps runs again. So keep it free of surprises.' },
+    { q: 'A workflow crashes after step 3 of 5. What runs after the restart?', options: ['Everything again from the beginning, with all five steps', 'The program from the first line, but steps 1 to 3 come from the log', 'Only step 4 and 5, and nothing of the program before them'], answer: 1, why: 'And the code **between** the steps runs again. So keep it free of surprises.' },
     { q: 'What does a workflow cost while it waits three days for a person?', options: ['Three days of processor time', 'Nothing for the processor', 'One request per minute'], answer: 1, why: 'It is not in memory. Only its log is stored.' },
   ],
 };

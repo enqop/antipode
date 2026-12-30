@@ -145,7 +145,7 @@ export const errors = [
     id: '520', code: '520', name: 'An answer that is not one', sees: 'Web server is returning an unknown error',
     short: 'Your server picked up, and hung up without a word.',
     breaks: 'server', chain: ['you', 'edge', 'server'],
-    means: 'The connection was made and the question was sent. Then the server closed it, or sent something that is not HTTP. Mostly a program died in the middle of the work.',
+    means: 'The connection was made and the question was sent. Then the server closed it, or sent something that is not HTTP. Mostly a program died in the middle of the work. Sometimes a firewall or a security plugin on the server cuts off Cloudflare, because so many visits come from the same few addresses.',
     was: ['/var/log/nginx/error.log', `2026/03/02 03:11:07 [alert] 812#812: worker process 944
   exited on signal 11 (core dumped)
 2026/03/02 03:11:08 [alert] 812#812: worker process 947
@@ -166,7 +166,7 @@ export const errors = [
     id: '521', code: '521', name: 'Nobody is at the desk', sees: 'Web server is down',
     short: 'The computer is there. The program that should answer is not.',
     breaks: 'server', chain: ['you', 'edge', 'server'],
-    means: 'The server said **no**, and it said so at once. Somebody is at home, but nobody listens at this door. The program has stopped, or it listens at door 80 while Cloudflare knocks at 443.',
+    means: 'The server said **no**, and it said so at once. Somebody is at home, but nobody listens at this door. The program has stopped, or it listens at door 80 while Cloudflare knocks at 443. Or a firewall on the server sends Cloudflare away. Then it works when you ask the server directly.',
     was: ['on the server', `$ systemctl is-active nginx
 failed
 
@@ -208,7 +208,7 @@ $ sudo ufw status
 443/tcp                    ALLOW       104.16.0.0/13
 ...
 `],
-    find: [['Knock yourself, from a computer that is not in your network.', `curl -svo /dev/null --max-time 20 https://quieto.example --connect-to ::${IP}`], ['Compare the address with the one in the DNS. Has your server moved?', 'curl -s https://ifconfig.me']],
+    find: [['Knock yourself, from a computer that is not in your network. If it answers you and not Cloudflare, a firewall lets only some people in.', `curl -svo /dev/null --max-time 20 https://quieto.example --connect-to ::${IP}`], ['Ask **on the server** which address it has, and compare it with the one in the DNS. Has it moved?', 'curl -s https://ifconfig.me']],
     repair: 'Let Cloudflare’s addresses in, and only those. The list is public and it seldom changes. Better still, use a tunnel. Then no door has to be open.',
     never: 'With a tunnel, this error does not exist: the server calls Cloudflare, not the other way around.',
     cousins: '**521**: somebody says no. **523**: there is no road to this address at all. **524**: the call was answered, and then came nothing.',
@@ -238,7 +238,7 @@ app.get('/report/:id', (req, res) => {
 });
 `],
     find: [['Ask your server directly, and measure.', `curl -s -o /dev/null -w "%{time_starttransfer} s\\n" https://quieto.example/report --connect-to ::${IP}`]],
-    repair: 'Do not raise the limit. Answer at once with a number, do the work, and let the browser ask again. Nobody looks at a white page for three minutes, not even without an error.',
+    repair: 'Only an Enterprise plan can raise the limit, and it would not help your visitor. Answer at once with a number, do the work, and let the browser ask again. Nobody looks at a white page for three minutes, not even without an error.',
     never: 'Everything that may take longer than ten seconds becomes a job: a queue, or a workflow.',
     lesson: 'queues', docs: '/support/troubleshooting/http-status-codes/cloudflare-5xx-errors/error-524/', views: ['journey', 'logs', 'planet'],
     scene: (fixed) => {
@@ -286,7 +286,7 @@ app.get('/report/:id', (req, res) => {
 }
 `],
     find: [['Try the handshake yourself, with the right name.', `openssl s_client -connect ${IP}:443 -servername quieto.example </dev/null`]],
-    repair: 'Give the server a certificate for this name. Cloudflare makes one for free, and it is valid for up to 15 years, because only Cloudflare has to believe it.',
+    repair: 'Give the server a certificate for this name. Cloudflare makes one for free, and it is valid for up to 15 years, because only Cloudflare has to believe it. That is also its limit: if you switch the record to “DNS only” one day, every browser shows a warning.',
     never: 'Test the server with the command above after each change of its configuration.',
     cousins: '**526**: there is a certificate, but Cloudflare does not believe it.',
     lesson: 'tls', docs: '/support/troubleshooting/http-status-codes/cloudflare-5xx-errors/error-525/', views: ['journey', 'planet', 'logs'],
@@ -298,7 +298,7 @@ app.get('/report/:id', (req, res) => {
     id: '526', code: '526', name: 'A passport from last year', sees: 'Invalid SSL certificate',
     short: 'There is a certificate. Cloudflare looked at it, and shook its head.',
     breaks: 'road', chain: ['you', 'edge', 'server'],
-    means: 'In the mode **Full (strict)**, Cloudflare checks who the server is. The certificate has expired, belongs to another name, or was signed by nobody that Cloudflare knows. It worked for a year, and it stopped tonight without anybody touching anything.',
+    means: 'In the mode **Full (strict)**, Cloudflare checks who the server is. The certificate has expired, belongs to another name, or was signed by nobody that Cloudflare knows. It worked for three months, and it stopped tonight without anybody touching anything.',
     was: ['on the server', `$ openssl x509 -in /etc/ssl/quieto.pem -noout -dates -subject
 notBefore=Dec  2 00:00:00 2025 GMT
 notAfter=Mar  2 00:00:00 2026 GMT
@@ -310,7 +310,7 @@ subject=O = CloudFlare, Inc., CN = CloudFlare Origin Certificate
 `],
     find: [['Which certificate does the server show, and until when?', `openssl s_client -connect ${IP}:443 -servername quieto.example </dev/null 2>/dev/null | openssl x509 -noout -dates -subject`]],
     repair: 'Renew it. If the pages have to come back in the next minute, **Full** without “strict” is a bandage: encrypted, but nobody checks who is on the other side. Set a reminder to take it off again today.',
-    never: 'Use a certificate from Cloudflare for the server, or a tunnel, which needs none.',
+    never: 'Use a certificate from Cloudflare for the server (browsers do not know it, so keep the cloud orange), or a tunnel, which needs none.',
     lesson: 'tls', docs: '/support/troubleshooting/http-status-codes/cloudflare-5xx-errors/error-526/', views: ['journey', 'planet', 'logs'],
     scene: (fixed) => ({ server: { handle: home, cert: fixed ? 'origin-ca' : 'expired' }, zone: { ssl: 'strict', records: [at()] }, people: six() }),
     read: (r) => [saw(r)],
@@ -389,7 +389,7 @@ active
     means: 'Your own rule did this. It allows twenty requests in ten seconds, which sounds generous. But one page with 24 pictures is already 25 requests. The page opens, and half of it is missing.',
     was: ['zone.tf', limit('Not too fast', 'http.request.uri.path wildcard \\"/*\\"', 20)], now: ['zone.tf', limit('Password guessers', 'http.request.uri.path eq \\"/login\\"', 5)],
     find: [['In the dashboard, open Security, then Analytics, then Events. The rule that said no is written there, with its name.', null], ['Count what one visit costs. Open the page with the network view of your browser.', null]],
-    repair: 'Limit what is expensive or dangerous, and nothing else: the login, the search, the form. A new rule can begin with the action `log`. Then you see for a day whom it would have hit.',
+    repair: 'Limit what is expensive or dangerous, and nothing else: the login, the search, the form. Begin with a generous number, look for a day under Events whom it hits, and only then make it smaller.',
     never: 'Whole schools and companies share one address. Think of thirty people whenever you write “per address”.',
     lesson: 'ratelimit', docs: '/support/troubleshooting/http-status-codes/cloudflare-1xxx-errors/error-1015/', views: ['answers', 'gates', 'logs'],
     scene: () => ({
@@ -410,9 +410,9 @@ active
     means: 'A rule of your firewall fits the request. It was written against robots that look for `/wp-login.php`, and it says “everything that contains *login*”. Your members open `/login`.',
     was: ['zone.tf', guard('http.request.uri.path contains \\"login\\"')], now: ['zone.tf', guard('http.request.uri.path eq \\"/wp-login.php\\"')],
     find: [['The page shows a Ray ID. Ask the visitor for it, and look for it in Security, Analytics, Events. It names the rule.', null], ['Send the same request yourself.', 'curl -sI https://quieto.example/login | grep -iE "^(HTTP|cf-ray)"']],
-    repair: 'Make the rule narrower. If it is urgent, set its action to `log`, repair it in peace, and arm it again.',
-    never: 'Before a rule may block, let it log for a day.',
-    cousins: 'In older articles, this page is called **error 1020**. Today, a rule of the firewall shows the page without a number.',
+    repair: 'Make the rule narrower. If it is urgent, switch the rule off, repair it in peace, and switch it on again.',
+    never: 'Let a new rule ask before it blocks. With the action **Managed Challenge**, people come through and most robots do not, and after a day you see under Events whom it has met. (Only to write it down, the action `log`, is part of the Enterprise plan.)',
+    cousins: '**Error 1020, access denied**: another guard of your own has said no, such as API Shield. It stands in the same list of events.',
     lesson: 'rules', docs: '/waf/custom-rules/', views: ['answers', 'gates', 'logs'],
     scene: () => ({ server: { handle: home }, people: [...six('/login', 400), ...['warsaw', 'singapore', 'saopaulo'].map((from, i) => ({ from, name: `robot ${i + 1}`, bot: true, path: '/wp-login.php', at: 200 + i * 700 }))] }),
     tell: (v) => (v.bot ? (v.status === 403 ? 'a robot, stopped' : 'a robot, let in') : v.status === 403 ? 'an error: a member is blocked' : 'a member, let in'),
@@ -518,7 +518,7 @@ export default {
     id: 'old', code: 'no number', name: 'Nobody sees the new version', sees: 'The page from last week',
     short: 'You changed it. You see it. Your visitors do not.',
     breaks: 'you', chain: ['you', 'edge', 'server'],
-    means: 'There is no error, and that is the difficult part. Your server said “keep this for a day”, and everybody did: Cloudflare, and **every browser that had been there**. You can empty Cloudflare’s cache with one button. You cannot empty the browsers of your visitors.',
+    means: 'There is no error, and that is the difficult part. Your server said “keep this for a day”, and **every browser that had been there** did. Cloudflare does it as well, for pictures and scripts, and for pages if a cache rule says so. You can empty Cloudflare’s cache with one button. You cannot empty the browsers of your visitors.',
     was: ['what the server says', `cache-control: public, max-age=86400
 `], now: ['what the server says', `for the page:      cache-control: no-cache
 for /app.3f9a1c.js: cache-control: public, max-age=31536000, immutable
@@ -562,6 +562,67 @@ for /app.3f9a1c.js: cache-control: public, max-age=31536000, immutable
 ];
 
 export const error = (id) => errors.find((e) => e.id === id);
+
+const X = '/support/troubleshooting/http-status-codes/';
+const five = (n) => `${X}cloudflare-5xx-errors/error-${n}/`;
+const one = (n) => `${X}cloudflare-1xxx-errors/error-${n}/`;
+/** Numbers without an exhibit of their own: what they mean, what to do, and which exhibit is close. */
+export const others = [
+  { codes: ['500'], name: 'Internal server error', means: 'Your own server met an error and said so. Cloudflare only passes it on. If the page belongs to a Worker, the program has fallen over.', do: 'Read the log of your server for this minute. For a Worker: `npx wrangler tail --status error`.', near: ['1101'], docs: five('500') },
+  { codes: ['503'], name: 'Service unavailable', means: 'Your own server is overloaded, or somebody has put it into maintenance. If the page mentions “cloudflare”, the trouble is at Cloudflare.', do: 'Look at the load of the server. Then look at cloudflarestatus.com.', near: ['521', '520'], docs: five('503') },
+  { codes: ['504'], name: 'Gateway timeout', means: 'Your server is alive and asked something behind it, such as PHP or a database. That did not answer in time.', do: 'Read the log of your web server. It names the program that it has waited for.', near: ['524', '502'], docs: five('502-504') },
+  { codes: ['523'], name: 'Origin is unreachable', means: 'There is no road to this address. Mostly the address in the DNS is old, or a network in between does not know the way.', do: 'Compare the address in the DNS with the one that your server has today. If they are the same, ask your hoster about the route to Cloudflare.', near: ['522'], docs: five('523') },
+  { codes: ['530'], name: 'Look for a second number', means: '530 is only the number in your logs. On the page there is another one, which begins with 1, and that one says what is wrong.', do: 'Open the page and read the second number. Mostly it is 1016 or 1033.', near: ['1016', '1033'], docs: five('530') },
+  { codes: ['1000'], name: 'DNS points to prohibited IP', means: 'Your record points to an address of Cloudflare instead of your server. Cloudflare would call itself, again and again.', do: 'Put the real address of your server into the record. If the site is at a company that uses Cloudflare too, ask them to add your domain on their side.', near: ['1016'], docs: one('1000') },
+  { codes: ['1001', '1002'], name: 'The name leads nowhere', means: 'Cloudflare gets a visit for this name, and does not know the domain, or the name leads to an address that is not allowed.', do: 'Look if the domain is active in your account, and if the record exists.', near: ['1016', 'name'], docs: one('1001') },
+  { codes: ['1003'], name: 'Direct IP access not allowed', means: 'Somebody opened an address of Cloudflare as a number, without a name. Behind one address there are many sites, so Cloudflare cannot know which one.', do: 'Use the name. A Worker, too, has to call a name and not a number.', near: ['name'], docs: one('1003') },
+  { codes: ['1006', '1007', '1008', '1106'], name: 'Your address is banned', means: 'The owner of the site has blocked your address.', do: 'If it is your site: Security, then Analytics, then Events. Look for the address there, and take it off the list. If not, only the owner can help.', near: ['403'], docs: one('1006') },
+  { codes: ['1009'], name: 'Your country is blocked', means: 'The owner of the site has blocked the country of the visitor.', do: 'If it is your site, look at your rules about countries. They often hit travellers and people with a VPN.', near: ['403'], docs: one('1009') },
+  { codes: ['1010'], name: 'Your browser looks strange', means: 'The browser integrity check did not like how the program introduces itself. Mostly it is a script and not a person.', do: 'Give your script a `User-Agent` with a name, such as `my-app/1.0`.', near: ['403'], docs: one('1010') },
+  { codes: ['1014'], name: 'CNAME cross-user banned', means: 'Your name leads to a name in the account of somebody else at Cloudflare. That is only allowed if they have agreed.', do: 'Ask the other company to add your domain on their side. They need Cloudflare for SaaS for that.', near: ['1016'], docs: one('1014') },
+  { codes: ['1020'], name: 'Access denied', means: 'A guard of the site has said no.', do: 'If it is your site: take the Ray ID from the page and look for it in Security, Analytics, Events.', near: ['403'], docs: one('1020') },
+  { codes: ['429'], name: 'Too many requests', means: 'A limit was reached. It can be your own rule at Cloudflare, or a limit inside your own program.', do: 'If the page says “You are being rate limited”, it is your rule. If not, look into your program.', near: ['1015'], docs: `${X}4xx-client-error/error-429/` },
+  { codes: ['404'], name: 'Not found', means: 'Everything works. Your server or your Worker does not know this address.', do: 'Compare the address with the routes and files that you have. For a Worker with files, look at `assets.directory`.', near: [], docs: `${X}4xx-client-error/error-404/` },
+];
+
+/** What fits to a number or to the words on the screen. */
+export function look(text) {
+  const t = text.trim().toLowerCase().replace(/^(error|http|status|code)[\s:]+/, '');
+  if (!t) return { found: errors, others: [] };
+  const number = /\b\d{3,4}\b/.exec(t)?.[0];
+  if (number) return { number, found: errors.filter((e) => e.code === number), others: others.filter((o) => o.codes.includes(number)) };
+  const words = t.match(/[\p{L}\p{N}_’']{2,}/gu) ?? [];
+  const score = (s, w) => (s.toLowerCase().includes(w) ? 1 : 0);
+  const rank = (list, textOf) => list.map((e) => [words.reduce((n, w) => n + score(textOf(e), w), 0), e]).filter(([n]) => n && n >= words.length * 0.6).sort((a, b) => b[0] - a[0]).map(([, e]) => e);
+  return { found: rank(errors, (e) => `${e.code} ${e.name} ${e.sees} ${e.short} ${e.means}`), others: rank(others, (o) => `${o.name} ${o.means}`) };
+}
+
+/** For somebody else who runs the server: what is wrong, how to see it, and what is needed. In their words, not in ours. */
+const LETTERS = {
+  520: ['Cloudflare reaches the server, but the answer is empty or not valid HTTP.', ['What is in the error log of the web server for this time?', 'Does a firewall or a security plugin cut off connections from Cloudflare?', 'Are the response headers larger than 128 KB?']],
+  521: ['The server refuses connections from Cloudflare on port 443.', ['Is the web server running, and does it listen on port 443?', 'Does a firewall or fail2ban reject the addresses of Cloudflare?']],
+  522: ['Cloudflare gets no answer at all when it opens a connection to the server. It gives up after 19 seconds.', ['Do the firewall and the network let the addresses of Cloudflare through to port 443?', 'Is {ip} still the right address?', 'Is the server overloaded?']],
+  524: ['The connection works, but the server needs more than 125 seconds for the first byte of the answer.', ['Which program or database query takes so long?', 'Can it run in the background, so that the page answers at once?']],
+  525: ['The TLS handshake between Cloudflare and the server fails.', ['Is TLS switched on for port 443, with a certificate for {domain}?', 'Does the server support SNI and TLS 1.2 or later?']],
+  526: ['Cloudflare does not accept the certificate of the server.', ['Has it expired? Is it for {domain}? Is the whole chain sent?', 'Could you renew it, or install a Cloudflare Origin CA certificate that I send you?']],
+};
+export const letter = (id, { domain, ip }) => {
+  const l = LETTERS[id];
+  if (!l) return null;
+  const fill = (s) => s.replaceAll('{domain}', domain).replaceAll('{ip}', ip);
+  return `Hello,
+
+visitors of ${domain} see error ${id} from Cloudflare. ${l[0]}
+
+The server is ${ip}. It began at: (time and time zone)
+
+${l[1].map((q) => `- ${fill(q)}`).join('\n')}
+
+The addresses of Cloudflare: https://www.cloudflare.com/ips/
+About this error: https://developers.cloudflare.com${five(id)}
+
+Thank you!`;
+};
 
 /** Cause it, or show that it is repaired. Called in the background thread. */
 export async function cause({ id, fixed = false }, run) {

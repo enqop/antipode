@@ -10,6 +10,7 @@ import { lessons, parts } from '../content/curriculum.js';
 import { products } from '../content/atlas.js';
 import { errors } from '../content/errors.js';
 import { world } from '../content/diagrams.js';
+import { calls } from '../content/shift.js';
 import { cities, km } from '../sim/geo.js';
 import { Diagram } from './diagram';
 import { calm, onMode } from './dom.js';
@@ -38,6 +39,8 @@ function Planet() {
   now.current.going = going;
   const [far, near] = [wait(race.from, false), wait(race.from, true)];
   const name = race.from.name ?? 'this spot';
+  const next = progress.next();
+  const begun = next && lessons.some((l) => progress.part(l.id));
 
   useEffect(() => {
     const globe: any = new Globe(canvas.current!);
@@ -134,7 +137,7 @@ function Planet() {
           <h1 className="type-display">Learn Cloudflare on a planet you can break</h1>
           <p className="type-lead mt-5 max-w-[44ch] text-muted-foreground">You run a small observatory in Chile, and the whole world opens its site. You write the code. The planet shows you who waits, what it costs, and who gets in.</p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <ButtonLink size="lg" href="#request">Start with the first night<ArrowRight /></ButtonLink>
+            <ButtonLink size="lg" href={begun ? `#${next.id}` : '#request'}>{begun ? `Go on with “${next.title}”` : 'Start lesson 1'}<ArrowRight /></ButtonLink>
             <ButtonLink size="lg" variant="outline" href="#lessons">See all {lessons.length} lessons</ButtonLink>
           </div>
         </div>
@@ -145,13 +148,13 @@ function Planet() {
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="type-subheading">Somebody in {name} opens the site</p>
-              <p className="type-small mt-1 text-muted-foreground">{Math.round(far / near)} times faster through Cloudflare. Press the globe to open it from somewhere else.</p>
+              <p className="type-small mt-1 text-muted-foreground">{Math.round(far / near)} times faster when a copy of the page is already nearby. Press the globe to open it from somewhere else.</p>
             </div>
             {!calm() && <IconButton label={going ? 'Pause' : 'Go on'} icon={going ? <Pause /> : <Play />} onClick={() => go(!going)} />}
           </div>
           <div className="grid gap-2.5">
-            <Lane kind="far" to="Straight to the server" ms={far} />
-            <Lane kind="near" to="Through Cloudflare" ms={near} />
+            <Lane kind="far" to="From the server in Chile" ms={far} />
+            <Lane kind="near" to="From a copy nearby, at Cloudflare" ms={near} />
           </div>
         </Card>
       </div>
@@ -192,7 +195,7 @@ function Demo() {
     <section ref={el} className={cn(BAND, 'grid grid-cols-1 items-center gap-x-14 gap-y-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]')}>
       <div className="flex flex-col items-start gap-5">
         <h2 className="type-title">Change one thing. See what the planet does.</h2>
-        <p>A photo of the Carina Nebula is suddenly famous. Forty people want to see it at the same moment, and there is one cable up to the mountain. Both addresses lead to the same photo.</p>
+        <p>A photo of the Carina Nebula is suddenly famous. Forty people want to see it at the same moment, and there is one cable up to the mountain. Both addresses lead to the same photo. <strong>Press the other one.</strong></p>
         <ToggleGroup label="The address of the photo" value={path ?? ''} onValueChange={set} items={Object.keys(WORDS).map((value) => ({ value, label: value }))} className="font-mono max-[26rem]:flex-col max-[26rem]:rounded-field max-[26rem]:[&>button]:w-full" />
         <p aria-live="polite" className="text-muted-foreground lg:min-h-[6.2em]">{path && WORDS[path]}</p>
         <p>Every lesson works like this. You feel a problem, you fix it in real code, you see what it costs, and then you try to break it. <a className="link" href="#cache">This one is from “The photo everyone wants”.</a></p>
@@ -204,8 +207,6 @@ function Demo() {
 
 /** One map of everything, and nine ways through it: the chapters. */
 function Everything() {
-  const next = progress.next();
-  const begun = next && lessons.some((l) => progress.part(l.id));
   const [way, go] = useState(0);
   const p = parts[way];
   const first = lessons.find((l) => l.part === p.id)!;
@@ -216,7 +217,6 @@ function Everything() {
       <Diagram as="h3" of={world} title={p.title} names={Object.fromEntries(parts.map((x, i) => [x.id, `${i + 1}. ${x.title}`]))} way={way} onWay={go}>
         <ButtonLink variant="link" href={`#${first.id}`} className="h-auto min-w-0 shrink whitespace-normal text-start">The first lesson about it: {first.title}</ButtonLink>
       </Diagram>
-      <div className="mt-8"><ButtonLink variant="outline" href={begun ? `#${next.id}` : '#lessons'}>{begun ? `Go on with “${next.title}”` : 'See all lessons'}</ButtonLink></div>
     </div></section>
   );
 }
@@ -227,8 +227,8 @@ at 10s, D1 breaks
 at 20s, everything is purged`;
 
 /** A room is a card with a piece of what is inside. */
-const Room = ({ id, name, say, wide, children }: { id: string; name: string; say: string; wide?: boolean; children: React.ReactNode }) => (
-  <li className={wide ? 'md:col-span-3' : 'md:col-span-2'}>
+const Room = ({ id, name, say, children }: { id: string; name: string; say: string; children: React.ReactNode }) => (
+  <li>
     <a href={`#${id}`} className="pressable group block h-full rounded-surface">
       <Card className="h-full gap-0 overflow-hidden p-0">
         <div aria-hidden="true" className="room">{children}</div>
@@ -242,12 +242,15 @@ const Room = ({ id, name, say, wide, children }: { id: string; name: string; say
 );
 const Rooms = () => (
   <section className={cn(BAND, 'pb-0 lg:pb-0')}>
-    <h2 className="type-title">When you do not need a lesson</h2>
-    <ul className="mt-8 grid gap-4 md:grid-cols-6">
-      <Room wide id="atlas" name="Atlas" say={`${products.length} things that Cloudflare offers, in plain words: what it is, what it replaces, and when to leave it alone.`}>
+    <h2 className="type-title">More than lessons</h2>
+    <ul className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <Room id="shift" name="The night shift" say={`${calls.length} people call and say what they see. Nobody tells you which product it is about. Find the cause, repair it, prove it.`}>
+        <div className="talk"><p>{calls[0]!.says}</p><p>{calls[0]!.desk}</p></div>
+      </Room>
+      <Room id="atlas" name="Atlas" say={`${products.length} things that Cloudflare offers, in plain words: what it is, what it replaces, and when to leave it alone.`}>
         <div className="names">{products.slice(0, 44).map((x: any) => <span key={x.name}>{x.name}</span>)}</div>
       </Room>
-      <Room wide id="errors" name="Errors" say="You see “522” on your screen, and people are waiting. Cause it here on purpose, and see how it is repaired.">
+      <Room id="errors" name="Errors" say="You see “522” on your screen, and people are waiting. Cause it here on purpose, and see how it is repaired.">
         <div className="codes">{errors.filter((e: any) => /^\d+$/.test(e.code)).slice(0, 12).map((e: any) => <span key={e.id} className={e.id === '522' ? 'on' : ''}>{e.code}</span>)}</div>
       </Room>
       <Room id="security" name="Security" say="One night, one stranger with a language model, eight walls. Build them, and see how far it gets.">

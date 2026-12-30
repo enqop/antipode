@@ -168,7 +168,7 @@ There is a second reason for it. On the first evening, the motor does not answer
     ask: '/in-my-code Look at our cron jobs. Which of them would break when the clocks change, and which would lose a day if they fail once?',
   },
   recall: [
-    { q: 'You write `0 9 * * *` in Madrid, in summer. What time is it there when it runs?', options: ['9:00', '11:00', '7:00'], answer: 1, why: '9:00 UTC. In summer, Madrid is two hours ahead.' },
-    { q: 'Why is “compare what should be with what is” better than “do it at 22:30”?', options: ['It needs less code', 'If it fails once, the next run repairs it', 'It is cheaper'], answer: 1, why: 'It also does not care about summer time or the season.' },
+    { q: 'You write `0 9 * * *` in Madrid, in summer. What time is it there when it runs?', options: ['09:00', '11:00', '07:00'], answer: 1, why: '9:00 UTC. In summer, Madrid is two hours ahead.' },
+    { q: 'Why is “compare what should be with what is” better than “do it at 22:30”?', options: ['It runs less often, so it costs less', 'If it fails once, the next run repairs it', 'It always runs at the exact minute'], answer: 1, why: 'It also does not care about summer time or the season.' },
   ],
 };

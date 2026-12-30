@@ -71,7 +71,7 @@ Three people search. One asks for Vega, one for Canopus and one for a star that 
       seconds: 9,
       scene: () => ({ zone, resources: catalog(MANY), people: [{ from: 'santiago', name: 'Ana', path: find('Vega'), browser: false }, { from: 'lima', name: 'Bruno', at: 400, path: find('Canopus'), browser: false }, { from: 'santiago', name: 'Carla', at: 800, path: find('Nibiru'), browser: false }], month: { visits: 3e6 } }),
       read: (r) => [['Rows read for three searches', num(rowsOf(r))], ['Three million searches a month', usd(r.bill.total)]],
-      after: 'The time is not the worst part. D1 charges for the rows it **looks at**, and not for the rows it gives you [^d1.scan]. Three people wanted one star each, and you pay for six hundred thousand.',
+      after: 'The time is not the worst part. D1 charges for the rows it **looks at**, and not for the rows it gives you [^d1.scan]. Three people wanted one star each, and you pay for six hundred thousand. On the free plan there are five million rows a day [^d1.free.read]. That is enough for **25 searches** of this kind.',
     },
     {
       title: 'The list at the end of the book',
@@ -164,7 +164,7 @@ Then come two more visitors. Somebody looks for *O'Hara's Star*, which exists. A
     ask: '/break-it Look at my D1 queries. Which of them scan a whole table, and what will that cost with a million users?',
   },
   recall: [
-    { q: 'A query returns 3 rows and had to look at 50,000. What do you pay for?', options: ['3 rows', '50,000 rows', 'One query'], answer: 1, why: 'Rows read are what the database looked at. An index brings that number down.' },
-    { q: 'Why is `WHERE name = ?` with `.bind(name)` better than putting the name into the text?', options: ['It is shorter', 'What a visitor types can never become part of the instruction', 'It is faster'], answer: 1, why: 'The value and the sentence stay separate. No input can change what the query does.' },
+    { q: 'A query returns 3 rows and had to look at 50,000. What do you pay for?', options: ['3 rows, the result', '50,000 rows', '1 row, the query'], answer: 1, why: 'Rows read are what the database looked at. An index brings that number down.' },
+    { q: 'Why is `WHERE name = ?` with `.bind(name)` better than putting the name into the text?', options: ['The query is shorter, and the database can read it more quickly', 'What a visitor types can never become part of the instruction', 'The database then keeps the answer and does not have to search again'], answer: 1, why: 'The value and the sentence stay separate. No input can change what the query does.' },
   ],
 };

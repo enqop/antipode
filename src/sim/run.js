@@ -69,7 +69,7 @@ async function build(scene) {
   let first = null;
   for (const w of workers) {
     const config = typeof w.config === 'object' ? w.config : jsonc(w.config ?? w.files['wrangler.jsonc']);
-    const wrong = complaints(config, w.files);
+    const wrong = complaints(config, w.files, scene.folder);
     if (wrong.length) throw new ConfigError(wrong[0], 'wrangler.jsonc', 1);
     runtime.deploy(config.name, { files: w.files, config, assets: w.assets ?? scene.assets, secrets: w.secrets ?? scene.secrets });
     await runtime.check(config.name);
@@ -292,6 +292,13 @@ async function play(world, scene) {
   if (world.zone.balancer?.monitor) start(0, () => world.edge.watch(end < Infinity ? end : Math.max(0, ...people.map((p) => p.at ?? 0)) + 60_000), 'monitor');
   await planet.clock.run(end);
   if (world.broken) throw world.broken;
+  // Nothing is left to do, and somebody is still waiting: their answer will never come.
+  if (end === Infinity) for (const t of planet.traces) if (t.kind === 'visit' && t.end == null) hung(planet, t);
+}
+function hung(planet, t) {
+  const message = 'The Worker’s code had hung and would never generate a response. It waits for something that nobody will ever finish.';
+  Object.assign(t, { end: planet.now, ms: planet.now - t.start, status: 500, by: 'worker', body: 'error code: 1101', headers: {}, error: { code: 1101, message } });
+  t.log('error', message);
 }
 
 /** The minutes at which a cron expression fires, as milliseconds from the start. In UTC. */

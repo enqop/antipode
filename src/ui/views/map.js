@@ -10,7 +10,8 @@ const GLYPH = { database: 'D1', replica: 'copy', bucket: 'R2', object: 'object',
 export function mapView(host, report, { center, camera, proxied = true } = {}) {
   const canvas = h('canvas.map', { role: 'img' });
   const legend = h('ul.legend');
-  host.replaceChildren(h('.mapbox', canvas), legend);
+  const table = h('div.sr-only');
+  host.replaceChildren(h('.mapbox', canvas), legend, table);
   const map = new PlanetMap(canvas, { plates: 2, center, camera });
   let at = [Infinity, Infinity];
 
@@ -53,6 +54,12 @@ export function mapView(host, report, { center, camera, proxied = true } = {}) {
   for (const v of report.visits) by.set(v.failed ? 'nobody' : v.by, (by.get(v.failed ? 'nobody' : v.by) ?? 0) + 1);
   legend.append(...[...by].map(([k, n]) => h('li', h('span.swatch', { style: { background: WHO[k]?.color ?? 'var(--soft)' } }), `${n.toLocaleString('en')} answered by ${WHO[k]?.word ?? k}`)));
   canvas.setAttribute('aria-label', `Map of the world. ${[...by].map(([k, n]) => `${n} of ${report.visits.length} visits were answered by ${WHO[k]?.word ?? k}`).join('. ')}.`);
+
+  // And who waited how long, for everybody who does not see it.
+  if (few) table.append(h('p', 'How long each city waited:'), h('ul', [...cities].map(([id, list]) => {
+    const times = list.filter((v) => !v.failed).map((v) => v.ms);
+    return h('li', `${place(id).name}: ${times.length ? time(times.reduce((a, b) => a + b) / times.length) : 'no answer'}${list.length > 1 ? `, ${list.length} visits` : ''}`);
+  })));
 
   const paint = () => {
     if (!map.box) return;

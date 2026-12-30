@@ -103,7 +103,7 @@ Each result has a list called \`results\`.`,
           const trips = max(r.visits.map((v) => v.spans.filter((s) => s.kind === 'd1').length));
           return trips === 1 || `There are still ${trips} trips.`;
         },
-        met: 'One trip there, one trip back. The database answers all four at the same time.',
+        met: 'One trip there, one trip back. The database answers all four one after the other, but they wait for each other in the same building and not across an ocean. And they belong together: if one of them fails, none of them is kept.',
       },
       hints: ['A question without `.first()` or `.all()` at the end is only prepared, and not asked yet. That is what `batch` wants.', 'With `batch`, every answer is a list. The weather is `weather.results[0].sky`.'],
       answer: { 'src/index.js': [[`    const weather = await env.DB
@@ -145,11 +145,11 @@ Each result has a list called \`results\`.`,
     use: ['Smart Placement, when a request needs two or more trips to one place, one after the other.', '`batch`, when the questions do not depend on each other.'],
     not: ['Workers that mostly answer by themselves, from KV or from a cache.'],
     connects: 'In the lesson about [[Durable Object|Durable Objects]] you see a third way: put the code and the data into the same small box, so that there is no conversation over a distance at all.',
-    real: { title: 'On your own account', say: 'Smart Placement needs some traffic before it can decide. In Wrangler’s output or in the dashboard you can see what it chose. [How it decides](https://developers.cloudflare.com/workers/configuration/placement/).' },
+    real: { title: 'On your own account', say: 'Smart Placement needs steady traffic from several places, and up to 15 minutes, before it can decide. With little traffic it does nothing. The answer tells you what it chose, in the header `cf-placement`: `remote-IAD` means that your program ran near Washington. [How it decides](https://developers.cloudflare.com/workers/configuration/placement/).' },
     ask: '/in-my-code Count the round trips that my Worker makes for one request, and tell me which could go away',
   },
   recall: [
     { q: 'A Worker asks a far database four questions, one after the other. Where should it run?', options: ['Near the visitor', 'Near the database', 'It does not matter'], answer: 1, why: 'Four trips over the ocean become one.' },
-    { q: 'And if it asks only one question?', options: ['Near the visitor, always', 'Near the database, always', 'It makes hardly any difference'], answer: 2, why: 'One trip is needed in both cases.' },
+    { q: 'And if it asks only one question?', options: ['Near the visitor, that is always faster', 'Near the database, that is always faster', 'It makes hardly any difference'], answer: 2, why: 'One trip is needed in both cases.' },
   ],
 };

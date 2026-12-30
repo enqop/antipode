@@ -47,6 +47,7 @@ async function ticket(id, member, env) {
 
 // 60 seats for each night.
 async function book({ night, seats }, member, env) {
+  if (!Number.isInteger(seats) || seats < 1) return NO('How many seats?', 400);
   // How many are gone, and how many of those does this member have already?
   const { taken, mine } = await env.DB.prepare(`
     SELECT COALESCE(SUM(seats), 0) AS taken, COALESCE(SUM(CASE WHEN owner = ?2 THEN seats END), 0) AS mine

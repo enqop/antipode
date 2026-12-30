@@ -9,7 +9,10 @@ if (!name || name === 'open') {
     console.error('The page is not built yet. Run `npm install` once, and then `npm start`.');
     process.exit(1);
   }
-  const { url } = await serve();
+  const { url } = await serve().catch((e) => {
+    console.error(e.message);
+    process.exit(1);
+  });
   console.log(`Antipode is open: ${url}${args[0] ? `/#${args[0].replace(/^#/, '')}` : ''}`);
 } else if (['-h', '--help'].includes(name) || args.includes('--help')) {
   await help([name.replace(/^-+(h|help)$/, '')]);

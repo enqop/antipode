@@ -34,9 +34,14 @@ Before you send it:
 1. The first step makes people feel a problem, before the product has a name.
 2. The mistake in it is one that a clever person makes.
 3. Each number comes from the run, or from `facts/facts.js` with its source.
-4. The tests pass. They play each step, check that the goal is not reached before and is reached after the solution, and look for words that nobody has explained.
+4. A question has one answer that is right and others that a sensible person would choose. The right one is not the longest, and each wrong one says why it is wrong.
+5. The tests pass. They play each step, check that the goal is not reached before and is reached after the solution, and look for words that nobody has explained.
 
 Attacks are welcome if they happen on the planet, to the observatory, and if the lesson is about closing the door. Nothing that works against a real product as it is, please.
+
+## A new call for the night shift
+
+The calls are in [`src/content/shift.js`](src/content/shift.js). Somebody says what they see, in their own words. The call never names the product, because the caller does not know it. The tests check that it is broken at first, that the solution repairs it, and that no product is named before it is solved.
 
 ## Compare with the real thing
 

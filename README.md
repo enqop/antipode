@@ -92,6 +92,15 @@ Each of the 51 lessons begins with something that goes wrong there. You **feel**
 - **A bill that surprises nobody.** Every question to every model through one counter. *AI Gateway*
 - **Let it decide.** A program that chooses its next step, and the walls around it. *Agents, Durable Objects*
 
+**Running it for real**
+
+- **Friday evening.** Give the new version to one visitor in ten first. *Workers Versions*
+- **Settings in a file.** Changes that can be read, reviewed and undone. *Terraform*
+- **Something is slow.** From a complaint to the line of code. *Workers Observability, Analytics Engine*
+- **The power goes out.** What still works when the mountain does not. *Load Balancing, Health Checks*
+- **What it costs.** Three designs for the same site, and three bills. *Pricing*
+- **The night of the comet.** Everything at once. You decide.
+
 **The stranger**
 
 - **Nobody is interested in us.** Why every small site is visited now, and what they look for first. *WAF*
@@ -108,21 +117,13 @@ Each of the 51 lessons begins with something that goes wrong there. You **feel**
 - **Somebody is inside.** The first hour, in the right order. *Audit Logs, API Tokens*
 - **The night of the stranger.** Everything it knows, against everything you have built.
 
-**Running it for real**
-
-- **Friday evening.** Give the new version to one visitor in ten first. *Workers Versions*
-- **Settings in a file.** Changes that can be read, reviewed and undone. *Terraform*
-- **Something is slow.** From a complaint to the line of code. *Workers Observability, Analytics Engine*
-- **The power goes out.** What still works when the mountain does not. *Load Balancing, Health Checks*
-- **What it costs.** Three designs for the same site, and three bills. *Pricing*
-- **The night of the comet.** Everything at once. You decide.
-
 </details>
 
 And when you do not need a lesson:
 
+- **The night shift.** 12 people call and say what they see. Nobody tells you which lesson it belongs to. Find out what is wrong, and repair it in the code.
 - **Atlas.** 143 things that Cloudflare offers, in plain words: what it is, when you would want it, what it replaces, and when to leave it alone.
-- **Errors.** You see “522” on your screen, and people are waiting. Cause it here on purpose, see what happens, and how it is repaired. 18 of them.
+- **Errors.** You see “522” on your screen, and people are waiting. Cause it here on purpose, see what happens, and how it is repaired. 18 of them, short answers for 15 more, and a message for your hoster if somebody else runs the server.
 - **Security.** What can happen to a site today: 28 things, what stops each of them, and a `THREATS.md` for your own project.
 - **Playground.** An empty planet. Write down who comes and what goes wrong, one sentence a line, and send somebody the link.
 
@@ -191,7 +192,7 @@ A simulator that is wrong teaches wrong things. So:
 
 - **Your code really runs**, against bindings that behave like Cloudflare's. 146 small programs were given to the planet and to [workerd](https://github.com/cloudflare/workerd), the runtime that Cloudflare uses. 143 answers are the same, and the other three are [explained](tools/real/different.mjs).
 - **The settings are real.** All 161 states of the projects in the lessons went through `wrangler deploy --dry-run`, and all 65 sets of Terraform files through `terraform validate`.
-- **135 prices, limits and rules** have the sentence in Cloudflare's documentation next to them, last compared on 30 December 2026. `npm run facts` compares them again.
+- **136 prices, limits and rules** have the sentence in Cloudflare's documentation next to them, last compared on 30 December 2026. `npm run facts` compares them again.
 - **What is simplified is written down**: [How honest is it?](docs/how-honest.md) Distances are right, but real networks are less regular. The language model is a set of rules, so that a lesson about it is not a matter of luck.
 
 ## What leaves your computer

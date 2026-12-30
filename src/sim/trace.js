@@ -88,6 +88,14 @@ export class Invocation {
     this.#owed += ms;
   }
 
+  /** The processor worked until the limit, and the visitor waited for that. */
+  async burn() {
+    const ms = Math.min(this.limit, 30_000) - this.cpu;
+    if (ms > 0 && Number.isFinite(ms)) this.use(ms);
+    this.planet.turns.n = 0;
+    await this.pay();
+  }
+
   /** Let the time pass that the processor has been busy. */
   async pay() {
     const { planet } = this;

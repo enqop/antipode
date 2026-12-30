@@ -193,8 +193,8 @@ Inés wants a page about it. It should help the people who will work here in fiv
     ask: '/architect I want to build this: … Interview me first. Then draw it, tell me what it costs, and what breaks first.',
   },
   recall: [
-    { q: 'What do you give to a Durable Object, and not to KV?', options: ['A text that everybody reads', 'A decision that must be made only once', 'Large files'], answer: 1, why: 'There is only one of it, and it does one thing at a time.' },
+    { q: 'What do you give to a Durable Object, and not to KV?', options: ['A text that everybody reads often', 'A decision that must be made only once', 'A picture that is several megabytes'], answer: 1, why: 'There is only one of it, and it does one thing at a time.' },
     { q: 'An email has to arrive, even if the mail service is down for a minute. What do you take?', options: ['`waitUntil`', 'A queue', 'A longer time limit'], answer: 1, why: 'A queue keeps the message and tries again. What is in `waitUntil` is lost when it fails.' },
-    { q: 'A service that you depend on is silent. What do visitors see?', options: ['That depends on what you decided beforehand', 'An error, always', 'Cloudflare finds a solution'], answer: 0, why: 'A time limit, a copy, a second sentence, or an honest error. But decide it before.' },
+    { q: 'A service that you depend on is silent. What do visitors see?', options: ['That depends on what you decided beforehand', 'An error page with a number, always', 'The last page from the cache, always'], answer: 0, why: 'A time limit, a copy, a second sentence, or an honest error. But decide it before.' },
   ],
 };

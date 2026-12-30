@@ -38,7 +38,7 @@ The archive has 40 terabytes. Universities around the world download 200 terabyt
         ask: 'With R2, what do the downloads cost?',
         options: ['About $18,000 a month', 'About $1,800 a month', 'Almost nothing'],
         right: 2,
-        why: () => 'R2 does not charge for data that leaves [^r2.price.egress]. You pay for the space, and a little for each request. At 9 cents per gigabyte, the same downloads would cost about $18,000. **Every month.**',
+        why: () => 'R2 does not charge for data that leaves [^r2.price.egress]. You pay for the space, and a little for each request. At 9 cents per gigabyte, the same downloads would cost up to $18,000. **Every month.**',
       },
       knobs: [
         { id: 'tb', label: 'Stored', values: [0.01, 1, 10, 40, 200], value: 40, unit: 'TB', still: true },
@@ -83,13 +83,13 @@ R2 is one place. The [[cache]] is everywhere. The two belong together. A Worker 
       open: ['src/index.js', 'wrangler.jsonc'],
       show: ['src/index.js', 'wrangler.jsonc'],
       goal: {
-        say: 'Each city asks the bucket for the poster only once.',
+        say: 'The bucket is asked for the poster once or twice for each part of the world, and not once for each visit.',
         test: (r) => {
           const reads = r.usage['r2.b'] ?? 0;
           if (r.visits.some((v) => v.status !== 200)) return `Somebody got status ${r.visits.find((v) => v.status !== 200).status}.`;
           return reads <= 5 || `The bucket was asked ${reads} times, for ${r.visits.length} visits. ${/HIT|MISS/.test(r.visits.at(-1).cache ?? '') ? '' : r.visits.at(-1).cache === 'BYPASS' ? 'The cache is there, but the answer does not say that it may be kept.' : 'There is no cache in front of the Worker yet.'}`;
         },
-        met: 'The bucket keeps the original, the caches keep the copies, and your code only runs when a copy is missing.',
+        met: 'The bucket keeps the original, the caches keep the copies, and your code only runs when a copy is missing. Every visit still counts as a request to the Worker. What you save is the time, the processor and the questions to the bucket.',
       },
       hints: ['Two changes are needed: one line in each file.', 'In the code: `headers.set(\'cache-control\', \'public, max-age=86400\');`', 'In `wrangler.jsonc`, below `"main"`: `"cache": { "enabled": true },`'],
       answer: {
@@ -118,7 +118,7 @@ Look again at the first Worker in this lesson. Anybody who sends a \`PUT\` can w
     },
   ],
   ends: {
-    keep: 'R2 keeps files of any size, and it costs nothing to send them out. A new file is visible at once. It lives in **one** place, so put a cache in front of whatever many people want.',
+    keep: 'R2 keeps files of up to 5 terabytes (above 5 gigabytes, you send them in parts), and it costs nothing to send them out. A new file is visible at once. It lives in **one** place, so put a cache in front of whatever many people want.',
     use: ['Photos, videos, backups, exports, raw data, files that visitors upload.', 'Large data that others download. This is where the difference to other clouds is greatest.'],
     not: ['Small settings that every request needs. [[KV]] is faster.', 'Things that you want to search or sort. Keep the facts in [[D1]] and only the file in R2.'],
     numbers: ['r2.price.storage', 'r2.price.a', 'r2.price.b', 'r2.price.egress'],
@@ -133,6 +133,6 @@ Look again at the first Worker in this lesson. Anybody who sends a \`PUT\` can w
   },
   recall: [
     { q: 'What do you pay for when somebody downloads a 60 MB file from R2?', options: ['60 MB of outgoing data', 'One read operation', 'Nothing at all'], answer: 1, why: 'One class B operation. A million of them cost 36 cents.' },
-    { q: 'Why put a cache in front of R2, if sending data out is free?', options: ['Because the bucket is in one place, and the visitors are everywhere', 'Because R2 loses files', 'Because the cache is larger'], answer: 0, why: 'It is about distance, and a little about the price of the reads.' },
+    { q: 'Why put a cache in front of R2, if sending data out is free?', options: ['Because the bucket is in one place, and the visitors are everywhere', 'Because R2 may lose a file, and the cache still has a second copy', 'Because files from a bucket cannot be opened by a browser directly'], answer: 0, why: 'It is about distance, and a little about the price of the reads.' },
   ],
 };

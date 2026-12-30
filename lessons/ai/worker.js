@@ -15,6 +15,8 @@ export default {
         { role: 'user', content: question },
       ],
       max_tokens: 100,
+      // This model can think before it answers. You pay for that, and opening hours do not need it.
+      chat_template_kwargs: { enable_thinking: false },
     });
 
     return new Response(answer.choices[0].message.content);

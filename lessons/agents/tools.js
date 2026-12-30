@@ -18,6 +18,9 @@ export const hands = {
     return Object.fromEntries(results.map((r) => [r.night, `${r.free} seats`]));
   },
   async book_seat({ night }, env, who) {
+    // Look and take in one step. Otherwise two people get the last seat.
+    const { meta } = await env.DB.prepare('UPDATE nights SET free = free - 1 WHERE night = ? AND free > 0').bind(night).run();
+    if (!meta.changes) return { error: `No free seat on ${night}` };
     await env.DB.prepare('INSERT INTO bookings VALUES (?, ?)').bind(who, night).run();
     return { booked: `${night}, for ${who}` };
   },

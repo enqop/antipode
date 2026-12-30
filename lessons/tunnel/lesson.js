@@ -128,6 +128,6 @@ It sounds like a detour. Look for yourself.`,
   },
   recall: [
     { q: 'Who opens the connection in a tunnel?', options: ['Cloudflare calls your server', 'Your server calls Cloudflare', 'The visitor calls your server'], answer: 1, why: 'The call comes from inside. That is why the firewall can stay closed for everything from outside.' },
-    { q: 'Visitors see error 1033. What has happened?', options: ['The DNS record is missing', 'No cloudflared is connected at the moment', 'The website is too slow'], answer: 1, why: 'Cloudflare knows the tunnel, but nobody is at the other end. A second copy on another computer prevents this.' },
+    { q: 'Visitors see error 1033. What has happened?', options: ['The DNS record of the site is missing', 'No cloudflared is connected at the moment', 'The website behind it is too slow'], answer: 1, why: 'Cloudflare knows the tunnel, but nobody is at the other end. A second copy on another computer prevents this.' },
   ],
 };

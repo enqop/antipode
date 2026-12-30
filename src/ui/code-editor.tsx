@@ -41,6 +41,18 @@ export function useFiles(first: Files) {
       setTrouble(null);
       put({ ...old, ...next });
     },
+    /** Somebody's visit ended in an error, and we know the line. */
+    point(report: any) {
+      const v = report?.visits?.find((v: any) => v.error?.line && now.current[v.error.file] !== undefined);
+      if (!v) return;
+      const { line, message } = v.error;
+      // A new version that is still being tried out has a file of its own.
+      const file = v.error.file === 'src/index.js' && now.current['next/index.js'] !== undefined ? 'next/index.js' : v.error.file;
+      const said = now.current[file].split('\n')[line - 1];
+      if (said === undefined) return;
+      const lost = /undefined/.test(message) && [...said.matchAll(/\benv\.(\w+)/g)].map((m) => m[1]).find((n) => !now.current['wrangler.jsonc']?.includes(`"${n}"`));
+      setTrouble({ file, line, message: `${message}${lost ? ` There is no "${lost}" in wrangler.jsonc.` : ''}` });
+    },
     fail(m: Trouble | null) {
       setTrouble(m);
       if (m?.file && m.file in now.current) look(m.file);
@@ -61,11 +73,34 @@ export function CodeEditor({ desk, show, open = show, onEdit, onRun, tall }: { d
   const way = useId();
 
   const type = (s: string) => document.execCommand('insertText', false, s);
+  /** Move whole lines to the right or to the left, the way every editor does. The change can be taken back with Ctrl Z. */
+  const shift = (el: HTMLTextAreaElement, out: boolean) => {
+    const { value, selectionStart: a, selectionEnd: b } = el;
+    const from = value.lastIndexOf('\n', a - 1) + 1;
+    const end = value.indexOf('\n', b > a && value[b - 1] === '\n' ? b - 1 : b);
+    const to = end < 0 ? value.length : end;
+    const old = value.slice(from, to);
+    const text = old.split('\n').map((l) => (out ? l.replace(/^ {1,2}/, '') : l && `  ${l}`)).join('\n');
+    if (text === old) return;
+    el.setSelectionRange(from, to);
+    type(text);
+    el.setSelectionRange(a === b ? Math.max(from, a + text.length - old.length) : from, a === b ? Math.max(from, a + text.length - old.length) : from + text.length);
+  };
   const press = (e: KeyboardEvent<HTMLTextAreaElement>) => {
-    const { value, selectionStart } = e.currentTarget;
+    const el = e.currentTarget;
+    const { value, selectionStart, selectionEnd } = el;
     if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) (e.preventDefault(), onRun());
     else if (e.key === 'Escape') leave.current = true;
-    else if (e.key === 'Tab' && !e.shiftKey && !leave.current && !locked) (e.preventDefault(), type('  '), say(true));
+    else if (e.key === 'Tab' && !leave.current && !locked) {
+      e.preventDefault();
+      if (e.shiftKey || value.slice(selectionStart, selectionEnd).includes('\n')) shift(el, e.shiftKey);
+      else type('  ');
+      say(true);
+    } else if (e.key === '}' && !locked && /(^|\n) {2,}$/.test(value.slice(0, selectionStart)) && selectionStart === selectionEnd) {
+      e.preventDefault();
+      el.setSelectionRange(selectionStart - 2, selectionStart);
+      type('}');
+    }
     else if (e.key === 'Enter' && !e.shiftKey && !locked) {
       // Keep the indentation of the line above.
       const before = value.slice(0, selectionStart);
@@ -97,7 +132,7 @@ export function CodeEditor({ desk, show, open = show, onEdit, onRun, tall }: { d
               aria-label={`${path}${locked ? ', can only be read' : ''}`} aria-describedby={way} spellCheck={false} autoCapitalize="off" autoComplete="off" wrap="off" />
           </div>
         </div>
-        <p id={way} className={said ? 'type-small border-separator border-t px-4 py-2 text-muted-foreground' : 'sr-only'}>Tab makes a space. To leave the code, press Escape and then Tab.</p>
+        <p id={way} className={said ? 'type-small border-separator border-t px-4 py-2 text-muted-foreground' : 'sr-only'}>Tab moves the text to the right, Shift Tab to the left. To leave the code, press Escape and then Tab.</p>
       </Card>
       {trouble && <Alert tone="destructive" title={trouble.file && trouble.line ? `${trouble.file}, line ${trouble.line}` : 'This does not run'}>{trouble.message}</Alert>}
     </div>

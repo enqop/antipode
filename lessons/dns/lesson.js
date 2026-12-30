@@ -44,7 +44,7 @@ Two people in Lisbon open the page, one after the other. Look at the first line 
       after: 'Ana’s resolver had to ask a computer in Chile that keeps the official list for `quieto.example`, the [[name server]]. When Rui came, the resolver **still remembered**. That memory makes the internet fast. It is also the reason for this lesson.',
     },
     {
-      title: 'Moving house',
+      title: 'The site moves to a new server',
       text: `
 The observatory has bought a new server in Santiago. The old one will be switched off. So you change the line in the phone book, the [[DNS record]]:
 
@@ -137,6 +137,6 @@ Switch between the two, and look at how long it takes to find the address.`,
   },
   recall: [
     { q: 'You change a DNS record that had a TTL of 3600. When can you switch off the old server?', options: ['At once', 'After about an hour', 'When the new server has been tested'], answer: 1, why: 'Somebody may have asked one second before your change. They may keep the old address for 3,600 seconds.' },
-    { q: 'Why not always use a TTL of 60 seconds?', options: ['It is not allowed.', 'Everybody has to look up the name again and again, and each lookup costs time.', 'It makes the server slower.'], answer: 1, why: 'A long memory is fast. A short memory is flexible. You choose.' },
+    { q: 'Why not always use a TTL of 60 seconds?', options: ['Cloudflare allows such a short time only for records that are not proxied.', 'Everybody has to look up the name again and again, and each lookup costs time.', 'The server has to answer every one of these lookups, and that makes it slow.'], answer: 1, why: 'A long memory is fast. A short memory is flexible. You choose.' },
   ],
 };

@@ -29,7 +29,7 @@ export function serve(port = Number(process.env.PORT ?? 4173)) {
   return new Promise((ok, no) => {
     server.once('error', (e) => {
       if (e.code === 'EADDRINUSE' && !process.env.PORT && port < 4190) serve(port + 1).then(ok, no);
-      else no(e);
+      else no(e.code === 'EADDRINUSE' ? new Error(`Something else is already using port ${port}. Choose another one: PORT=${port + 1} npm start`) : e);
     });
     server.listen(port, '127.0.0.1', () => ok({ server, url: `http://localhost:${port}` }));
   });

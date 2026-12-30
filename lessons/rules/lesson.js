@@ -149,7 +149,7 @@ Four people in the team have four opinions. Try each of them, and look at who is
     ask: '/break-it Read my zone.tf. How would you get around my rules, and which real visitors do they block?',
   },
   recall: [
-    { q: 'You want to block `/admin` and use `contains "admin"`. What is wrong with that?', options: ['It is too slow', 'It also stops pages such as `/talks/the-administrator`', 'It works only on expensive plans'], answer: 1, why: 'And `/Admin` would still get through. Say exactly what you mean: `starts_with(lower(…), "/admin")`.' },
-    { q: 'You are not sure if a visitor is a person. What do you do?', options: ['Block', 'Ask for a short check', 'Block the country'], answer: 1, why: 'A managed challenge costs a person a second, and stops simple programs.' },
+    { q: 'You want to block `/admin` and use `contains "admin"`. What is wrong with that?', options: ['It stops only the page itself, and none of the pages below it', 'It also stops pages such as `/talks/the-administrator`', 'It does not stop anybody who writes `/ADMIN` in capital letters'], answer: 1, why: 'And `/Admin` would still get through. Say exactly what you mean: `starts_with(lower(…), "/admin")`.' },
+    { q: 'You are not sure if a visitor is a person. What do you do?', options: ['Block for one hour', 'Ask for a short check', 'Block the country'], answer: 1, why: 'A managed challenge costs a person a second, and stops simple programs.' },
   ],
 };

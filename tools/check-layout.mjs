@@ -9,9 +9,10 @@ import { chromium } from 'playwright-core';
 import { serve } from '../src/cli/serve.js';
 import { lessons } from '../src/content/curriculum.js';
 import { errors } from '../src/content/errors.js';
+import { calls } from '../src/content/shift.js';
 
 const WIDTHS = [390, 820, 1280, 1720];
-const PAGES = ['home', 'lessons', 'atlas', 'errors', 'security', 'playground', 'mentor', 'facts', ...errors.map((e) => `errors-${e.id}`), ...lessons.map((l) => l.id)];
+const PAGES = ['home', 'lessons', 'atlas', 'errors', 'security', 'playground', 'mentor', 'facts', 'errors-530', 'shift', ...calls.map((c) => `shift-${c.id}`), ...errors.map((e) => `errors-${e.id}`), ...lessons.map((l) => l.id)];
 const only = process.argv.slice(2);
 const pages = only.length ? PAGES.filter((p) => only.includes(p)) : PAGES;
 

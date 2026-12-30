@@ -242,8 +242,8 @@ Both of them say no to different things. The firewall says no to questions that 
   },
   recall: [
     { q: 'A member is logged in and asks for somebody else’s ticket. Who has to say no?', options: ['The firewall', 'Your code', 'The login page'], answer: 1, why: 'The question looks perfectly normal. Only your code knows whose ticket it is.' },
-    { q: 'You allow ten questions a minute. What does that do against somebody who copies everything?', options: ['It stops them', 'Nothing at all', 'It makes them slower'], answer: 2, why: 'Two hours instead of a few seconds. That is time in which you can notice something. It is not a lock.' },
+    { q: 'You allow ten questions a minute. What does that do against somebody who copies everything?', options: ['It stops them after ten', 'It hides the rest of it', 'It makes them slower'], answer: 2, why: 'Two hours instead of a few seconds. That is time in which you can notice something. It is not a lock.' },
     { q: 'Ids are random and cannot be guessed. Do you still have to ask whose it is?', options: ['Yes', 'No', 'Only for staff'], answer: 0, why: 'Ids get around: in lists, in links, in logs. A name is not a key.' },
-    { q: 'What is wrong with `{ ...me, ...await request.json() }`?', options: ['It is slow', 'The visitor decides which fields are changed', 'It does not work with JSON'], answer: 1, why: 'Take out the fields that belong into the form. Everything else that arrives is ignored.' },
+    { q: 'What is wrong with `{ ...me, ...await request.json() }`?', options: ['The two objects are too large to be put together', 'The visitor decides which fields are changed', 'The name of the member is written down twice'], answer: 1, why: 'Take out the fields that belong into the form. Everything else that arrives is ignored.' },
   ],
 };

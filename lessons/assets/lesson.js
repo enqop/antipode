@@ -33,7 +33,7 @@ The new page of the observatory has four files and one [[API]]. The Worker knows
     {
       title: 'Give it a folder',
       text: `
-A Worker can have a folder with files. Cloudflare puts them into every data center when you deploy, and serves them **without starting your code**. They are called [[static asset|static assets]].
+A Worker can have a folder with files. Cloudflare stores them when you deploy, keeps a copy in each city where somebody asks for them, and serves them **without starting your code**. They are called [[static asset|static assets]].
 
 Everything lies ready in the folder \`public\`. Tell Wrangler about it, in \`wrangler.jsonc\`:
 
@@ -52,7 +52,7 @@ Everything lies ready in the folder \`public\`. Tell Wrangler about it, in \`wra
       hints: ['Put the line below `"main"`, and do not forget the comma.'],
       answer: { 'wrangler.jsonc': [['  "main": "src/index.js",\n', '  "main": "src/index.js",\n  "assets": { "directory": "./public" },\n']] },
       views: ['planet', 'logs'],
-      scene: ({ files }) => ({ zone, assets: /"assets"/.test(files['wrangler.jsonc']) ? site : undefined, people: PLACES.map((p, i) => open(p, i * 300)) }),
+      scene: ({ files }) => ({ zone, assets: site, folder: 'public', people: PLACES.map((p, i) => open(p, i * 300)) }),
       read: (r) => [['Average wait', ms(avg(r.visits.map((v) => v.ms)))], ['Started your code', `${count(r.visits, (v) => v.by === 'worker')} times`], ['Files served', num(r.usage['assets.requests'] ?? 0)]],
     },
     {
@@ -108,7 +108,7 @@ If you read older instructions, you will meet **Cloudflare Pages**, a separate p
     },
   ],
   ends: {
-    keep: 'Whatever is the same for everybody should be a **file** and not a program. Files are already in every city, they start nothing, and they cost nothing. Let your code answer only what really depends on the visitor.',
+    keep: 'Whatever is the same for everybody should be a **file** and not a program. Files are kept close to whoever asks for them, they start nothing, and they cost nothing. Let your code answer only what really depends on the visitor.',
     use: ['Pages, styles, scripts, fonts and pictures that belong to the site.', 'Whole sites made by Astro, Hugo, React and others.'],
     not: ['Files that visitors upload, or that change without a new version of the site. They belong into [[R2]].', 'Single files over 25 MiB.'],
     numbers: ['workers.assets.free', 'workers.price.requests'],
@@ -117,6 +117,6 @@ If you read older instructions, you will meet **Cloudflare Pages**, a separate p
   },
   recall: [
     { q: 'A site has 30 files per page and one API call. For how many of the 31 requests do you pay?', options: ['31', '1', '0'], answer: 1, why: 'Static files are free. Only the API starts your code.' },
-    { q: 'An app draws `/stars/vega` in the browser. Which setting does it need?', options: ['none', '404-page', 'single-page-application'], answer: 2, why: 'Then the start page is sent for every address, and the script does the rest.' },
+    { q: 'An app draws `/stars/vega` in the browser. Which setting does it need?', options: ['404-page', 'none, that is the default', 'single-page-application'], answer: 2, why: 'Then the start page is sent for every address, and the script does the rest.' },
   ],
 };

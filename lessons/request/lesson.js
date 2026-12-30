@@ -43,7 +43,7 @@ Now somebody in Tokyo opens it. It is the same page and the same server, and not
       text: `
 Here is the visit from Tokyo in pieces. The orange bars are travel. Only the small dark one is the server doing its work.
 
-Before a browser can ask for anything, it has to find the address, say hello, and agree on a secret so that nobody can listen. Each of those is a trip to the other side of the world and back: a [[round trip]].
+Before a browser can ask for anything, it has to say hello, and then agree on a secret so that nobody can listen. With the question itself, that makes three trips to the other side of the world and back. Each is called a [[round trip]]. (Finding the address comes before all of them. You see that in the next lesson.)
 
 A round trip to Tokyo takes more than a quarter of a second. Light in a cable covers 200 km every millisecond, and no invoice will make it hurry.`,
       proxied: false,
@@ -101,7 +101,7 @@ Turn the first knob to find out what that does for the ten people on the map. Th
     ask: '/mentor Measure example.com with curl, and explain to me where the time goes, like in the first lesson.',
   },
   recall: [
-    { q: 'Why does a page from a server in Chile take so long to appear in Tokyo?', options: ['The cables to Japan are slow.', 'The browser and the server have to exchange several messages first, and each one crosses the planet.', 'The server works more slowly for foreign visitors.'], answer: 1, why: 'Finding the address, saying hello, agreeing on a secret, asking: each is a round trip, and each round trip is more than a quarter of a second.' },
+    { q: 'Why does a page from a server in Chile take so long to appear in Tokyo?', options: ['The cables to Japan are slower than others, and the page has to wait in line.', 'Several messages go back and forth first, and each one crosses the planet.', 'The server treats foreign visitors after its own, so they wait a little longer.'], answer: 1, why: 'Finding the address, saying hello, agreeing on a secret, asking: each is a round trip, and each round trip is more than a quarter of a second.' },
     { q: 'Your server builds a page in 40 ms. A visitor waits 1,100 ms. How much would a server that needs 0 ms save them?', options: ['About 40 ms', 'About 500 ms', 'About 1,000 ms'], answer: 0, why: 'Only the work gets shorter. The travel stays.' },
   ],
 };

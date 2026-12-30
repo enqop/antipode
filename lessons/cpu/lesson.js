@@ -23,7 +23,7 @@ This Worker builds the page for tonight. It asks three services for the weather,
 Most of the time, the Worker does nothing. It waits for answers. A cook who waits for the oven is not cooking.`,
       show: ['src/index.js'],
       guess: {
-        ask: 'The visit takes more than half a second. For how long does Cloudflare send you a bill?',
+        ask: 'The visit takes more than half a second. How much of it is on the bill?',
         options: ['For the whole time', 'For about a thousandth of a second', 'For half of it'],
         right: 1,
         why: (r) => `For ${cpu(r).toFixed(1)} milliseconds. Cloudflare counts [[CPU time]]: the time in which the processor really worked on your code. **Waiting costs nothing.** On most other platforms you rent the whole machine while it waits.`,
@@ -46,6 +46,7 @@ Free or not, the visitor waits all the same. And look at the journey: the three 
           let j;
           try { j = JSON.parse(v.body); } catch { return `The answer is broken: ${v.error?.message ?? v.body}`; }
           if (j.weather?.sky !== 'clear' || j.moon?.phase !== 'waning' || !Array.isArray(j.comets)) return 'Something is missing in the answer. It should have the weather, the moon and the comets.';
+          if ((r.usage['internet.calls'] ?? 0) < 3) return 'It is fast, but nobody was asked. The page should still get all three answers from the three services.';
           return v.ms < 400 || `It took ${ms(v.ms)}.`;
         },
         met: 'Now you only wait for the slowest of the three. The bill did not change at all: the processor did the same work.',
@@ -86,7 +87,7 @@ You could pay for more time. Or you could think for a moment, so that the proces
         say: 'Find all 40 stars on the free plan.',
         test: (r) => {
           const v = r.visits[0];
-          if (v.error?.code === 1102) return `Error 1102. The processor had worked for ${r.usage['workers.cpu'].toFixed(0)} ms and was stopped.`;
+          if (v.error?.code === 1102) return `Error 1102. The processor had worked for ${r.usage['workers.cpu'].toFixed(0)} ms and was stopped. A list inside a list counts as a loop, also when it is written with \`filter\` or \`forEach\`.`;
           let j;
           try { j = JSON.parse(v.body); } catch { return `The Worker failed: ${v.error?.message ?? v.body}`; }
           return (j.twice === 40 && j.stars === 2000) || `It is fast enough, but it found ${j.twice} stars. There should be 40.`;

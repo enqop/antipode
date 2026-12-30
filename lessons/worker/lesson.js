@@ -65,6 +65,7 @@ Answer in [[JSON]], so that an app can read it too: \`Response.json({ ... })\`.`
             } catch {
               return `The answer is not JSON: “${v.body.slice(0, 60)}”`;
             }
+            if (typeof j?.visible !== 'boolean') return `The answer is \`${v.body.slice(0, 60)}\`. It should be an object with \`visible\`, and that is true or false.`;
             if (j.visible !== canSee(v.from)) return `${nameOf[v.from].name} is at ${nameOf[v.from].lat} degrees and was told \`visible: ${j.visible}\`.`;
           }
           return true;
@@ -96,7 +97,12 @@ Answer \`/api/visible\` yourself, and leave the rest to the mountain.`,
           const lost = rest.find((v) => v.body.includes('visible'));
           if (lost) return `Somebody asked for \`${lost.path}\` and got \`${lost.body.slice(0, 40)}\`.`;
           if (r.visits.find((v) => v.status >= 400)) return `\`${r.visits.find((v) => v.status >= 400).path}\` failed with ${r.visits.find((v) => v.status >= 400).status}.`;
-          return api.every((v) => v.body.includes('visible')) && r.servers[0].requests < r.visits.length || 'The API is not answered by the Worker any more.';
+          const old = r.servers[0].requests;
+          if (old > rest.length) return 'The API is not answered by the Worker any more. It went to the mountain, too.';
+          if (old < rest.length) return `\`${rest[0].path}\` was answered, but not by the old site. The mountain was asked ${old} times and should be asked ${rest.length} times. Did the answer of \`fetch(request)\` really get back to the visitor?`;
+          const says = (v) => { try { return JSON.parse(v.body)?.visible; } catch { return undefined; } };
+          const odd = api.find((v) => says(v) !== canSee(v.from));
+          return !odd || `The API works, but ${nameOf[odd.from].name} was told \`${odd.body.slice(0, 40)}\`.`;
         },
         met: 'This is how people move away from an old system without a big day of moving: put a Worker in front, take over one address after the other, and let the old server do the rest.',
       },
@@ -135,13 +141,13 @@ Up to 100,000 requests **a day** are free [^workers.free.requests]. Beyond that,
       title: 'On your own account',
       say: 'A free account is enough, and you do not need a domain. You get an address that ends in `workers.dev`. The tool is called [[wrangler|Wrangler]].',
       files: [['terminal', 'npm create cloudflare@latest quieto   # makes a folder with a Worker in it\ncd quieto\nnpx wrangler dev                       # runs it on your computer\nnpx wrangler deploy                    # runs it on the planet']],
-      after: 'The code from this lesson works there without a change.',
+      after: 'The greeting and the API from this lesson work there, if you leave the line `"routes"` out of `wrangler.jsonc`. For the last step, passing requests on with `fetch(request)`, you need your own domain on Cloudflare with a server behind it.',
     },
     connects: 'Your program now runs in hundreds of places at once. That sounds like one program. It is not, and the next lesson shows what follows from it.',
     ask: '/ship Take the Worker from the lesson called worker and put it on my own Cloudflare account. Explain every step before you do it.',
   },
   recall: [
-    { q: 'What does `return fetch(request)` do in a Worker that stands in front of your site?', options: ['It calls the Worker again.', 'It passes the visitor’s request on to your own server and returns its answer.', 'It downloads the page into the cache.'], answer: 1, why: 'A Worker is in the middle. It can answer or pass on.' },
+    { q: 'What does `return fetch(request)` do in a Worker that stands in front of your site?', options: ['It starts the Worker once more, with the request of the same visitor.', 'It passes the visitor’s request on to your own server and returns its answer.', 'It loads the page into the cache, and the next visitor gets it from there.'], answer: 1, why: 'A Worker is in the middle. It can answer or pass on.' },
     { q: 'Nobody visits your Worker for a month. What do you pay for it on the free plan?', options: ['Nothing', 'Rent for one server', 'Rent for every city'], answer: 0, why: 'It only exists while there is something to do.' },
   ],
 };

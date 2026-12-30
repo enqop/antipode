@@ -242,7 +242,7 @@ If we take only the old key, we lose the messages after that moment. If we take 
       knobs: [{ id: 'gone', label: 'We delete the old key', value: 'never', options: [{ value: 'now', label: 'at once' }, { value: 'later', label: 'tomorrow, when the log shows only the new one' }, { value: 'never', label: 'some day' }] }],
       best: { gone: 'later' },
       answer: { 'src/index.js': [['const keys = { old: env.HOOK_KEY };', 'const keys = { new: env.HOOK_KEY_NEW, old: env.HOOK_KEY };']] },
-      because: 'Changing a key has three steps: **accept both, change over, delete the old one**. The third is the one that people forget. The line in the log tells you when nobody needs it any more. And look at the last function in the file: it compares in the same time for every wrong answer. With \`===\`, the clock tells how many letters were right [^secret.timing].',
+      because: 'Changing a key has three steps: **accept both, change over, delete the old one**. The third is the one that people forget. The line in the log tells you when nobody needs it any more. And look at the last function in the file: it compares in the same time for every wrong answer. With \`===\`, the clock tells how many letters were right [^secret.timing]. One thing is still missing: whoever catches a real message can send it a second time, and the signature is still good. So good services sign the time and a number as well. Refuse what is older than five minutes, and what you have already had.',
       views: ['answers', 'notebook', 'logs'],
       scene: ({ k }) => ({
         resources: { d1: { quieto: { location: 'wnam', schema: 'CREATE TABLE paid (email TEXT, seats INTEGER);' } } },
@@ -319,13 +319,21 @@ Seven things that people have found lying around at Quieto this year. Some of th
 on: { push: { branches: [main] } }
 permissions: { contents: read }
 jobs:
-  deploy:
-    runs-on: self-hosted # a computer with a fixed address
-    environment: production # somebody has to say yes
+  test:
+    runs-on: ubuntu-latest # foreign packages run here, so there is no secret here
     steps:
       - uses: actions/checkout@v7
       - run: npm ci
       - run: npm test
+  deploy:
+    needs: test
+    # Your own computer has a fixed address, for the limit of the key.
+    # Only for a private repository! In a public one, strangers could start programs on it.
+    runs-on: self-hosted
+    environment: production # somebody has to say yes
+    steps:
+      - uses: actions/checkout@v7
+      - run: npm ci --ignore-scripts
       - run: npx wrangler deploy
         env: # only this one step can see it
           CLOUDFLARE_ACCOUNT_ID: \${{ vars.CLOUDFLARE_ACCOUNT_ID }}
@@ -346,8 +354,8 @@ npx wrangler secret put HOOK_KEY_NEW`],
     ask: '/in-my-code Look for keys: in code, in settings, in the history of git, in the workflow files. For each one tell me what it opens, from where, until when, and how I would replace it without losing anything.',
   },
   recall: [
-    { q: 'A key was in public for a minute. What is the first thing you do?', options: ['Delete the page where it was', 'Delete the key', 'Look into the log to see if somebody has used it'], answer: 1, why: 'The page is already copied. Looking into the log is the second step. While you read, the key is still open.' },
-    { q: 'A token may only deploy one Worker. Can it be used to read the database of this Worker?', options: ['No, it has no permission for the database', 'Yes, with another program in the place of this one', 'Only on the paid plan'], answer: 1, why: 'The program has the database plugged in. Whoever may change the program may do what the program does.' },
+    { q: 'A key was in public for a minute. What is the first thing you do?', options: ['Delete the page where it was', 'Delete the key', 'Look into the log to see if somebody has used it'], answer: 1, why: 'The page is already copied. Looking into the log is the second step. While you read, the key is still open. Only when a stranger is already inside do you first see which other keys it has made, and then delete all of them together.' },
+    { q: 'A token may only deploy one Worker. Can it be used to read the database of this Worker?', options: ['No, because it has no permission for the database', 'Yes, with another program in the place of this one', 'No, except when the database is on the paid plan'], answer: 1, why: 'The program has the database plugged in. Whoever may change the program may do what the program does.' },
     { q: 'You replace a secret that another company uses to sign its messages. In which order?', options: ['Delete the old one, then set the new one', 'Accept both, change over, then delete the old one', 'Set the new one, and keep the old one for safety'], answer: 1, why: 'Between the two there is always a time in which both are in use. And a key that you keep “for safety” is one more that can be lost.' },
   ],
 };

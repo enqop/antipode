@@ -13,7 +13,7 @@ export default {
   files: { 'src/index.js': 'database.js', 'wrangler.jsonc': 'database.jsonc' },
   steps: [
     {
-      title: 'Both of them won',
+      title: 'Two people, one hour',
       text: `
 On clear nights, amateurs can book the big telescope by the hour. The Worker looks in the database if the hour is free. If it is, it writes down the name.
 
@@ -37,7 +37,7 @@ The database is the original, no copies, no cache. Kenji in Tokyo and Greta in B
       text: `
 In a village, this problem does not exist. There is one desk with one book and one clerk. People stand in line.
 
-A [[Durable Object]] is such a desk. You write a class. For every **name** there is exactly one object of it in the whole world, with its own small storage. Everybody who asks for \`getByName('main')\` reaches the same one, from any city. It works on **one thing at a time**.
+A [[Durable Object]] is such a desk. You write a class. For every **name** there is exactly one object of it in the whole world, with its own small storage. Everybody who asks for \`getByName('main')\` reaches the same one, from any city. While it thinks and writes, everybody else waits: it works on **one thing at a time**.
 
 The class is there, but its clerk says yes to everybody.`,
       files: { 'src/index.js': 'telescope.js', 'wrangler.jsonc': 'wrangler.jsonc' },
@@ -54,7 +54,7 @@ The class is there, but its clerk says yes to everybody.`,
           if (!at22.every((v) => said(v).ok || said(v).who === said(w[0]).who)) return `${w[0].who} has the hour. The others should receive { ok: false, who: '${w[0].who}' }.`;
           return said(r.visits.find((v) => v.who === 'Sofia')).ok || 'Sofia wants 23:00, which is free, and does not get it.';
         },
-        met: 'No locks, no tricks. The object finished with one person before it looked at the next. The look and the decision can no longer be torn apart.',
+        met: 'No locks, no tricks. The object finished with one person before it looked at the next. The look and the decision can no longer be torn apart. This holds as long as nothing outside is asked in between. If you put an `await fetch(…)` there, the clerk is on the telephone, and somebody else may step up to the desk. **Decide and write first, and call outside afterwards.**',
       },
       hints: ['The object has its own store: `this.ctx.storage.kv`. It has `get(name)` and `put(name, value)`, and you do not need to wait for them.', 'Look first: `const taken = this.ctx.storage.kv.get(hour);` and if there is one, `return { ok: false, who: taken };`', 'Otherwise keep it: `this.ctx.storage.kv.put(hour, who);`'],
       answer: { 'src/index.js': [["    // Write here: is the hour taken? If not, keep it.\n", "    const taken = this.ctx.storage.kv.get(hour);\n    if (taken) return { ok: false, who: taken };\n\n    this.ctx.storage.kv.put(hour, who);\n"]] },
@@ -144,7 +144,7 @@ The booking desk was tested by Kenji, in Tokyo. Since then only people in Santia
     },
   ],
   ends: {
-    keep: 'A Durable Object exists **once** for each name, does one thing at a time, and has its own storage. Use it when many people have to agree on one thing. Give each thing its own object.',
+    keep: 'A Durable Object exists **once** for each name, decides one thing after the other, and has its own storage. Use it when many people have to agree on one thing. Give each thing its own object.',
     use: ['Bookings, seats, auctions, stocks, turns in a game.', 'Documents that several people edit together, and chat rooms.', 'Counting exactly, and limits for each customer.'],
     not: ['Pages that everybody reads. That is work for a [[cache]], [[KV]] or D1.', 'One object for the whole website. It will become the line around the block.', 'A question over all objects, such as “all bookings of this year”. Copy those facts into [[D1]] as well.'],
     numbers: ['do.rate', 'do.storage', 'do.sleep', 'do.place', 'do.price.requests', 'do.price.duration'],
@@ -157,7 +157,7 @@ The booking desk was tested by Kenji, in Tokyo. Since then only people in Santia
     ask: '/break-it Here is my booking code. Find a way in which two people get the same seat.',
   },
   recall: [
-    { q: 'Two requests check if a seat is free, and then both write. What is that called, and when do you see it?', options: ['A race condition. When many people come at once', 'A cache miss. After a deploy', 'An overflow. When the database is full'], answer: 0, why: 'It works when you test it alone. It fails when it matters.' },
+    { q: 'Two requests check if a seat is free, and then both write. What is that called, and when do you see it?', options: ['A race condition. When many people come at once', 'A cache miss. Right after a deploy', 'A deadlock. When the database is full'], answer: 0, why: 'It works when you test it alone. It fails when it matters.' },
     { q: 'You build a chat with 5,000 rooms. How many Durable Objects?', options: ['One, so that everything is in one place', '5,000, one for each room', 'One for each city'], answer: 1, why: 'One object for each thing that has to agree with itself. An unused room costs almost nothing.' },
   ],
 };

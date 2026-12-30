@@ -123,7 +123,7 @@ It is cheaper. What do you lose?`,
       break: {
         claim: 'When somebody like Priya complains, you find their visits in the logs.',
         broken: (r) => !priyas(r).some((v) => v.kept !== false),
-        because: 'A sample is good for questions about **many**: is the site slower than yesterday? How many errors are there in a hundred? It is bad for questions about **one**: what happened to Priya at 20:14? Do the sum before you save. Here, keeping everything costs about $41 a month [^logs.price]. If it becomes too much, write shorter notes first.',
+        because: 'A sample is good for questions about **many**: is the site slower than yesterday? How many errors are there in a hundred? It is bad for questions about **one**: what happened to Priya at 20:14? Do the sum before you save. Here, keeping all the logs costs about $41 a month [^logs.price]. The traces are counted on top, and have a `head_sampling_rate` of their own. If it becomes too much, write shorter notes first.',
       },
       views: ['logs'],
       scene: () => ({ ...scene(), seed: 8 }),
@@ -159,7 +159,7 @@ It is cheaper. What do you lose?`,
     ask: '/on-call A member in Mumbai says the gallery takes seconds. Find out why, from the logs and the traces, before you look at the code.',
   },
   recall: [
-    { q: 'The average is 90 ms, and people complain. What do you look at?', options: ['The average of last week', 'The slowest one in a hundred (p99)', 'The load of the processor'], answer: 1, why: 'A few very long waits disappear in an average.' },
-    { q: 'A trace shows the same short query 60 times in a row. What is the cure?', options: ['A faster database', 'One query that asks for everything', 'A cache for each query'], answer: 1, why: 'Each question is a trip. Ask once, with a JOIN or an IN.' },
+    { q: 'The average is 90 ms, and people complain. What do you look at?', options: ['The average of each country alone', 'The slowest one in a hundred (p99)', 'The slowest one of all (max)'], answer: 1, why: 'A few very long waits disappear in an average.' },
+    { q: 'A trace shows the same short query 60 times in a row. What is the cure?', options: ['A cache in front of the database', 'One query that asks for everything', 'A copy of the database nearby'], answer: 1, why: 'Each question is a trip. Ask once, with a JOIN or an IN.' },
   ],
 };

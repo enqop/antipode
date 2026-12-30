@@ -132,7 +132,7 @@ A new comet is discovered. The institute adds it to the archive, and the page sh
     ask: '/in-my-code We have a Postgres on AWS. Show me what a Worker in front of it would look like, and which of our queries may be cached.',
   },
   recall: [
-    { q: 'Why is a direct connection from a Worker to Postgres slow?', options: ['Workers have slow processors', 'Every request has to say hello again, over the whole distance', 'Postgres is old'], answer: 1, why: 'About seven round trips before the first question.' },
-    { q: 'Two hundred Workers, a database with 40 connections. What does Hyperdrive do?', options: ['It makes the database larger', 'It lets the questions share a few open connections', 'It turns visitors away'], answer: 1, why: 'A connection pool. The questions take turns.' },
+    { q: 'Why is a direct connection from a Worker to Postgres slow?', options: ['Postgres reads the whole table again for every new visitor', 'Every request has to say hello again, over the whole distance', 'Workers may only send a few bytes at a time to a database'], answer: 1, why: 'About seven round trips before the first question.' },
+    { q: 'Two hundred Workers, a database with 40 connections. What does Hyperdrive do?', options: ['It opens 160 more connections in the database', 'It lets the questions share a few open connections', 'It sends every fifth visitor away with an error'], answer: 1, why: 'A connection pool. The questions take turns.' },
   ],
 };

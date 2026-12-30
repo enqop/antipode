@@ -48,6 +48,7 @@ function Ground({ start }: { start: Start }) {
   const [said, say] = useState('');
   const desk = useFiles(start.files);
   const turn = useRef(0);
+  const editor = useRef<HTMLDivElement>(null);
   const stage = useStage({ views: ['planet'], seconds: 9, idle: guest ? 'Read the files first. Nothing runs before you press the button.' : 'Press Run, and the night begins.' });
   const show = [NIGHT, ...Object.keys(desk.files).filter((f) => f !== NIGHT)];
   const keep = (id = from) => (store.set('playground', { from: id, files: desk.now }), share(undefined));
@@ -60,7 +61,7 @@ function Ground({ start }: { start: Start }) {
     const result = await perform({ kind: 'scene', module: 'content/playground.js', name: 'play', args: { files: desk.now } });
     if (mine !== turn.current || result.cancelled) return;
     stage.busy(false);
-    if (result.ok) stage.show(result);
+    if (result.ok) (stage.show(result, { loud: true }), desk.point(result.report));
     else desk.fail(result.mistake);
   }
   useEffect(() => {
@@ -80,8 +81,12 @@ function Ground({ start }: { start: Start }) {
   const add = (a: any) => {
     const made: Files = a.add(desk.now);
     desk.put({ ...desk.now, ...made });
-    desk.look(Object.keys(made)[0]);
+    const [file] = Object.keys(made);
+    desk.look(file);
     keep();
+    say(`${file} is open in the editor now.`);
+    // The button is gone. Go on in the file that it has made.
+    requestAnimationFrame(() => editor.current?.querySelector('textarea')?.focus());
   };
   const tell = (sentence: string) => {
     desk.replace({ [NIGHT]: `${desk.now[NIGHT].replace(/\s*$/, '')}\n${sentence}\n` }, show);
@@ -99,7 +104,7 @@ function Ground({ start }: { start: Start }) {
         <OneOf label="Begin with" items={beginnings.map((b: any) => ({ value: b.id, label: b.name }))} value={from} onChange={choose} />
       </div>
       <div className="grid grid-cols-1 items-start gap-x-10 gap-y-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)]">
-        <div className="flex min-w-0 flex-col gap-4">
+        <div ref={editor} className="flex min-w-0 flex-col gap-4">
           <CodeEditor tall desk={desk} show={show} onEdit={(p, t) => (desk.edit(p, t), keep())} onRun={run} />
           <div className="flex flex-wrap items-center gap-2">
             <Button onClick={run}><Play />Run</Button>

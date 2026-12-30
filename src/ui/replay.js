@@ -1,8 +1,12 @@
 // The run is over before anybody has seen anything. This plays it back: slowly
 // where a lot happened, and quickly through the hours when nothing did.
 
-/** Turn a report into stretches of time, each with a length on the screen. */
-export function timeline(report, { seconds } = {}) {
+/**
+ * Turn a report into stretches of time, each with a length on the screen.
+ * @param {any} report
+ * @param {{ seconds?: number, most?: number }} [options]
+ */
+export function timeline(report, { seconds, most = Infinity } = {}) {
   const busy = [];
   for (const t of [...report.visits, ...report.jobs]) busy.push([t.start, Math.max(t.end ?? t.start, t.start + 1)]);
   for (const e of report.events) if (e.kind === 'note' || e.kind === 'deploy' || e.kind === 'purge') busy.push([e.at, e.at + 1]);
@@ -33,7 +37,7 @@ export function timeline(report, { seconds } = {}) {
   const end = Math.max(t, report.end ?? 0);
   if (end > t) add(t, end, Math.min(end - t, pause), end - t > pause * 1.5);
   const total = x || 1;
-  const length = 1000 * (seconds ?? Math.max(2.6, Math.min(2.6 + Math.log10(Math.max(1, active / 250)) * 3.2, cuts.length > 6 ? 5 : 12)));
+  const length = 1000 * Math.min(most, seconds ?? Math.max(2.6, Math.min(2.6 + Math.log10(Math.max(1, active / 250)) * 3.2, cuts.length > 6 ? 5 : 12)));
   return {
     end, length, cuts: cuts.map((c) => ({ ...c, x: c.x / total, width: c.width / total })),
     /** 0…1 on the screen → milliseconds on the planet, and the way back. */

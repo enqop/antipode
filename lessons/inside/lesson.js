@@ -253,7 +253,7 @@ What made this possible? What makes it impossible next time?
     ask: '/on-call Somebody has used one of our API tokens at night. Go through docs/RUNBOOK.md with me and ask me what I see. Which of these commands have we never tried?',
   },
   recall: [
-    { q: 'You find a foreign key in the audit log. What do you do first?', options: ['Delete it at once', 'Look what this key has done, and which keys it has made', 'Close the site'], answer: 1, why: 'As long as you only look, the stranger does not hurry. A key that was made with a key lives on when the first one is dead.' },
+    { q: 'You find a foreign key in the audit log. What do you do first?', options: ['Delete it at once, and look into the log afterwards, in peace', 'Look which other keys it has made, then delete all together', 'Close the site, so that the stranger cannot see what you do'], answer: 1, why: 'A key that was made with a key lives on when the first one is dead. Take two minutes for the list, not an hour. If the key was only lying in public and nobody has used it yet, delete it at once.' },
     { q: 'Why do you change the secrets only after the foreign program is gone?', options: ['Because it would read the new ones, too', 'Because Cloudflare wants it in this order', 'Because it is faster'], answer: 0, why: 'A program reads what it is given, also at three in the morning. First the doors, then the locks.' },
     { q: 'The dashboard shows two changes of the stranger. What does it not show at first?', options: ['Changes that are older than an hour', 'Everything that it has only looked at', 'Changes from other countries'], answer: 1, why: 'Lines of the kind “view” are hidden at first. For a theft, they are the important ones.' },
   ],

@@ -102,7 +102,7 @@ You start something new. You do not know yet how it will be used, and nobody can
     ask: '/architect Read my database schema. Which tables should stay in D1, and is there anything that belongs somewhere else? Give me reasons, not a list of products.',
   },
   recall: [
-    { q: 'Which question do you ask first when you choose a store?', options: ['Which one is the newest?', 'What does this piece of data need?', 'Which one does the team know?'], answer: 1, why: 'File or fact, name or search, old or fresh, one writer or many.' },
+    { q: 'Which question do you ask first when you choose a store?', options: ['Which one is the cheapest?', 'What does this piece of data need?', 'Which one does the team know?'], answer: 1, why: 'File or fact, name or search, old or fresh, one writer or many.' },
     { q: 'Something is read a million times a day and changed once a week. It may be a minute old. Where?', options: ['KV', 'Durable Object', 'R2'], answer: 0, why: 'KV has a copy in every city that asks for it.' },
   ],
 };

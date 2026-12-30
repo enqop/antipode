@@ -121,7 +121,7 @@ Imagine a hundred million page views a month. Each reads the notice once. Then t
     ask: '/architect I want to keep user sessions. KV, D1 or Durable Objects? Ask me what you need to know first.',
   },
   recall: [
-    { q: 'You write a value in Santiago. When can you be sure that Tokyo reads it?', options: ['Immediately', 'After a second', 'After a minute or more'], answer: 2, why: 'Tokyo may have a copy that it keeps for 60 seconds, or longer if you asked for that.' },
-    { q: 'Which of these fits KV best?', options: ['How many tickets are left', 'The text of the welcome page in twelve languages', 'The messages of a live chat'], answer: 1, why: 'Read all the time, changed rarely, and a minute of delay hurts nobody.' },
+    { q: 'You write a value in Santiago. When can you be sure that Tokyo reads it?', options: ['Immediately, as everywhere', 'After about one second', 'After a minute or more'], answer: 2, why: 'Tokyo may have a copy that it keeps for 60 seconds, or longer if you asked for that.' },
+    { q: 'Which of these fits KV best?', options: ['The number of tickets that are left for tonight', 'The text of the welcome page in twelve languages', 'The messages of a chat, in the right order'], answer: 1, why: 'Read all the time, changed rarely, and a minute of delay hurts nobody.' },
   ],
 };

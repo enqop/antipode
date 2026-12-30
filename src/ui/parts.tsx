@@ -65,6 +65,8 @@ export const Painted = ({ path, code }: { path: string; code: string }) => paint
 // ---------------------------------------------------------------- answers ---
 
 export type Mark = 'open' | 'picked' | 'right' | 'almost' | 'wrong' | 'rest';
+/** The same for those who do not see the sign. */
+const HEARD: Partial<Record<Mark, string>> = { right: ' (right)', almost: ' (works, too)', wrong: ' (not right)' };
 const MARKS: Record<Mark, [ReactNode, string]> = {
   open: [<Circle key="i" className="text-input" />, ''],
   picked: [<CircleDot key="i" />, 'border-(--hold-edge) bg-hold-soft'],
@@ -80,7 +82,7 @@ export function Answer({ mark, pressed, onClick, disabled, children }: { mark: M
   return (
     <Button variant="outline" aria-pressed={pressed} disabled={disabled} onClick={onClick} data-answer={mark}
       className={cn('h-auto min-h-12 w-full justify-start gap-3 whitespace-normal rounded-field px-4 py-3 text-start font-normal leading-snug data-disabled:not-aria-busy:opacity-100 [&_svg:first-child]:size-5', look)}>
-      {icon}{children}
+      {icon}<span className="min-w-0">{children}{HEARD[mark] && <span className="sr-only">{HEARD[mark]}</span>}</span>
     </Button>
   );
 }

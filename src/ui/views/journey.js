@@ -10,6 +10,19 @@ const KIND = {
 };
 const kindOf = (k) => KIND[k] ?? ['store', 'asking for data'];
 
+/** Where a list begins to repeat itself: from which line, how many lines one round has, and how many rounds. */
+function circle(names) {
+  let best = [0, 0, 0];
+  for (let from = 0; from < Math.min(8, names.length); from++) {
+    for (let size = 2; size <= 6; size++) {
+      let n = 1;
+      while (names.slice(from, from + size).every((x, i) => x === names[from + n * size + i])) n++;
+      if (n > 3 && n * size > best[1] * best[2]) best = [from, size, n];
+    }
+  }
+  return best;
+}
+
 export function journeyView(host, report, { focus } = {}) {
   const all = [...report.visits, ...report.jobs.filter((j) => j.kind !== 'message' && j.spans.length)];
   if (!all.length) return { draw() {} };
@@ -45,7 +58,12 @@ export function journeyView(host, report, { focus } = {}) {
       if (before && spans.length > 14 && before.name === s.name && before.list.at(-1).end <= s.start + 2) before.list.push(s);
       else rows.push({ name: s.name, list: [s] });
     }
-    chart.replaceChildren(...rows.map(({ name, list: group }) => {
+    // Going in circles: the same few lines again and again. Two rounds are enough to see it.
+    const [from, size, rounds] = circle(rows.map((r) => r.name));
+    const left = rounds > 3 ? rounds - 2 : 0;
+    const shown = left ? [...rows.slice(0, from + 2 * size), { left }, ...rows.slice(from + rounds * size)] : rows;
+    chart.replaceChildren(...shown.map(({ name, list: group, left }) => {
+      if (left) return h('p.quiet', `… and ${left} more rounds, all the same.`);
       const s = group[0];
       const [tone, word] = kindOf(s.kind);
       used.add(tone);

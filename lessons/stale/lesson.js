@@ -116,6 +116,7 @@ Photos are kept in the same caches, and people are looking at those as well.`,
       },
       show: null,
       hints: ['Forget as little as possible.', 'Purge only `/tonight`.'],
+      best: { purge: 'one' },
       scene: ({ k }) => ({
         zone, server: mountain(`s-maxage=${k.ttl}`),
         people: (dice) => [...crowd(150, { over: 10 * MIN, path: '/tonight', places: PLACES, browser: false })(dice), ...crowd(90, { over: 10 * MIN, path: '/photos/carina.jpg', places: PLACES, browser: false })(dice)],
@@ -149,7 +150,7 @@ Build tools make such names by themselves. Then you can say: keep it for a year,
   ends: {
     keep: 'Ask for every page: how old may this be before it hurts somebody? That is its TTL. With **stale-while-revalidate**, nobody has to wait for the new copy. With a **purge**, you can keep things for a long time and still correct them at once.',
     use: ['`s-maxage` speaks to shared caches such as Cloudflare. `max-age` speaks to browsers too.', 'Fingerprints in file names, together with a year.', 'A purge by address, tag or prefix, whenever your data changes.'],
-    not: ['A long `max-age` on something that can change. **You can purge Cloudflare. You cannot purge the browsers of your visitors.**', '“Purge everything” as a habit. The next minute, all the load is back on your server.'],
+    not: ['`s-maxage` together with `stale-while-revalidate`: the first one switches the second one off. Write `max-age` with it, and if Cloudflare should keep it for another time than the browsers, say so in a cache rule.', 'A long `max-age` on something that can change. **You can purge Cloudflare. You cannot purge the browsers of your visitors.**', '“Purge everything” as a habit. The next minute, all the load is back on your server.'],
     numbers: ['cache.ttl.200', 'cache.ttl.302', 'cache.ttl.404'],
     real: {
       title: 'On your own site',
@@ -160,7 +161,7 @@ Build tools make such names by themselves. Then you can say: keep it for a year,
     ask: '/break-it Here are the cache-control headers of my site. Find a way in which a visitor sees something wrong.',
   },
   recall: [
-    { q: 'You set `max-age=86400` on your start page, and there is a mistake on it. You fix it and purge Cloudflare. Who still sees the mistake?', options: ['Nobody', 'Everybody', 'People who opened the page earlier today'], answer: 2, why: 'Their browsers were told to keep it for a day, and no purge reaches them. Use `s-maxage` for Cloudflare and a short `max-age` for browsers.' },
-    { q: 'What does stale-while-revalidate do?', options: ['It hands out an old copy at once and fetches a new one in the background.', 'It hides old copies.', 'It checks every copy before handing it out.'], answer: 0, why: 'Nobody waits for the trip.' },
+    { q: 'You set `max-age=86400` on your start page, and there is a mistake on it. You fix it and purge Cloudflare. Who still sees the mistake?', options: ['Everybody, until the day is over', 'Nobody. A purge reaches every copy', 'People who opened the page earlier today'], answer: 2, why: 'Their browsers were told to keep it for a day, and no purge reaches them. Use `s-maxage` for Cloudflare and a short `max-age` for browsers.' },
+    { q: 'What does stale-while-revalidate do?', options: ['It hands out an old copy at once and fetches a new one in the background.', 'It hides an old copy until the new one is there, so that nobody sees it.', 'It asks the server about every copy before it hands one out.'], answer: 0, why: 'Nobody waits for the trip.' },
   ],
 };

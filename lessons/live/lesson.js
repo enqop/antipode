@@ -160,7 +160,7 @@ You already know why. What an object keeps in a variable is lost when it sleeps.
     ask: '/architect I want live cursors in a shared document. How many Durable Objects, what goes into storage, and what happens at 5,000 people?',
   },
   recall: [
-    { q: 'Why does a chat need a Durable Object and not only a Worker?', options: ['Workers cannot send text', 'All open lines have to come together in one place', 'It is cheaper'], answer: 1, why: 'Each visitor may be with a different Worker, in a different city. Somebody has to know all of them.' },
-    { q: 'What does `acceptWebSocket` do better than `accept`?', options: ['It is faster', 'The object can sleep while the lines stay open', 'It encrypts the messages'], answer: 1, why: 'And sleeping costs nothing. For a quiet room, that is almost all of the time.' },
+    { q: 'Why does a chat need a Durable Object and not only a Worker?', options: ['A Worker can only send pages, and no single lines of text', 'All open lines have to come together in one place', 'A Worker is too far away from most of the people in the chat'], answer: 1, why: 'Each visitor may be with a different Worker, in a different city. Somebody has to know all of them.' },
+    { q: 'What does `acceptWebSocket` do better than `accept`?', options: ['The messages arrive faster than before', 'The object can sleep while the lines stay open', 'More people can be in the same room'], answer: 1, why: 'And sleeping costs nothing. For a quiet room, that is almost all of the time.' },
   ],
 };

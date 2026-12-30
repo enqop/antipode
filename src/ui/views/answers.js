@@ -44,7 +44,7 @@ export function answersView(host, report, { tell, axis, tells } = {}) {
 
   const paint = () => {
     const W = Math.max(280, box.clientWidth);
-    const left = Math.min(110, W * 0.26);
+    const left = Math.min(120, W * 0.3);
     const rowH = rows.length > 10 ? 24 : 30;
     const top = marks.length > 1 ? 42 : marks.length ? 30 : 10;
     const H = top + rows.length * rowH + 26;

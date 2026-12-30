@@ -45,13 +45,14 @@ export const facts = {
   'kv.price.storage': { v: 0.5, included: 1, say: 'Storage: 1 GB included, then $0.50 per GB a month.', page: 'kv/platform/pricing', file: 'partials/workers/kv_pricing.mdx', q: '| Stored data | 1 GB | 1 GB, + $0.50/ GB-month |' },
 
   // ------------------------------------------------------------------ R2 ---
-  'r2.price.storage': { v: 0.0185, included: 10, say: 'Storage costs $0.0185 per GB a month for accounts that start in 2027. The first 10 GB are free.', page: 'r2/pricing', q: '| Storage | $0.0185 / GB-month | $0.01 / GB-month |' },
+  'r2.price.storage': { v: 0.0185, included: 10, say: 'Storage costs $0.0185 per GB a month, and the first 10 GB are free. Whoever subscribed before 1 January 2027 pays $0.015 until 15 March 2027.', page: 'r2/pricing', q: '| Storage | $0.0185 / GB-month | $0.01 / GB-month |' },
   'r2.price.a': { v: 4.5, included: 1e6, say: 'Writing and listing (class A): 1 million a month free, then $4.50 per million.', page: 'r2/pricing', q: '| Class A Operations | $4.50 / million requests | $9.00 / million requests |' },
   'r2.price.b': { v: 0.36, included: 10e6, say: 'Reading (class B): 10 million a month free, then $0.36 per million.', page: 'r2/pricing', q: '| Class B Operations | $0.36 / million requests | $0.90 / million requests |' },
   'r2.price.egress': { v: 0, say: 'Sending files out to the Internet is free.', page: 'r2/pricing', q: '| Egress (data transfer to Internet) | Free [^1] | Free [^1] |' },
 
   // ------------------------------------------------------------------ D1 ---
   'd1.price.read': { v: 0.001, included: 25e9, say: 'Rows read: 25 billion a month included, then $0.001 per million.', page: 'd1/platform/pricing', file: 'partials/workers/d1-pricing.mdx', q: 'First 25 billion / month included + $0.001 / million rows' },
+  'd1.free.read': { v: 5e6, say: 'On the free plan, a database may look at 5 million rows a day.', page: 'd1/platform/pricing', file: 'partials/workers/d1-pricing.mdx', q: '| Rows read | 5 million / day |' },
   'd1.price.written': { v: 1, included: 50e6, say: 'Rows written: 50 million a month included, then $1.00 per million.', page: 'd1/platform/pricing', file: 'partials/workers/d1-pricing.mdx', q: 'First 50 million / month included + $1.00 / million rows' },
   'd1.price.storage': { v: 0.75, included: 5, say: 'Storage: 5 GB included, then $0.75 per GB a month.', page: 'd1/platform/pricing', file: 'partials/workers/d1-pricing.mdx', q: 'First 5 GB included + $0.75 / GB-mo' },
   'd1.scan': { v: true, say: 'You pay for the rows a query looks at, not for the rows it returns.', page: 'd1/platform/pricing', file: 'partials/workers/d1-pricing.mdx', q: 'Rows read measure how many rows a query reads (scans), regardless of the size of each row.' },

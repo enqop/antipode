@@ -11,6 +11,7 @@ import { useEffect, useState } from 'react';
 import { alike, atlas, find, products } from '../content/atlas.js';
 import { diagrams } from '../content/diagrams.js';
 import { lesson } from '../content/curriculum.js';
+import { look } from '../content/errors.js';
 import { Diagram } from './diagram';
 import { Say } from './parts';
 import { progress } from './progress.js';
@@ -28,6 +29,9 @@ export function AtlasPage({ at }: { at?: string }) {
   const [text, search] = useState('');
   const want = text.trim();
   const found: any[] = want ? find(want) : [];
+  const number = /^(?:error\s*)?(\d{3,4})$/i.exec(want)?.[1];
+  const known = number && (look(number).found.length || look(number).others.length);
+  const lost = at && !want && !atlas.some((g) => g.id === at) && at !== 'twins' && !products.some((p) => p.id === at);
   useEffect(() => {
     if (at) requestAnimationFrame(() => document.getElementById(`atlas-${at}`)?.scrollIntoView({ block: atlas.some((g) => g.id === at) ? 'start' : 'center' }));
   }, []);
@@ -38,11 +42,11 @@ export function AtlasPage({ at }: { at?: string }) {
       <div className="flex flex-col gap-3 lg:pt-2">
         <Field label="What are you looking for?"><Input type="search" leading={<Search />} value={text} onValueChange={search} placeholder="A name, a need, or what you use today" autoComplete="off" spellCheck={false} /></Field>
         <div className="flex flex-wrap gap-2">{TRY.map((t) => <Button key={t} size="sm" variant="secondary" onClick={() => search(t)}>{t}</Button>)}</div>
-        <p role="status" className="text-muted-foreground empty:hidden">{!want ? '' : found.length ? `${found.length} ${found.length === 1 ? 'fits' : 'fit'}, the best first.` : 'Nothing fits. Try one word that says what you want to do.'}</p>
+        <p role="status" className="text-muted-foreground empty:hidden">{lost ? 'There is no such thing in the atlas any more. Search for it, or look around.' : !want ? '' : known ? <>This is the number of an error. <a className="link" href={`#errors-${number}`}>What {number} means</a></> : found.length ? `${found.length} ${found.length === 1 ? 'fits' : 'fit'}, the best first.` : 'Nothing fits. Try one word that says what you want to do.'}</p>
       </div>
       </div>
-      <RequestMap go={(id) => (search(''), requestAnimationFrame(() => goTo(id)))} />
-      {want ? found.length > 0 && <Entries key={want} list={found.slice(0, 24)} open={found[0].id} /> : (
+      {!want && <RequestMap go={goTo} />}
+      {want ? found.length > 0 && <><h2 className="sr-only">Results</h2><Entries key={want} list={found.slice(0, 24)} open={found[0].id} /></> : (
         <>
           {ORDER.map((id) => atlas.find((g) => g.id === id)!).map((g) => (
             <section key={g.id} id={`atlas-${g.id}`} aria-labelledby={`shelf-${g.id}`} className="scroll-mt-20 pt-10 pb-4">

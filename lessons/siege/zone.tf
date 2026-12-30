@@ -18,7 +18,8 @@ resource "cloudflare_zero_trust_access_application" "office" {
 }
 
 # Cloudflare compares each password at a login with the lists of stolen ones. If it
-# is in there, the request gets a header:  exposed-credential-check: 4
+# is in there, the request gets a header:  exposed-credential-check
+#   1: this pair of name and password.  3: one that is very similar.  4: this password.
 resource "cloudflare_managed_transforms" "headers" {
   zone_id                  = var.zone_id
   managed_request_headers  = [{ id = "add_waf_credential_check_status_header", enabled = true }]

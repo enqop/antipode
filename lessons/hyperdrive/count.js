@@ -1,10 +1,10 @@
 import { Client } from 'pg';
 
 export default {
-  async fetch(request, env, ctx) {
+  async fetch(request, env) {
     const client = new Client({ connectionString: env.ARCHIVE.connectionString });
     await client.connect();
-    ctx.waitUntil(client.end());
+    // No client.end(): Hyperdrive keeps the real connection open for the next visitor.
 
     if (request.method === 'POST') {
       const { year, visitor } = await request.json();

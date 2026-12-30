@@ -12,16 +12,18 @@ const IP = { school: '198.51.100.44', dome: '198.51.100.20' };
 
 const guests = visitors(TICKETS);
 const pad = (n) => String(n).padStart(3, '0');
+/** What stands in the cookie. The number of a login may be read by everybody, this may not. */
+const secret = (id) => { let h = 7; return Array.from({ length: 3 }, (_, n) => { for (const c of id + n) h = (h * 33 + c.charCodeAt(0)) >>> 0; return h.toString(36); }).join(''); };
 const schema = `
-CREATE TABLE sessions (id TEXT PRIMARY KEY, email TEXT, role TEXT);
-INSERT INTO sessions VALUES ('s-lucia-7f3e', 'lucia@quieto.example', 'staff'), ('s-door-90aa', 'door@quieto.example', 'staff'), ${guests.slice(0, 100).map((g, i) => `('s-guest-${pad(i)}', '${g.email}', 'member')`).join(', ')};
+CREATE TABLE sessions (id TEXT PRIMARY KEY, secret TEXT UNIQUE, email TEXT, role TEXT);
+INSERT INTO sessions VALUES ('s-lucia-7f3e', '${secret('s-lucia-7f3e')}', 'lucia@quieto.example', 'staff'), ('s-door-90aa', '${secret('s-door-90aa')}', 'door@quieto.example', 'staff'), ${guests.slice(0, 100).map((g, i) => `('s-guest-${pad(i)}', '${secret(`s-guest-${pad(i)}`)}', '${g.email}', 'member')`).join(', ')};
 CREATE TABLE tickets (id INTEGER PRIMARY KEY, owner TEXT, name TEXT, night TEXT);
 INSERT INTO tickets VALUES ${guests.map((g, i) => `(${FIRST + i}, '${g.email}', '${g.name}', '${NIGHTS[i % 3]}')`).join(', ')};
 CREATE TABLE log (at INTEGER, session TEXT, ip TEXT, ticket INTEGER);
 CREATE INDEX log_at ON log (at);`;
 
 const PLACES = ['santiago', 'lima', 'lisbon', 'berlin', 'buenosaires', 'saopaulo', 'madrid', 'mexico'];
-const as = (session, name, from, at, go, more) => ({ from, name, at, browser: false, ...more, do: (v) => (v.cookies.set('session', session), go(v)) });
+const as = (session, name, from, at, go, more) => ({ from, name, at, browser: false, ...more, do: (v) => (v.cookies.set('session', secret(session)), go(v)) });
 /** Look at some tickets, with a pause between them. */
 const looks = (ids, pause) => async (v) => {
   for (const [i, id] of ids.entries()) {
@@ -40,8 +42,8 @@ const evening = [
 const EXITS = ['newyork', 'warsaw', 'singapore', 'toronto', 'paris', 'miami', 'london', 'istanbul', 'chicago', 'stockholm', 'delhi'];
 /** Patient, polite, and with a valid key. */
 const quiet = async (s) => {
-  for (const v of s.exits) v.cookies.set('session', 's-lucia-7f3e');
-  s.write('clue', 'Buy the key of somebody who has gone home', 'session=s-lucia-7f3e', 'It comes from a computer with a virus. It still works. I do not have to break in anywhere.');
+  for (const v of s.exits) v.cookies.set('session', secret('s-lucia-7f3e'));
+  s.write('clue', 'Buy the key of somebody who has gone home', `session=${secret('s-lucia-7f3e')}`, 'It comes from a computer with a virus. It still works. I do not have to break in anywhere.');
   for (let i = 0; i < TICKETS && s.planet.now < 8 * H - 2 * MIN; i++) {
     s.visitor = s.exits[i % s.exits.length];
     const r = await s.ask(`/tickets/${FIRST + i}`);
@@ -252,7 +254,7 @@ And some of them forget quickly. **Which one do you open for these questions?**`
   ends: {
     keep: 'Somebody with a valid key breaks no rule. You only find them because they do something that is not normal. For that you need a list of who has looked at what, a program that reads it at night, and an alarm for which it is worth getting up.',
     use: ['A line in a list for each look at something private.', 'Counting **different** things for each login, and not only requests.', 'One alarm for the night, and a page for everything else.', 'A message that says what is going on, and what one can do about it.'],
-    not: ['An alarm for everything. You will switch it off.', 'Names, passwords or whole answers in a log. Then the log is the treasure.', 'Finding out in the night of the attack that the log was never switched on.'],
+    not: ['An alarm for everything. You will switch it off.', 'The secret of a session in the log. Whoever reads it could log in with it. Write down a number that belongs to it.', 'Names, passwords or whole answers in a log. Then the log is the treasure.', 'Finding out in the night of the attack that the log was never switched on.'],
     numbers: ['alert.score', 'audit.keep', 'events.keep', 'logs.keep', 'access.keep', 'seen.token', 'seen.invoices'],
     real: {
       title: 'A watchman of your own',
@@ -297,8 +299,8 @@ export default {
     ask: '/in-my-code Which private things can somebody look at here, and where is it written down who has done it? Suggest one table, one question for it that would show me a stolen login, and tell me which harmless people it could find by mistake.',
   },
   recall: [
-    { q: 'A stranger has a valid login and reads one record a minute, each time from another city. What shows it?', options: ['A limit for each address', 'The firewall', 'How many different records this login has opened'], answer: 2, why: 'Everything about it is allowed. Only the amount is not normal.' },
-    { q: 'An alarm rings 90 times a month, and once it is right. What happens?', options: ['Everybody is well protected', 'After a week nobody looks at it any more', 'It gets better by itself'], answer: 1, why: 'Then it has cost you nerves and finds nothing. Ask for what you would get up.' },
-    { q: 'How long does Cloudflare keep the logs of a Worker?', options: ['At most seven days', 'A month', 'For ever'], answer: 0, why: 'What you need for longer, you have to write somewhere yourself.' },
+    { q: 'A stranger has a valid login and reads one record a minute, each time from another city. What shows it?', options: ['How many requests come from each of these addresses', 'How many of its requests the firewall has blocked', 'How many different records this login has opened'], answer: 2, why: 'Everything about it is allowed. Only the amount is not normal.' },
+    { q: 'An alarm rings 90 times a month, and once it is right. What happens?', options: ['After a week everybody is faster at the door', 'After a week nobody looks at it any more', 'After a week it has learned what is normal'], answer: 1, why: 'Then it has cost you nerves and finds nothing. Ask for what you would get up.' },
+    { q: 'How long does Cloudflare keep the logs of a Worker?', options: ['At most seven days', 'At least thirty days', 'As long as you pay'], answer: 0, why: 'What you need for longer, you have to write somewhere yourself.' },
   ],
 };

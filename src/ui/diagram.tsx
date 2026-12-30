@@ -9,6 +9,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import * as I from 'lucide-react';
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { read } from '../content/diagrams.js';
+import { calm } from './dom.js';
 import { OneOf } from './parts';
 
 const ICONS: Record<string, I.LucideIcon> = {
@@ -276,13 +277,18 @@ export function Diagram({ of, title, names, as: As = 'h2', way: chosen, onWay, c
     const t = setTimeout(() => (at != null && at + 1 >= way.steps.length ? (play(false), go(null)) : go(at == null ? 0 : at + 1)), at == null ? 0 : 1500 + (way.steps[at].say.length + way.steps[at].label.length) * 28);
     return () => clearTimeout(t);
   }, [playing, at, way]);
+  // Whoever does not want things to move goes from step to step alone, and everybody hears where it is.
+  const alone = calm();
+  const step = () => (alone ? go(at == null ? 0 : at + 1 >= way.steps.length ? null : at + 1) : play(!playing));
+  const now = at == null ? null : way.steps[at];
   const beside = d.cols <= 2;
   return (
     <Card className="min-w-0" aria-labelledby={id} role="region">
       <CardContent className="flex flex-col gap-5">
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
           <div className="flex items-center gap-1"><As id={id} className="type-subheading">{title}</As>
-            <IconButton label={playing ? 'Pause' : 'Show it step by step'} icon={playing ? <I.Pause /> : <I.Play />} onClick={() => play(!playing)} /></div>
+            <IconButton label={playing ? 'Pause' : alone && at != null ? 'Next step' : 'Show it step by step'} icon={playing ? <I.Pause /> : <I.Play />} onClick={step} />
+            <p role="status" className="sr-only">{now && `Step ${at! + 1} of ${way.steps.length}. ${now.stay ? d.at[now.stay].name : `From ${d.at[now.from].name} to ${d.at[now.to].name}${now.stopped ? ', stopped' : ''}`}: ${up(now.label)}. ${now.say}`}</p></div>
             {d.ways.length > 1 && <OneOf label="Which way?" items={d.ways.map((w: any, i: number) => ({ value: i, label: names?.[w.name] ?? w.name }))} value={n} onChange={pick} />}
         </div>
         <div className="@container"><div className={cn('grid grid-cols-1 items-center gap-x-10 gap-y-6', beside && '@4xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]')}>

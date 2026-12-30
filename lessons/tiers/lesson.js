@@ -61,7 +61,7 @@ So a cache is also a shield. But the shield only holds under one condition. Here
       break: {
         claim: 'The mountain never has to answer the same question many times.',
         broken: (r) => r.servers[0].requests > 10,
-        because: 'A `set-cookie` line in the answer. A [[cookie]] belongs to one person, so Cloudflare does not keep the answer for others. Everybody who waited has waited for nothing, and now they all go to the mountain **at once**. Many frameworks set a cookie on every page without being asked.',
+        because: 'A `set-cookie` line in the answer. A [[cookie]] belongs to one person, so Cloudflare does not keep the answer for others. Everybody who waited has waited for nothing, and now they all go to the mountain **at once**. Many frameworks set a cookie on every page without being asked. If you cannot stop it there, a cache rule with a time of its own takes the cookie out and keeps the answer. Do this only for things that are the same for everybody.',
       },
       knobs: [{ id: 'more', label: 'The server also sends', value: 'nothing', options: [{ value: 'nothing', label: 'nothing' }, { value: 'etag', label: 'an etag' }, { value: 'cookie', label: 'a cookie' }] }],
       views: ['planet', 'logs', 'journey'],
@@ -86,6 +86,6 @@ So a cache is also a shield. But the shield only holds under one condition. Here
   },
   recall: [
     { q: 'You publish a new photo. The first person in Seoul opens it, an hour after the first person in Lima did. Without tiered cache, where does it come from?', options: ['From the cache in Lima', 'From your server', 'From the cache in Seoul'], answer: 1, why: 'Seoul has never seen it. What Lima keeps is known only in Lima.' },
-    { q: 'Which header makes an answer impossible to share?', options: ['etag', 'content-type', 'set-cookie'], answer: 2, why: 'A cookie belongs to one person.' },
+    { q: 'Which header stops Cloudflare from keeping an answer, unless a rule sets its own time?', options: ['etag', 'content-type', 'set-cookie'], answer: 2, why: 'A cookie belongs to one person.' },
   ],
 };

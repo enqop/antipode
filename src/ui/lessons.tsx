@@ -7,13 +7,15 @@ import { cn } from '@/components/lib/cn';
 import { useState } from 'react';
 import { lesson as about, lessons, parts } from '../content/curriculum.js';
 import { chapters } from '../content/diagrams.js';
+import { calls } from '../content/shift.js';
 import { loadLesson } from '../lesson.js';
+import { mixed } from '../mix.js';
 import { Sketch } from './diagram';
 import { Answer, Flat, Question, useLoaded, Why } from './parts';
 import { progress } from './progress.js';
 
 export function LessonsPage() {
-  const [due] = useState(() => progress.due());
+  const [due] = useState(() => progress.due().slice(0, 5)); // more than five at once is an exam
   const done = lessons.filter((l) => progress.of(l.id).finished).length;
   const next = progress.next();
   const hours = Math.round(lessons.reduce((n, l) => n + l.minutes, 0) / 60);
@@ -36,6 +38,10 @@ export function LessonsPage() {
         )}
       </div>
       {due.length > 0 && <Fading due={due} />}
+      <Card className="mb-10 flex-row flex-wrap items-center justify-between gap-x-8 gap-y-4 p-5 lg:p-6">
+        <div className="min-w-0 flex-1 basis-80"><h2 className="type-heading">The night shift</h2><p className="measure mt-1 text-muted-foreground">{calls.length} people call and say what they see. Nobody tells you which lesson it belongs to. That is how it is in real life, and it is the best test of what you know.</p></div>
+        <ButtonLink variant="outline" href="#shift">{progress.calls() ? `${progress.calls()} of ${calls.length} solved` : 'Take a call'}<ArrowRight /></ButtonLink>
+      </Card>
       <nav aria-label="Chapters" className="mb-12"><ol className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {parts.map((p, i) => {
           const mine = lessons.filter((l) => l.part === p.id);
@@ -100,34 +106,63 @@ function Row({ l }: { l: any }) {
 /** Questions from lessons that were done long ago. One answer is enough. */
 function Fading({ due }: { due: any[] }) {
   const [i, next] = useState(0);
+  const [gone, miss] = useState<any[]>([]);
   const l = due[i];
   return (
     <Card className="mb-10 bg-wash">
       <CardContent aria-live="polite" className="flex flex-col items-start gap-4">
-        {l ? <Star key={l.id} l={l} title={due.length === 1 ? 'Do you still know this?' : `${due.length} questions from earlier`} last={i === due.length - 1} next={() => next(i + 1)} />
-          : <><h2 className="type-heading">You still know it</h2><p>The next questions will take longer to come.</p></>}
+        {l ? <Star key={l.id} l={l} title={due.length === 1 ? 'Do you still know this?' : `${due.length} questions from earlier`} missed={() => miss([...gone, l])}>
+          {(said) => said && <Button variant="outline" onClick={() => next(i + 1)}>{i === due.length - 1 ? 'Done' : 'Next question'}</Button>}
+        </Star>
+          : gone.length ? <><h2 className="type-heading">{gone.length === due.length ? 'This has faded' : `${due.length - gone.length} of ${due.length} are still there`}</h2><p>These come back tomorrow: {gone.map((x, n) => <span key={x.id}>{n > 0 && ', '}<a className="link" href={`#${x.id}`}>{x.title}</a></span>)}. Two minutes in the lesson are enough to bring them back.</p></>
+            : <><h2 className="type-heading">You still know it</h2><p>The next questions will take longer to come.</p></>}
       </CardContent>
     </Card>
   );
 }
 
-function Star({ l, title, last, next }: { l: any; title: string; last: boolean; next: () => void }) {
-  const [level] = useState(() => progress.of(l.id).level ?? 0);
+const LONG = 43_200_000; // half a day: what was read an hour ago is not remembered, it is only still there
+
+/** One question from an earlier lesson: at the beginning one that is needed now, at the end one that is due. */
+export function Before({ id, after }: { id: string; after?: boolean }) {
+  const [l] = useState(() => {
+    if (after) return progress.due().find((x: any) => x.id !== id);
+    return about(id)!.needs.map((n: string) => about(n)).find((n: any) => {
+      const p = progress.of(n.id);
+      return p.finished && (p.missed != null || Date.now() - (p.seen ?? p.finished) > LONG);
+    });
+  });
+  if (!l) return null;
+  return (
+    <Card className="bg-wash">
+      <CardContent className="flex flex-col items-start gap-3"><Star l={l} as="h3" title={after ? 'One from earlier, before you go on' : 'You will need this today'} /></CardContent>
+    </Card>
+  );
+}
+
+function Star({ l, title, as: H = 'h2', missed, children }: { l: any; title: string; as?: 'h2' | 'h3'; missed?: () => void; children?: (said: boolean) => React.ReactNode }) {
+  const [{ level = 0, missed: last }] = useState(() => progress.of(l.id));
   const [chosen, choose] = useState<number>();
-  const q = useLoaded(async () => (await loadLesson(l.id)).recall.at(level % 2), [l.id]);
-  if (!q) return null;
-  const said = chosen !== undefined;
+  const asked = useLoaded(async () => {
+    const { recall } = await loadLesson(l.id);
+    const n = recall[last] ? last : level % recall.length;
+    return { q: recall[n], n };
+  }, [l.id]);
+  if (!asked) return null;
+  const { q, n: which } = asked;
   return (
     <>
-      <h2 className="type-heading">{title}</h2>
-      <p className="text-muted-foreground">It is from <a className="link" href={`#${l.id}`}>{about(l.id)!.title}</a>. Do you still know it?</p>
+      <H className={H === 'h2' ? 'type-heading' : 'type-subheading'}>{title}</H>
+      <p className="text-muted-foreground">It is from <a className="link" href={`#${l.id}`}>{about(l.id)!.title}</a>.</p>
       <div className="w-full max-w-2xl">
         <Recall q={q} chosen={chosen} choose={(n) => {
           choose(n);
-          progress.save(l.id, n === q.answer ? { seen: Date.now(), level: level + 1 } : { seen: Date.now(), level: 0 });
+          if (n === q.answer) return progress.save(l.id, { seen: Date.now(), level: level + 1, missed: null });
+          progress.miss(l.id, which);
+          missed?.();
         }} />
       </div>
-      {said && <Button variant="outline" onClick={next}>{last ? 'Done' : 'Next question'}</Button>}
+      {children?.(chosen !== undefined)}
     </>
   );
 }
@@ -137,7 +172,7 @@ export function Recall({ q, chosen, choose }: { q: any; chosen?: number; choose:
   const said = chosen !== undefined;
   return (
     <Question ask={<Flat>{q.q}</Flat>}>
-      {q.options.map((o: string, n: number) => (
+      {mixed(q.options, q.q).map((n) => [q.options[n], n] as const).map(([o, n]) => (
         <Answer key={n} pressed={said ? n === chosen : undefined} mark={!said ? 'open' : n === q.answer ? 'right' : n === chosen ? 'wrong' : 'rest'} onClick={() => said || choose(n)}><Flat>{o}</Flat></Answer>
       ))}
       <Why first={chosen === q.answer ? 'Yes.' : 'No.'}>{said ? q.why : undefined}</Why>

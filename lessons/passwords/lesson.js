@@ -241,9 +241,9 @@ But the stranger was here before, last week, when nobody had asked for a number.
     ask: '/break-it look at my login the way somebody with a list of stolen passwords would',
   },
   recall: [
-    { q: 'You allow five tries per address within ten seconds. Why does that not help against a list of stolen passwords?', options: ['The list is too long', 'Each try comes from another address, and only once', 'The passwords are encrypted'], answer: 1, why: 'There is nothing to count. The strangers rent thousands of computers.' },
-    { q: 'What is the problem when an account is closed after five wrong passwords?', options: ['Anybody can lock out anybody', 'It costs too much', 'Five are too few'], answer: 0, why: 'Five wrong passwords, and Carla stands outside. And against a list with one password each, it does nothing.' },
-    { q: 'When should you ask members for a second proof?', options: ['Every time', 'When something is new, or the password was stolen', 'Never. It annoys them.'], answer: 1, why: 'Most of the time nothing is new. Then the question would only be annoying.' },
+    { q: 'You allow five tries per address within ten seconds. Why does that not help against a list of stolen passwords?', options: ['The passwords arrive encrypted, so nobody can count the wrong ones', 'Each try comes from another address, and only once', 'The list is sorted, so the right password comes among the first five'], answer: 1, why: 'There is nothing to count. The strangers rent thousands of computers.' },
+    { q: 'What is the problem when an account is closed after five wrong passwords?', options: ['Anybody can lock out anybody', 'The stranger just waits', 'It works only once'], answer: 0, why: 'Five wrong passwords, and Carla stands outside. And against a list with one password each, it does nothing.' },
+    { q: 'When should you ask members for a second proof?', options: ['Every time they come, to be on the safe side', 'When something is new, or the password was stolen', 'Once, on the day when they become a member'], answer: 1, why: 'Most of the time nothing is new. Then the question would only be annoying.' },
     { q: 'Carla changes her password. What else has to happen?', options: ['She has to confirm it by phone', 'Nothing', 'All other sessions of hers end'], answer: 2, why: 'A session does not need the password any more. Whoever has one stays inside.' },
   ],
 };

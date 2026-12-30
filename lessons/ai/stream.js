@@ -9,7 +9,10 @@ export default {
     ];
 
     const stream = false;
-    const answer = await env.AI.run(MODEL, { messages, stream, max_tokens: 300 });
+    const answer = await env.AI.run(MODEL, {
+      messages, stream, max_tokens: 300,
+      chat_template_kwargs: { enable_thinking: false }, // answer at once
+    });
 
     if (stream) {
       return new Response(answer, { headers: { 'content-type': 'text/event-stream' } });

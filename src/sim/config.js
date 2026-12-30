@@ -156,9 +156,33 @@ export function zoneOf(resources, file = 'zone.tf') {
   return zone;
 }
 
+/** Every name that may stand at the top of wrangler.jsonc. */
+const KEYS = new Set(`$schema name main compatibility_date compatibility_flags account_id workers_dev preview_urls route routes dev tsconfig triggers usage_model
+  limits observability placement assets site rules find_additional_modules base_dir preserve_file_names minify keep_names no_bundle build define alias upload_source_maps
+  vars secrets kv_namespaces r2_buckets d1_databases durable_objects migrations exports queues services ai ai_search ai_search_namespaces vectorize hyperdrive workflows browser images media
+  analytics_engine_datasets send_email mtls_certificates dispatch_namespaces tail_consumers streaming_tail_consumers logpush version_metadata pipelines secrets_store_secrets ratelimits
+  containers cloudchamber unsafe unsafe_hello_world worker_loaders vpc_services vpc_networks stream flagship wasm_modules text_blobs data_blobs env previews cache python_modules
+  legacy_env send_metrics first_party_worker compliance_region pages_build_output_dir federated_credentials legacy_assets jsx_factory jsx_fragment artifacts access`.split(/\s+/));
+/** How many letters are different. */
+function distance(a, b) {
+  let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) row = row.reduce((out, _, j) => (out.push(j ? Math.min(row[j] + 1, out[j - 1] + 1, row[j - 1] + (a[i - 1] !== b[j - 1])) : i), out), []);
+  return row.at(-1);
+}
+
 /** Wrangler's own complaints about a configuration, the ones people meet first. */
-export function complaints(config, files) {
+export function complaints(config, files, folder) {
   const out = [];
+  for (const k of Object.keys(config)) {
+    if (KEYS.has(k)) continue;
+    const near = [...KEYS].find((x) => distance(x, k) <= 2);
+    // A name that is only new stays without a word: the list below will always be a little old.
+    if (near) out.push(`Wrangler does not know "${k}". Did you mean "${near}"?`);
+  }
+  const { mode, region, host, hostname } = config.placement ?? {};
+  if (config.placement && !region && !host && !hostname && !['smart', 'off', 'targeted'].includes(mode)) out.push(`"placement" needs "mode": "smart", or a "region" such as "aws:us-east-1".`);
+  const dir = config.assets?.directory;
+  if (folder && dir !== undefined && dir.replace(/^\.\//, '').replace(/\/$/, '') !== folder) out.push(`The folder "${dir}" in "assets" does not exist. Yours is called "./${folder}".`);
   if (!config.name) out.push('"name" is missing. Every Worker needs one.');
   if (!config.compatibility_date) out.push('"compatibility_date" is missing. It decides which version of the rules your code runs by.');
   if (config.main && files[config.main] == null) out.push(`"main" is ${config.main}, but there is no such file.`);

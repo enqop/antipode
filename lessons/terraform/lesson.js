@@ -166,7 +166,7 @@ Read \`plan.txt\` from the top to the bottom. The bucket \`photos\` holds 11 yea
   },
   recall: [
     { q: 'A plan says “1 to add, 1 to destroy”, and you have only renamed a block. What is missing?', options: ['A backup', 'A `moved` block', 'A second provider'], answer: 1, why: 'It tells Terraform that the old and the new name mean the same thing.' },
-    { q: 'You repaired something in the dashboard last night. When is the repair finished?', options: ['When the site is back', 'When it is in the file too', 'After 24 hours'], answer: 1, why: 'The next apply makes the world look like the file, and would undo it.' },
+    { q: 'You repaired something in the dashboard last night. When is the repair finished?', options: ['When it has run for a day', 'When it is in the file too', 'When the site is back'], answer: 1, why: 'The next apply makes the world look like the file, and would undo it.' },
   ],
 };
 

@@ -51,7 +51,7 @@ In earlier times you could tell the false ones by their mistakes. This one has n
     {
       title: 'A list, a signature, and a wish',
       text: `
-Three lines in the DNS give the answer. [[SPF]] is a **list** of the computers that may send for you. [[DKIM]] is the key to a **signature** under each letter. And [[DMARC]] is a **wish**: what should happen with a letter that has neither?
+Three lines in the DNS give the answer. [[SPF]] is a **list** of the computers that may send for you. [[DKIM]] is the key to a **signature** under each letter. And [[DMARC]] is a **wish**: what should happen with a letter where neither of them fits **the name that the reader sees**?
 
 Tomás has written all three in May. His wish was \`p=none\`: let everything through, and send me a report. That was the right way to begin. Now it is December.
 
@@ -174,7 +174,7 @@ There is a talk by Inés on the web, forty minutes long. A program that copies v
       say: 'First look what is there. Then begin with a wish that changes nothing, and let the reports tell you who sends in your name.',
       files: [
         ['terminal', '# What does your domain say today?\ndig +short TXT YOUR-DOMAIN | grep spf1\ndig +short TXT _dmarc.YOUR-DOMAIN'],
-        ['mail.tf', '# Week 1: only watch. Week 3: p=quarantine. Week 5: p=reject.\nresource "cloudflare_dns_record" "dmarc" {\n  zone_id = var.zone_id\n  type    = "TXT"\n  name    = "_dmarc.example.com"\n  content = "v=DMARC1; p=none; rua=mailto:YOUR-ADDRESS"\n  ttl     = 1\n}\n\n# A domain that never sends mail says so.\nresource "cloudflare_dns_record" "no_mail" {\n  zone_id = var.other_zone_id\n  type    = "TXT"\n  name    = "other.example"\n  content = "v=spf1 -all"\n  ttl     = 1\n}'],
+        ['mail.tf', '# Week 1: only watch. Week 3: p=quarantine. Week 5: p=reject.\nresource "cloudflare_dns_record" "dmarc" {\n  zone_id = var.zone_id\n  type    = "TXT"\n  name    = "_dmarc.example.com"\n  content = "v=DMARC1; p=none; rua=mailto:YOUR-ADDRESS"\n  ttl     = 1\n}\n\n# A domain that never sends mail says so.\nresource "cloudflare_dns_record" "no_mail" {\n  zone_id = var.other_zone_id\n  type    = "TXT"\n  name    = "other.example"\n  content = "v=spf1 -all"\n  ttl     = 1\n}\n\nresource "cloudflare_dns_record" "no_mail_wish" {\n  zone_id = var.other_zone_id\n  type    = "TXT"\n  name    = "_dmarc.other.example"\n  content = "v=DMARC1; p=reject"\n  ttl     = 1\n}'],
         ['access.tf', '# For everything that can break something:\nresource "cloudflare_zero_trust_access_application" "office" {\n  account_id   = var.account_id\n  type         = "self_hosted"\n  name         = "The office"\n  destinations = [{ type = "public", uri = "example.com/office" }]\n  policies     = [{ id = var.staff_policy_id, precedence = 1 }]\n  mfa_config = {\n    allowed_authenticators = ["security_key", "biometrics"]\n    session_duration       = "8h"\n  }\n}'],
       ],
       after: 'You find the reports in the dashboard under Email, DMARC Management. The second proof has to be switched on once for the whole organization, in the settings of Access, before an application can ask for it. And give your own account at Cloudflare a security key first. It is the biggest key that you have.',
@@ -183,9 +183,9 @@ There is a talk by Inés on the web, forty minutes long. A program that copies v
     ask: '/architect which domains do we have, and what does each of them say about letters?',
   },
   recall: [
-    { q: 'What does DMARC with `p=reject` protect you from?', options: ['From letters that say they are from your domain and are not', 'From every false letter', 'From viruses'], answer: 0, why: 'It protects your name. A domain that only looks like yours has its own DNS, and it can be in perfect order.' },
-    { q: 'Why do you begin with `p=none`?', options: ['It is cheaper', 'To find out first which of your own letters would be refused', 'Because reject does not work everywhere'], answer: 1, why: 'Somebody always forgets the newsletter, the shop or the calendar.' },
-    { q: 'Lucía types everything into a false page. Which second proof still holds?', options: ['Six numbers from an app', 'A code in a text message', 'A security key or a fingerprint'], answer: 2, why: 'The browser gives the key only to the real address. Everything that you can type, you can type into the wrong page.' },
-    { q: 'Somebody calls with the voice of your boss and needs a new key, quickly. What do you do?', options: ['Ask something private', 'Call back, on the number that you have', 'Look at the display'], answer: 1, why: 'You do not have to judge the voice. You choose a way that the other side does not control.' },
+    { q: 'What does DMARC with `p=reject` protect you from?', options: ['From letters that say they are from your domain and are not', 'From letters that come from your domain and contain a virus', 'From letters to you that say they are from a bank and are not'], answer: 0, why: 'It protects your name. A domain that only looks like yours has its own DNS, and it can be in perfect order.' },
+    { q: 'Why do you begin with `p=none`?', options: ['To give the other mail servers time to learn your new address', 'To find out first which of your own letters would be refused', 'To collect the letters first, and to refuse them all together later'], answer: 1, why: 'Somebody always forgets the newsletter, the shop or the calendar.' },
+    { q: 'Lucía types everything into a false page. Which second proof still holds?', options: ['Six numbers from an app on the phone', 'A code in a text message', 'A security key or a fingerprint'], answer: 2, why: 'The browser gives the key only to the real address. Everything that you can type, you can type into the wrong page.' },
+    { q: 'Somebody calls with the voice of your boss and needs a new key, quickly. What do you do?', options: ['Ask something that only the two of you know', 'Call back, on the number that you have', 'Look at the number on the display'], answer: 1, why: 'You do not have to judge the voice. You choose a way that the other side does not control.' },
   ],
 };

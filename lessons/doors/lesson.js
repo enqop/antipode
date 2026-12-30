@@ -213,8 +213,8 @@ For each door there are three possible answers. Most people forget the third one
     ask: '/break-it list every address that leads to my Worker, and tell me which of them have no lock',
   },
   recall: [
-    { q: 'You protect `quieto.example/office` with Access. When is that not enough?', options: ['When there are too many visitors', 'When the same Worker also has an address under workers.dev', 'When somebody uses a phone'], answer: 1, why: 'The lock is on one address. The rules of your domain do not count anywhere else.' },
-    { q: 'What is the best way to protect fifty test versions?', options: ['One application for all previews', 'A long random name for each', 'One application for each'], answer: 0, why: '`all_preview_workers` covers all of them, also those of tomorrow and those that nobody remembers.' },
-    { q: 'Your server accepts connections only from the addresses of Cloudflare. Who can reach it?', options: ['Only visitors of your domain', 'Everybody who has a domain at Cloudflare', 'Nobody'], answer: 1, why: 'All customers share these addresses. Somebody can point their own domain at your server, and your rules are not there.' },
+    { q: 'You protect `quieto.example/office` with Access. When is that not enough?', options: ['When somebody of the team opens it from their own phone', 'When the same Worker also has an address under workers.dev', 'When the office is also reached through a search engine'], answer: 1, why: 'The lock is on one address. The rules of your domain do not count anywhere else.' },
+    { q: 'What is the best way to protect fifty test versions?', options: ['One application for all previews', 'One application for each version', 'One long random name for each'], answer: 0, why: '`all_preview_workers` covers all of them, also those of tomorrow and those that nobody remembers.' },
+    { q: 'Your server accepts connections only from the addresses of Cloudflare. Who can reach it?', options: ['Everybody who visits your domain, and nobody else', 'Everybody who has a domain at Cloudflare', 'Only you, because the server knows your account'], answer: 1, why: 'All customers share these addresses. Somebody can point their own domain at your server, and your rules are not there.' },
   ],
 };

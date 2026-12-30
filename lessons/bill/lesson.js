@@ -182,7 +182,7 @@ Mistakes happen, and so do attacks. A program that calls itself in a circle can 
     ask: '/architect Read my wrangler.jsonc and my code. What would a month cost with 100,000 and with 10 million visits? Which line grows fastest?',
   },
   recall: [
-    { q: 'What is the most expensive part of a site with many photos, with most providers?', options: ['Storing them', 'Sending them out', 'Computing'], answer: 1, why: 'It is called egress. R2 does not charge for it.' },
-    { q: 'A bill grows a hundredfold when the visitors grow tenfold. What do you look for?', options: ['An attack', 'A query that reads all the data for every visitor', 'A cache that is too large'], answer: 1, why: 'More visitors times more rows.' },
+    { q: 'What is the most expensive part of a site with many photos, with most providers?', options: ['Storing them', 'Sending them out', 'Resizing them'], answer: 1, why: 'It is called egress. R2 does not charge for it.' },
+    { q: 'A bill grows a hundredfold when the visitors grow tenfold. What do you look for?', options: ['A cache that keeps the pages for too long', 'A query that reads all the data for every visitor', 'A visitor who comes back every minute'], answer: 1, why: 'More visitors times more rows.' },
   ],
 };

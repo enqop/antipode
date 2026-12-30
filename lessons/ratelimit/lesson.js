@@ -157,8 +157,8 @@ It counts one more for this text, and says if that is still within the limit.`,
     ask: '/architect My API is used by schools, by phones and by a few scripts. What should I count, and which limits are fair?',
   },
   recall: [
-    { q: 'Your limit is 50 requests in ten seconds for each address. Whom do you stop by mistake?', options: ['Nobody', 'A school or an office, where many people share one address', 'Visitors with a slow line'], answer: 1, why: 'Many people can sit behind one address. Look at your busiest honest visitor before you choose the number.' },
+    { q: 'Your limit is 50 requests in ten seconds for each address. Whom do you stop by mistake?', options: ['A visitor with a slow line, whose requests all arrive late', 'A school or an office, where many people share one address', 'A visitor from far away, who is counted in two data centers'], answer: 1, why: 'Many people can sit behind one address. Look at your busiest honest visitor before you choose the number.' },
     { q: 'Which status says “too many requests”?', options: ['403', '429', '503'], answer: 1, why: '429 Too Many Requests. With `retry-after` you can say how long to wait.' },
-    { q: 'Is a rate limit exact?', options: ['Yes, for the whole world', 'No. Each data center counts by itself.', 'Only on expensive plans'], answer: 1, why: 'Exact numbers belong into a Durable Object. A rate limit protects the server.' },
+    { q: 'Is a rate limit exact?', options: ['Yes. The whole world is counted as one.', 'No. Each data center counts by itself.', 'Yes. But the count is one minute late.'], answer: 1, why: 'Exact numbers belong into a Durable Object. A rate limit protects the server.' },
   ],
 };

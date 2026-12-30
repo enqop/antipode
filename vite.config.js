@@ -7,7 +7,7 @@ import { headers } from './src/cli/serve.js';
 /** One file for each lesson, with all its texts, so that a lesson is one question to the server. */
 const output = {
   codeSplitting: {
-    groups: [{ test: /[\\/]lessons[\\/][\w-]+[\\/]/, name: (id) => `lesson-${/[\\/]lessons[\\/]([\w-]+)[\\/]/.exec(id)[1]}` }],
+    groups: [{ includeDependenciesRecursively: false, test: /[\\/]lessons[\\/][\w-]+[\\/]/, name: (id) => `lesson-${/[\\/]lessons[\\/]([\w-]+)[\\/]/.exec(id)[1]}` }],
   },
 };
 

@@ -71,7 +71,7 @@ The facts are already in the file, in \`NOTES\`. Nobody sends them.`,
     {
       title: 'What does a question cost?',
       text: `
-A model does not count questions. It counts [[token]]s, which are pieces of words. Four letters are about one token. You pay for what it **reads** and for what it **writes**, and writing is more expensive.
+A model does not count questions. It counts [[token]]s, which are pieces of words. Four letters are about one token. You pay for what it **reads** and for what it **writes**, and writing is more expensive. Many models also **think** before they answer. You do not see that, and you pay for it as if it were written.
 
 Someone suggests: let us simply send the whole handbook of the observatory with every question. Then it knows everything. Turn the knobs, and look at the bill.`,
       files: { 'src/index.js': 'stream.js', 'wrangler.jsonc': 'stream.jsonc' },
@@ -135,8 +135,8 @@ You are a visitor now. The system message says: “Answer only from these notes.
     ask: '/architect I want to answer the emails of my customers with a model. What can go wrong, and where does a person have to look?',
   },
   recall: [
-    { q: 'A model does not know the answer. What does it do, if you have not prepared for it?', options: ['It says so', 'It writes something that sounds likely', 'It returns an error'], answer: 1, why: 'It continues the text. Give it the facts, and tell it what to say if they are not enough.' },
-    { q: 'What do you pay for with a language model?', options: ['Each question', 'Each token it reads and writes', 'Each second'], answer: 1, why: 'So a long text that you send along with each question is the biggest part of the bill.' },
+    { q: 'A model does not know the answer. What does it do, if you have not prepared for it?', options: ['It says that it does not know', 'It writes something that sounds likely', 'It returns an error message'], answer: 1, why: 'It continues the text. Give it the facts, and tell it what to say if they are not enough.' },
+    { q: 'What do you pay for with a language model?', options: ['Each question that you ask', 'Each token it reads and writes', 'Each second that it works'], answer: 1, why: 'So a long text that you send along with each question is the biggest part of the bill.' },
     { q: 'What does streaming change?', options: ['The answer is finished earlier', 'The first words arrive earlier', 'It costs less'], answer: 1, why: 'The model needs the same time. The person just does not have to wait for the end.' },
   ],
 };

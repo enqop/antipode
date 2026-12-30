@@ -53,7 +53,11 @@ Ana, Rui, Eva and Leo open the page from Lisbon at nearly the same time. Find th
       open: ['src/index.js'],
       goal: {
         say: 'Everybody is greeted by their own name.',
-        test: (r) => { const w = r.visits.find((v) => !v.body.includes(v.who)); return !w || (w.status >= 500 ? `The Worker failed: ${w.error?.message}` : `${w.who} reads “${w.body}”`); },
+        test: (r) => {
+          const w = r.visits.find((v) => !v.body.includes(v.who));
+          if (w) return w.status >= 500 ? `The Worker failed: ${w.error?.message}` : `${w.who} reads “${w.body}”`;
+          return r.visits.every((v) => v.body.includes('clear')) || 'Everybody has their name. But the weather is gone, and it was on the page before.';
+        },
         met: 'A variable inside of the function belongs to one request. A variable outside belongs to everybody. **Never keep anything about a person outside.** Cloudflare calls this one of the most common mistakes with Workers.',
       },
       hints: ['Two people share the variable `visitor`. The second one writes over the first, while the first still waits for the weather.', 'Write `const visitor = …` inside of the function, and delete the line at the top.'],
@@ -109,7 +113,7 @@ If the memory is lost, nothing bad happens. The next request just makes it again
     ask: '/in-my-code Look for state that is shared between requests in my Worker',
   },
   recall: [
-    { q: 'You store the logged-in user in `let user;` at the top of the file. What happens on a busy day?', options: ['Nothing special', 'One visitor may see the data of another', 'The Worker becomes slower'], answer: 1, why: 'Many requests share the room, and the variable with it.' },
-    { q: 'You test your counter on your own computer and it works. Why does it fail on the planet?', options: ['Your computer has one copy of the program. The planet has many.', 'Cloudflare does not allow counters.', 'Numbers are limited to 10.'], answer: 0, why: 'One room at home, hundreds outside.' },
+    { q: 'You store the logged-in user in `let user;` at the top of the file. What happens on a busy day?', options: ['Each visitor has a `user` of their own', 'One visitor may see the data of another', 'The Worker stops when memory is full'], answer: 1, why: 'Many requests share the room, and the variable with it.' },
+    { q: 'You test your counter on your own computer and it works. Why does it fail on the planet?', options: ['Your computer has one copy of the program. The planet has many.', 'Cloudflare deletes all variables after every single request.', 'The planet has a cache, and the cache remembers the old number.'], answer: 0, why: 'One room at home, hundreds outside.' },
   ],
 };

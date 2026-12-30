@@ -79,7 +79,7 @@ At the moment, half of the requests go to the new version.`,
       break: {
         claim: 'Each visitor sees either the old map or the new map.',
         broken: (r) => r.visits.some((v) => v.status === 404),
-        because: 'The version is chosen for **each request**, and not for each visitor [^versions.random]. Somebody gets the new page, and then asks the old version for the new script. It has never heard of it, and the map stays empty. The cure is a key: send something that belongs to the visitor in the header `Cloudflare-Workers-Version-Key`, for example the value of a cookie. The same key always leads to the same version. Turn the second switch.',
+        because: 'The version is chosen for **each request**, and not for each visitor [^versions.random]. Somebody gets the new page, and then asks the old version for the new script. It has never heard of it, and the map stays empty. The cure is a key: send something that belongs to the visitor in the header `Cloudflare-Workers-Version-Key`, for example the value of a cookie. A browser cannot do this by itself, but a [Transform Rule](https://developers.cloudflare.com/workers/configuration/versions-and-deployments/gradual-deployments/) can copy the cookie into the header. The same key leads to the same version, as long as you do not change the percentages. Turn the second switch.',
       },
       knobs: [
         { id: 'n', label: 'Visitors', value: 1, options: [1, 5, 40].map((value) => ({ value, label: String(value) })) },
@@ -162,7 +162,7 @@ A week later, Friday, 17:40. A small change is ready. It repairs a spelling mist
     ask: '/ship Look at what I changed since the last deployment. What could go wrong, what do I watch, and how do I get back?',
   },
   recall: [
-    { q: 'You give a new version 1% of the requests, and you have 50 visitors an hour. What is the problem?', options: ['It costs more', 'It takes days until you see if something is wrong', '1% is not allowed'], answer: 1, why: 'One visitor every two hours sees it. That is not a test. Take more, or wait longer.' },
-    { q: 'What does a rollback not bring back?', options: ['The code', 'The data that the new version has written', 'The old error pages'], answer: 1, why: 'So for a while, the new version has to write what the old one can read.' },
+    { q: 'You give a new version 1% of the requests, and you have 50 visitors an hour. What is the problem?', options: ['Nobody gets it, because 1% of 50 is less than one', 'It takes days until you see if something is wrong', 'The same person gets it every time and complains'], answer: 1, why: 'One visitor every two hours sees it. That is not a test. Take more, or wait longer.' },
+    { q: 'What does a rollback not bring back?', options: ['The settings of the old version', 'The data that the new version has written', 'The code that ran before'], answer: 1, why: 'So for a while, the new version has to write what the old one can read.' },
   ],
 };

@@ -19,6 +19,7 @@ import { Vectors } from './services/vectors.js';
 import { pairOf } from './services/sockets.js';
 import { Assets, Postgres, limiter, mailbox, metrics } from './services/small.js';
 
+const TOO_EARLY = 'Disallowed operation called within global scope. Asynchronous I/O (ex: fetch() or connect()), setting a timeout, and generating random values are not allowed within global scope.';
 const noCode = () => {
   throw new EvalError('Code generation from strings disallowed for this context');
 };
@@ -91,7 +92,7 @@ export class Runtime {
     const w = this.workers.get(name);
     const version = {
       id: this.planet.uuid(), n: w.versions.length + 1, tag, files, config, secrets, worker: w,
-      assets: config.assets || assets ? new Assets(this.planet, assets ?? {}, config.assets) : null,
+      assets: config.assets ? new Assets(this.planet, assets ?? {}, config.assets) : null,
       born: this.planet.now,
     };
     w.versions.push(version);
@@ -287,7 +288,7 @@ export class Runtime {
     const later = (fn, ms, args, every) => {
       const id = ++n;
       const owner = clock.owner;
-      if (!owner) throw new Error('Disallowed operation called within global scope. Asynchronous I/O (ex: fetch() or connect()), setting a timeout, and generating random values are not allowed within global scope.');
+      if (!owner) throw new Error(TOO_EARLY);
       const tick = () => {
         if (every) timers.set(id, clock.at(planet.now + Math.max(1, ms), tick));
         fn(...args);
@@ -328,9 +329,15 @@ export class Runtime {
       Date: planet.Date,
       Math: Object.create(Math, { random: { value: () => planet.dice() } }),
       Request, Response,
-      fetch: (input, init) => this.internet(new Request(input, init), init?.cf ?? input?.cf),
+      fetch: async (input, init) => {
+        if (!clock.owner) throw new Error(TOO_EARLY);
+        return this.internet(new Request(input, init), init?.cf ?? input?.cf);
+      },
       caches: this.caches,
-      crypto: { subtle, randomUUID: () => planet.uuid(), getRandomValues: (a) => a.fill(0).map(() => Math.floor(planet.dice() * 2 ** 32)) },
+      crypto: { subtle, randomUUID: () => planet.uuid(), getRandomValues: (a) => {
+        for (let i = 0; i < a.length; i++) a[i] = Math.floor(planet.dice() * 2 ** 32);
+        return a;
+      } },
       console: { log: write('log'), info: write('log'), debug: write('log'), warn: write('warn'), error: write('error') },
       setTimeout: (fn, ms, ...args) => later(fn, ms, args),
       clearTimeout: clear,
@@ -385,9 +392,9 @@ export class Runtime {
       own.use(MODEL.workerCpu);
       await own.pay();
       const response = await planet.clock.call(own, () => run(iso.module, 'fetch', request, iso.env, this.context(own)));
-      if (own.outOfTime) throw Object.assign(new Error(`Worker exceeded CPU time limit of ${own.limit} ms.`), { code: 1102 });
+      if (own.outOfTime) throw Object.assign(new Error('Too much.'), { code: 1102 });
       if (!(response instanceof Response)) {
-        throw new TypeError("Incorrect type for Promise: the Promise did not resolve to 'Response'.");
+        throw new TypeError(`Incorrect type for Promise: the Promise did not resolve to 'Response'. ${response === undefined ? 'Your function returned nothing. Is a `return` missing?' : `It returned ${typeof response === 'string' ? 'a text' : 'something else'}. Wrap it: \`new Response(…)\`${typeof response === 'string' ? '' : ' or `Response.json(…)`'}.`}`);
       }
       await own.pay();
       if (own.cpu > own.limit) throw Object.assign(new Error('Worker exceeded CPU time limit.'), { code: 1102 });
@@ -403,6 +410,7 @@ export class Runtime {
       return { response, own, version };
     } catch (e) {
       const code = own.outOfTime || e.code === 1102 ? 1102 : 1101;
+      if (own.outOfTime) await own.burn(); // it was busy until somebody stopped it
       const line = e.line ?? whereIn(e, version.config.main);
       const message = e instanceof CodeError ? e.message : code === 1102 ? `Worker exceeded CPU time limit of ${own.limit} ms.` : String(e.message ?? e);
       trace.log('error', code === 1102 ? message : `Uncaught ${e?.name ?? 'Error'}: ${message}`, { line });

@@ -15,9 +15,9 @@ The lock in your browser means two things. Nobody on the way can read what you s
 
 But since the last lesson the road has two halves: from the visitor to Cloudflare, and from Cloudflare to the mountain. The lock in the browser only speaks for the first. Cloudflare makes it for you, without asking.
 
-For the second half you have to choose, and the setting has four positions. Try them. The server on the mountain has no certificate of its own yet.`,
+For the second half there is a setting with four positions. By default, Cloudflare tests your server now and then and picks the safest one that works. You should still know what each of them means, so try them. The server on the mountain has no certificate of its own yet.`,
       knobs: [{ id: 'ssl', label: 'SSL/TLS mode', value: 'flexible', options: MODES }],
-      views: ['logs', 'journey', 'planet'],
+      views: ['journey', 'logs', 'planet'],
       scene: ({ k }) => ({ server: { https: false, cert: null }, zone: zone(k.ssl), people: [{ from: 'lisbon', path: k.ssl === 'off' ? 'http://quieto.example/' : '/' }] }),
       read: (r) => {
         const v = r.visits[0];
@@ -122,7 +122,7 @@ Compare both ways, for ten cities.`,
     ask: '/on-call My site says ERR_TOO_MANY_REDIRECTS since this morning. What do you need to know?',
   },
   recall: [
-    { q: 'A site is set to Flexible, and the browser shows a lock. What is true?', options: ['Everything is private from the visitor to your server.', 'It is private up to Cloudflare, and open from there to your server.', 'Nothing is private.'], answer: 1, why: 'The lock only knows about its own half of the road.' },
+    { q: 'A site is set to Flexible, and the browser shows a lock. What is true?', options: ['It is private all the way from the visitor to your server.', 'It is private up to Cloudflare, and open from there to your server.', 'It is open up to Cloudflare, and private from there on.'], answer: 1, why: 'The lock only knows about its own half of the road.' },
     { q: '“Too many redirects.” Where do you look first?', options: ['In the code of the page', 'At the SSL/TLS mode', 'At the DNS record'], answer: 1, why: 'Flexible, together with a server that insists on https, is the classic loop.' },
   ],
 };

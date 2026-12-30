@@ -8,15 +8,23 @@ export default {
   async queue(batch, env) {
     for (const message of batch.messages) {
       const { photo } = message.body;
-      await fetch(`https://darkroom.example${photo}`, { method: 'POST' });
+      const developed = await fetch(`https://darkroom.example${photo}`, { method: 'POST' });
+      if (!developed.ok) {
+        message.retry();
+        continue;
+      }
 
-      await env.EMAIL.send({
-        from: 'gallery@quieto.example',
-        to: `${photo.slice(1, -4)}@example.com`,
-        subject: 'Your picture is in the gallery',
-        text: `See it at https://quieto.example/gallery${photo}`,
-      });
-      message.ack();
+      try {
+        await env.EMAIL.send({
+          from: 'gallery@quieto.example',
+          to: `${photo.slice(1, -4)}@example.com`,
+          subject: 'Your picture is in the gallery',
+          text: `See it at https://quieto.example/gallery${photo}`,
+        });
+        message.ack();
+      } catch (error) {
+        message.retry();
+      }
     }
   },
 };

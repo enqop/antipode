@@ -165,15 +165,15 @@ A visitor asks for the price. When does the answer change? And what if Inés has
     real: {
       title: 'On your own account',
       say: 'You can build it yourself, as in this lesson, and understand every part. Or you take AI Search, which does all of it for you: it reads your files or your website, cuts them into notes, keeps the index up to date and answers.',
-      files: [['terminal', '# Build it yourself: bge-m3 gives lists of 1,024 numbers.\nnpx wrangler vectorize create handbook --dimensions=1024 --metric=cosine\n\n# Or let it be done: look at the commands of AI Search.\nnpx wrangler ai-search --help'], ['src/index.js', '// AI Search in a Worker\nconst guide = env.AI_SEARCH.get(\'handbook\');\nconst answer = await guide.chatCompletions({\n  messages: [{ role: \'user\', content: question }],\n});']],
+      files: [['terminal', '# Build it yourself: bge-m3 gives lists of 1,024 numbers.\nnpx wrangler vectorize create handbook --dimensions=1024 --metric=cosine\n\n# Or let it be done: look at the commands of AI Search.\nnpx wrangler ai-search --help'], ['wrangler.jsonc', '"ai_search_namespaces": [{ "binding": "AI_SEARCH", "namespace": "default" }]'], ['src/index.js', '// AI Search in a Worker\nconst guide = env.AI_SEARCH.get(\'handbook\');\nconst answer = await guide.chatCompletions({\n  messages: [{ role: \'user\', content: question }],\n});']],
       after: 'Whichever you choose, write down eight real questions first. You will need the exam in both cases.',
     },
     connects: 'The guide answers well now. Word gets around, and one morning there is a bill on the table that nobody expected.',
     ask: '/in-my-code We have a folder with 300 help pages. Build the smallest search by meaning for it, and an exam with ten questions.',
   },
   recall: [
-    { q: 'What is an embedding?', options: ['A short summary of a text', 'A list of numbers that says what a text is about', 'A compressed file'], answer: 1, why: 'Texts about the same thing have similar numbers, even when they share no word.' },
-    { q: 'The guide gives a wrong answer. Where do you look first?', options: ['In the model', 'If the search has found the right note', 'In the network'], answer: 1, why: 'If the right note was not found, no model can answer from it.' },
+    { q: 'What is an embedding?', options: ['A summary of a text in a few of its own words', 'A list of numbers that says what a text is about', 'A text that is packed, so that it needs less space'], answer: 1, why: 'Texts about the same thing have similar numbers, even when they share no word.' },
+    { q: 'The guide gives a wrong answer. Where do you look first?', options: ['If the model is large enough', 'If the search has found the right note', 'If the question was too short'], answer: 1, why: 'If the right note was not found, no model can answer from it.' },
     { q: '“How many visitors came in May?” What do you use?', options: ['Search by meaning', 'SQL', 'A larger model'], answer: 1, why: 'Counting is the work of a database.' },
   ],
 };

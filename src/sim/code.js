@@ -135,9 +135,47 @@ export function prepare(src, link) {
     return -1;
   };
 
+  /** The last piece of the expression that begins at `b`: the body of an arrow without braces. */
+  const expression = (b) => {
+    let last = b;
+    for (let k = b, depth = 0, asked = 0; k < T.length; k = next(k)) {
+      const { type, text } = T[k];
+      if (type === 'mark') {
+        if (depth === 0 && (')]};,'.includes(text) || (text === ':' && !asked))) break;
+        if ('([{'.includes(text)) depth++;
+        else if (')]}'.includes(text)) depth--;
+        else if (depth === 0 && text === '?') asked++;
+        else if (depth === 0 && text === ':') asked--;
+      } else if (type === 'string' && depth >= 0) {
+        // A text in backticks with values in it comes in pieces.
+        if (/^\}/.test(text)) depth--;
+        if (depth < 0) break;
+        if (/\$\{$/.test(text) && /^[`}]/.test(text)) depth++;
+      }
+      last = k;
+      if (depth) continue;
+      // A new line ends it, if this could be the end and the next line could be a beginning.
+      const after = next(k);
+      const breaks = T.slice(k + 1, after).some((x) => x.text.includes('\n'));
+      const goes = type === 'mark' && !')]}'.includes(text);
+      const joins = T[after] && ((T[after].type === 'mark' && !['{', '++', '--', '!', '~'].includes(T[after].text)) || /^(in|instanceof)$/.test(T[after].text) || (T[after].type === 'string' && T[after].text[0] === '`'));
+      if (breaks && !goes && !joins && type !== 'keyword') break;
+    }
+    return last;
+  };
+
   for (let i = 0; i < T.length; i++) {
     const t = T[i];
     if (t.text === 'eval' && t.type === 'name' && T[i - 1]?.text !== '.' && T[next(i)]?.text === '(') cuts.push([t.at, t.at + 4, '$eval']);
+    if (t.text === '=>' && t.type === 'mark') {
+      const b = next(i);
+      if (T[b]?.text === '{') cuts.push([T[b].at + 1, T[b].at + 1, ' $turn();']);
+      else if (T[b]) {
+        const e = T[expression(b)];
+        cuts.push([T[b].at, T[b].at, '($turn() ? '], [e.at + e.text.length, e.at + e.text.length, ' : 0)']);
+      }
+      continue;
+    }
     if (t.type !== 'keyword') continue;
 
     if (t.text === 'while' || t.text === 'for') {
@@ -169,6 +207,14 @@ export function prepare(src, link) {
       }
     }
 
+    // A function that is called for every element is a loop as well.
+    if (t.text === 'function') {
+      let p = next(i);
+      while (T[p] && T[p].text !== '(' && T[p].text !== '{') p = next(p);
+      const body = T[p]?.text === '(' && closing(p) > 0 ? next(closing(p)) : -1;
+      if (T[body]?.text === '{') cuts.push([T[body].at + 1, T[body].at + 1, ' $turn();']);
+    }
+
     if (t.text === 'import' || t.text === 'export') {
       if (t.text === 'import' && T[next(i)]?.text === '(') {
         throw new Error('import() inside code does not run in the simulation. Import at the top of the file instead.');
@@ -191,6 +237,7 @@ export function prepare(src, link) {
     }
   }
 
+  // Where several arrows end at the same place, their brackets are all the same, so the order does not matter.
   cuts.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
   let out = '';
   let at = 0;
@@ -250,7 +297,7 @@ export async function load(files, main, globals, modules) {
     if (modules[name]) return { object: `${here}.modules[${JSON.stringify(name)}]` };
     const path = resolve(from, name);
     const found = [path, path + '.js', path + '.mjs', path + '/index.js'].find((p) => files[p] != null);
-    if (!found) throw new CodeError(`Could not find "${name}". There is no such file here, and packages from npm are not available in the simulation.`, from);
+    if (!found) throw new CodeError(`Could not find "${name}". ${/^node:/.test(name) ? 'Real Workers have it, with the compatibility flag nodejs_compat. The simulation does not.' : 'There is no such file here, and packages from npm are not available in the simulation.'}`, from);
     return { url: make(found) };
   };
   const make = (path) => {
@@ -276,10 +323,17 @@ export async function load(files, main, globals, modules) {
     return await import(/* @vite-ignore */ make(main));
   } catch (e) {
     if (e instanceof CodeError) throw e;
-    throw new CodeError(e instanceof SyntaxError ? `This is not valid JavaScript: ${e.message}` : e.message, main, whereIn(e, main));
+    throw new CodeError(e instanceof SyntaxError ? `This is not valid JavaScript: ${e.message}.${adviceFor(e.message, files[main])}` : e.message, main, whereIn(e, main));
   } finally {
     if (!isNode) for (const u of urls.values()) if (u) URL.revokeObjectURL(u);
   }
+}
+
+/** What the browser means, for the mistakes that people make most. */
+function adviceFor(message, src = '') {
+  if (/reserved word|await is only valid/.test(message) && /\bawait\b/.test(src)) return ' Is there an `await` in a function without `async` before it?';
+  if (/Unexpected token ':'|Missing initializer|Unexpected identifier|Unexpected strict mode reserved word/.test(message) && /\b(interface|type)\s+\w+|[\w)\]]\s*:\s*(string|number|boolean|any|Env|Request|Promise|void)\b/.test(src)) return ' This looks like TypeScript. Real Workers accept it. The simulation only reads JavaScript, so take the types out.';
+  return '';
 }
 
 function resolve(from, name) {

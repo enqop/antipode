@@ -202,8 +202,8 @@ It is Saturday, 21:40. The site is slow. The graph of requests has gone from 5 a
     ask: '/on-call Let us practise. My site gets 4,000 requests a second and I do not know why. Play the graphs and the logs, and ask me what I do.',
   },
   recall: [
-    { q: 'Why does a rate limit for each address not stop a DDoS attack?', options: ['It is too slow', 'Every single attacker stays below the limit', 'It works only for APIs'], answer: 1, why: 'A thousand quiet computers are loud together. Only somebody who sees all of them can recognize it.' },
+    { q: 'Why does a rate limit for each address not stop a DDoS attack?', options: ['The limit starts to count only after an hour', 'Every single attacker stays below the limit', 'The attackers change their browser every time'], answer: 1, why: 'A thousand quiet computers are loud together. Only somebody who sees all of them can recognize it.' },
     { q: 'Your page is in the cache. The attacker asks for `/?1`, `/?2`, `/?3`. What happens?', options: ['All of them come from the cache', 'Each of them goes to your server', 'Cloudflare blocks question marks'], answer: 1, why: 'For the cache these are different pages, unless you tell it to ignore what comes after the question mark.' },
-    { q: 'There is a Turnstile box on your page. What else do you need?', options: ['Nothing', 'The server has to check the token', 'A paid plan'], answer: 1, why: 'A program does not look at your page. It sends the form directly, with a token it has made up.' },
+    { q: 'There is a Turnstile box on your page. What else do you need?', options: ['The box has to be on every page', 'The server has to check the token', 'The visitor has to log in first'], answer: 1, why: 'A program does not look at your page. It sends the form directly, with a token it has made up.' },
   ],
 };

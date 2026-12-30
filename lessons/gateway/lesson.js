@@ -57,7 +57,7 @@ Here are 150 of the questions.`,
       text: `
 [[AI Gateway]] stands between your code and the models. Every question passes through it, no matter which model it is for. It writes down each call with its price. And it can remember answers.
 
-You do not have to install anything. \`env.AI.run\` takes a third argument, and there you say through which gateway the call should go:
+You do not have to install anything. You create a gateway once in the dashboard and give it a name, here \`quieto\`. (One with the name \`default\` makes itself on the first call.) \`env.AI.run\` takes a third argument, and there you say through which gateway the call should go:
 
 \`{ gateway: { id: 'quieto', cacheTtl: 3600 } }\`
 
@@ -185,8 +185,8 @@ Your guide does not depend on this one model. There are others, and they underst
     ask: '/in-my-code Find every place where we call a language model. Send them through one gateway, and tell me where a cache would be dangerous.',
   },
   recall: [
-    { q: 'Someone puts the current time into every prompt. What happens to the cache of the gateway?', options: ['Nothing', 'It never finds an answer again', 'It gets faster'], answer: 1, why: 'It compares the whole request. With the time inside, each request is new.' },
-    { q: 'You set one budget for all users together. What can go wrong?', options: ['It is too expensive', 'One user can use it up, and then nobody gets an answer', 'It does not count exactly'], answer: 1, why: 'Give each user a small budget, and all together a large one.' },
-    { q: 'What do you do when the model does not answer?', options: ['Try again until it works', 'Ask a second model, and if that fails, say so honestly', 'Show the error to the visitor'], answer: 1, why: 'Most models understand the same messages. So changing between them is easy.' },
+    { q: 'Someone puts the current time into every prompt. What happens to the cache of the gateway?', options: ['It finds an old answer every time', 'It never finds an answer again', 'It forgets everything after an hour'], answer: 1, why: 'It compares the whole request. With the time inside, each request is new.' },
+    { q: 'You set one budget for all users together. What can go wrong?', options: ['The money is counted twice, for the user and for all', 'One user can use it up, and then nobody gets an answer', 'The budget starts again with each user who is new'], answer: 1, why: 'Give each user a small budget, and all together a large one.' },
+    { q: 'What do you do when the model does not answer?', options: ['Ask the same model again and again, until it has an answer', 'Ask a second model, and if that fails, say so honestly', 'Show the message of the model, so that people know the reason'], answer: 1, why: 'Most models understand the same messages. So changing between them is easy.' },
   ],
 };

@@ -36,7 +36,7 @@ export const kinds = {
   tunnel: ['Tunnel', 'cloudflare', 'A line that your server itself has opened to Cloudflare.'],
   balancer: ['Load balancer', 'cloudflare', 'It asks every server whether it is well, and sends visitors to one that is.'],
   gateway: ['AI Gateway', 'cloudflare', 'One door for all questions to models. It counts, remembers and limits them.'],
-  assets: ['Static files', 'cloudflare', 'Pages, pictures and styles that are the same for everybody. They are already in every city.'],
+  assets: ['Static files', 'cloudflare', 'Pages, pictures and styles that are the same for everybody. They are kept close to whoever asks for them.'],
   kv: ['KV', 'cloudflare', 'Small values, copied to every city that asks. Fast to read, slow to change.'],
   r2: ['R2', 'cloudflare', 'Files of any size. Sending them out costs nothing.'],
   d1: ['D1', 'cloudflare', 'A SQL database. It lives in one place and can have copies.'],
@@ -304,8 +304,8 @@ export const chapters = {
   later: [`. cron / worker workflow / queue consumer`, [['', 'cron > worker | every night', 'worker > queue | do it later', 'queue > consumer | one by one', 'worker > workflow | many steps']]],
   guard: [`stranger . / waf limit / access . / tunnel server`, [['', 'stranger > waf | knocks', 'waf > limit | how often?', 'waf > access | who is it?', 'access > tunnel | let in', 'tunnel > server | no open door']]],
   mind: [`visitor vectors / worker gateway / tool ai`, [['', 'visitor > worker | asks', 'worker > vectors | search', 'worker > gateway | the question', 'gateway > ai | counts and asks', 'worker > tool | runs it']]],
-  stranger: [`stranger preview / waf . / worker check / logs data`, [['', 'stranger > waf | front door', 'stranger > preview | side door', 'waf > worker | looks harmless', 'worker > check | whose is it?', 'check > data | only yours', 'worker > logs | written down']]],
   run: [`you terraform / fresh api / logs alarm`, [['', 'you > terraform | settings', 'terraform > api | the plan', 'you > fresh | a new version', 'fresh > logs | what happened', 'logs > alarm | not normal']]],
+  stranger: [`stranger preview / waf . / worker check / logs data`, [['', 'stranger > waf | front door', 'stranger > preview | side door', 'waf > worker | looks harmless', 'worker > check | whose is it?', 'check > data | only yours', 'worker > logs | written down']]],
 };
 
 /** Everything on one map. Each way is a chapter. */
@@ -317,8 +317,8 @@ export const world = [`dns waf ai kv / visitor edge worker d1 / stranger cache q
   ['later', 'worker > queue | do this later | The visitor already has an answer.', 'queue > consumer | one by one', 'consumer > r2 | the result'],
   ['guard', 'stranger > waf | knocks | Everybody meets the rules first.', 'waf x stranger | stopped', 'waf > edge | come in'],
   ['mind', 'worker > d1 | the facts | First search, then speak.', 'worker > ai | the facts and the question', 'ai > worker | a text | Your code decides what happens with it.'],
-  ['stranger', 'stranger > edge | looks harmless | It has a valid account and all the time in the world.', 'edge > worker | “is this yours?” | This wall is in your own program.', 'worker x d1 | not theirs', 'edge > logs | written down'],
   ['run', 'you > edge | a new version | First for one visitor in ten.', 'edge > logs | how is it going?', 'logs > r2 | kept'],
+  ['stranger', 'stranger > edge | looks harmless | It has a valid account and all the time in the world.', 'edge > worker | “is this yours?” | This wall is in your own program.', 'worker x d1 | not theirs', 'edge > logs | written down'],
 ], { server: 'server|Your server' }, [['edge', 'server'], ['edge', 'logs'], ['worker', 'r2']]];
 
 // ----------------------------------------------------------------- reading ---

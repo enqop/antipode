@@ -111,8 +111,9 @@ So your code has to be able to meet the same message twice, and do no harm. Ther
         'Every message has an id that stays the same when it comes again: `message.id`.',
         'Write it down before the email: `INSERT OR IGNORE INTO mailed (id) VALUES (?)`. If it was there already, nothing is changed.',
         'The answer says how many rows changed: `const note = await env.DB.prepare(…).bind(message.id).run();` and then `if (note.meta.changes === 0) { message.ack(); continue; }`',
+        'If the email fails, take the note back before `message.retry()`: `DELETE FROM mailed WHERE id = ?`. Otherwise the next try believes that the email has gone out.',
       ],
-      answer: { 'src/index.js': [["{ method: 'POST' });\n\n", "{ method: 'POST' });\n\n      const note = await env.DB.prepare(\n        `INSERT OR IGNORE INTO mailed (id) VALUES (?)`\n      ).bind(message.id).run();\n      if (note.meta.changes === 0) {\n        message.ack();\n        continue;\n      }\n\n"]] },
+      answer: { 'src/index.js': [["      try {\n", "      const note = await env.DB.prepare(\n        `INSERT OR IGNORE INTO mailed (id) VALUES (?)`\n      ).bind(message.id).run();\n      if (note.meta.changes === 0) {\n        message.ack();\n        continue;\n      }\n\n      try {\n"], ["      } catch (error) {\n", "      } catch (error) {\n        // No email went out, so the note is not true. Take it back.\n        await env.DB.prepare(`DELETE FROM mailed WHERE id = ?`).bind(message.id).run();\n"]] },
       views: ['lanes', 'logs'],
       scene: () => ({ zone, resources: { internet: darkroom(4), queues: { photos: { twice: [1, 4] } }, d1: { gallery: { location: 'enam', schema: 'CREATE TABLE mailed (id TEXT PRIMARY KEY);' } } }, people: send() }),
       read: (r) => [['Messages worked on', String(r.queues.photos.done.length)], ['Emails sent', String(r.outbox.length)], ['People with two emails', String(count(Object.values(mails(r)), (n) => n > 1))]],
@@ -125,7 +126,7 @@ So your code has to be able to meet the same message twice, and do no harm. Ther
     numbers: ['queues.once', 'queues.batch', 'queues.retry', 'queues.time', 'queues.price', 'workers.waituntil'],
     real: {
       title: 'On your own account',
-      say: 'Make the two queues once. The rest is in `wrangler.jsonc`.',
+      say: 'Make the two queues once. The rest is in `wrangler.jsonc`. Sending email to anybody needs the paid plan and a domain of your own. On the free plan, you can write to addresses that you have confirmed.',
       files: [['terminal', 'npx wrangler queues create photos\nnpx wrangler queues create not-developed\nnpx wrangler deploy\nnpx wrangler tail']],
       after: 'Look into “not-developed” from time to time, or let a second Worker read it and write to you. A dead letter queue that nobody looks at is a rubbish bin.',
     },
@@ -134,6 +135,6 @@ So your code has to be able to meet the same message twice, and do no harm. Ther
   },
   recall: [
     { q: 'A batch of ten messages. The eighth throws an error, and you have acknowledged nothing. What comes back?', options: ['The eighth', 'The eighth and the two after it', 'All ten'], answer: 2, why: 'Unless you called `ack()` for the ones that were done.' },
-    { q: 'What does “at least once” ask of your code?', options: ['To be fast', 'To do no harm when the same message comes again', 'To send every message twice'], answer: 1, why: 'Idempotent. Pressing the button of the elevator again changes nothing.' },
+    { q: 'What does “at least once” ask of your code?', options: ['To answer before the next message comes', 'To do no harm when the same message comes again', 'To send every message twice, to be safe'], answer: 1, why: 'Idempotent. Pressing the button of the elevator again changes nothing.' },
   ],
 };

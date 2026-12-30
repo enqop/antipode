@@ -145,7 +145,7 @@ But the same Worker still has a second address, from the first test: \`dome-test
       },
       hints: ['If Access has let the person in, there is an object `ctx.access`. If not, it is `undefined`.', 'You get the person with `const { email } = await ctx.access.getIdentity();`'],
       answer: { 'src/index.js': [["    // Access writes down who has signed in.\n    const who = request.headers.get('cf-access-authenticated-user-email');\n    if (!who) return new Response('Who are you?', { status: 403 });", "    // Only there if Access has checked this request.\n    if (!ctx.access) return new Response('Please use the front door.', { status: 403 });\n    const { email: who } = await ctx.access.getIdentity();"]] },
-      because: 'You could also put Access in front of the whole Worker, with all its addresses. That is a good idea as well. A server of your own has no `ctx.access`. There, check the signature of the header `cf-access-jwt-assertion`. **Two locks that do not know each other are the best protection against one mistake.**',
+      because: 'You could also put Access in front of the whole Worker, with all its addresses. That is a good idea as well. A server of your own has no `ctx.access`. There, check the header `cf-access-jwt-assertion`: the signature, the name of your team, the end date, and `aud`, which says for which door it was made. Without the last one, a pass for the canteen opens the dome. **Two locks that do not know each other are the best protection against one mistake.**',
       views: ['answers', 'journey', 'logs'],
       focus: (r) => r.visits.find((v) => v.who.startsWith('A stranger')).id,
       scene: () => ({
@@ -174,8 +174,8 @@ But the same Worker still has a second address, from the first test: \`dome-test
     ask: '/break-it Read my Access policies in zone.tf. Who can get in who should not? And which of my Workers can be reached without Access?',
   },
   recall: [
-    { q: 'A policy has two lines under `include`: your company, and the country Germany. Who gets in?', options: ['People of your company who are in Germany', 'People of your company, and everybody in Germany', 'Nobody'], answer: 1, why: 'Under `include`, one fitting line is enough. For “and”, use `require`.' },
-    { q: 'What does Zero Trust mean?', options: ['Nobody is allowed to do anything', 'Everybody is asked who they are, even inside the building', 'You do not trust Cloudflare'], answer: 1, why: 'Where somebody is tells you nothing about who they are.' },
-    { q: 'A Worker reads the name of the user from a header. When is that a problem?', options: ['Never, the header comes from Cloudflare', 'When the Worker can also be reached without Access', 'When the name is long'], answer: 1, why: 'Everybody can write a header. `ctx.access` cannot be invented.' },
+    { q: 'A policy has two lines under `include`: your company, and the country Germany. Who gets in?', options: ['People of your company who are in Germany now', 'People of your company, and everybody in Germany', 'People of your company, except those in Germany'], answer: 1, why: 'Under `include`, one fitting line is enough. For “and”, use `require`.' },
+    { q: 'What does Zero Trust mean?', options: ['Everybody is allowed in once their computer is known', 'Everybody is asked who they are, even inside the building', 'Nobody is allowed in without a computer of the company'], answer: 1, why: 'Where somebody is tells you nothing about who they are.' },
+    { q: 'A Worker reads the name of the user from a header. When is that a problem?', options: ['Never. Only Cloudflare can write this header', 'When the Worker can also be reached without Access', 'When the user has signed in with a PIN'], answer: 1, why: 'Everybody can write a header. `ctx.access` cannot be invented.' },
   ],
 };

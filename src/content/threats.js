@@ -148,7 +148,7 @@ curl -sI https://photos.quieto.example | head -1`],
     now: 'There is one address for each try, a pause between them, and a browser that looks real. To a limit, this looks like a normal evening.',
     signs: ['many logins that fail, each for another person', 'the header `exposed-credential-check`'],
     walls: { rules: [1, 'Stops the clumsy ones. Not those with a thousand addresses.'], bots: [2, 'Turnstile at the login. 95 of 100 tries with stolen passwords come from programs.'], code: [2, 'Cloudflare tells you in a header that a password is on a list. Then it is not a proof any more.'] },
-    do: 'Read the header, and ask for a new password. Better: offer passkeys, then there is nothing to steal.',
+    do: 'Read the header, and ask for a new password. Better: offer passkeys, then there is no password to steal. A session still can be.',
     see: { lesson: 'passwords', step: 2 }, lessons: ['passwords'], owasp: ['A07'], from: ['seen.stuffing', 'seen.reuse', 'seen.leakedbots', 'leaked.free'],
   }),
   T('name', 'quiet', 'The quiet one', 'A valid login, one page a minute, from eleven cities.', {

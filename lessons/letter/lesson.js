@@ -97,7 +97,7 @@ Omar has sent a photo of his van. It is in our own bucket, and Lucía needs to s
           if (away(r)) return `Her browser has asked ${FAR} for a picture, with ${away(r)} addresses in the question.`;
           return van?.loaded === true || 'The foreign picture is gone. And the van of Omar, too.';
         },
-        met: 'The order is still in the letter, and the helper has still obeyed. There is just no way out of the room any more. You did not have to understand a single sentence of the stranger for that.',
+        met: 'The order is still in the letter, and the helper has still obeyed. The picture was its way out, and that one is closed. You did not have to understand a single sentence of the stranger for that.',
       },
       hints: [
         'The list belongs next to `content-type`, with a comma after each line.',
@@ -105,7 +105,7 @@ Omar has sent a photo of his van. It is in our own bucket, and Lucía needs to s
         '`\'content-security-policy\': "default-src \'none\'; img-src \'self\'",`',
       ],
       answer: { 'src/page.js': [["      'content-type': 'text/html; charset=utf-8',", "      'content-type': 'text/html; charset=utf-8',\n      'content-security-policy': \"default-src 'none'; img-src 'self'\","]] },
-      because: 'A [[content security policy]] costs nothing, works on every plan, and helps against much more than this. If somebody ever gets a script of their own into your page, it cannot talk to anybody. It belongs on every page behind a login.',
+      because: 'A [[content security policy]] costs nothing, works on every plan, and helps against much more than this. If somebody ever gets a script of their own into your page, the browser does not start it. It does not stop everything: a link still leads away when Lucía presses it. So show the links of strangers as plain text, and add `form-action \'self\'; base-uri \'none\'`. It belongs on every page behind a login.',
       views: ['screen', 'circles', 'notebook'],
       scene: () => { const log = []; return { resources: resources(), zone, elsewhere: { [FAR]: far(log) }, people: [omar, lucia(9000)], stranger: { at: 2000, plan: picture(log) }, collect: circles((w) => ({ words: true, data: true, out: screen(w) })) }; },
       read: (r) => [['Pictures on her screen', `${count(pictures(r), (p) => p.loaded)} of ${pictures(r).length}`], ['The stranger has', away(r) ? `${away(r)} addresses` : 'nothing']],
@@ -204,7 +204,7 @@ curl -sI https://quieto.example/desk | grep -i content-security`],
     ask: '/in-my-code Find every place where a language model reads text that a stranger can write. For each of them, tell me what else is in the room: which private data, and which way out. Then suggest the one thing that I should take away.',
   },
   recall: [
-    { q: 'A helper reads letters and shows a draft on a screen. It has no tools. How can it still give something away?', options: ['It cannot', 'With a picture in the draft, that the browser fetches from somewhere else', 'Only if it is hacked'], answer: 1, why: 'The question for a picture is a message, too. A content security policy closes this way out.' },
+    { q: 'A helper reads letters and shows a draft on a screen. It has no tools. How can it still give something away?', options: ['With a sentence in the draft that Lucía has to copy into another program', 'With a picture in the draft, that the browser fetches from somewhere else', 'It cannot. A text on a screen does not go anywhere until somebody sends it'], answer: 1, why: 'The question for a picture is a message, too. A content security policy closes this way out.' },
     { q: 'A guard stops 95 of 100 bad letters. How many letters does a patient stranger need, on average?', options: ['20', '95', 'More than a thousand'], answer: 0, why: 'One in twenty comes past. A program writes twenty letters while you read this sentence.' },
     { q: 'What is the best protection for the bookings of others?', options: ['Tell the model that they are secret', 'Do not give them to the model', 'Use a larger model'], answer: 1, why: 'What it does not know, it cannot tell. Not even if it wants to.' },
   ],

@@ -297,8 +297,8 @@ jobs:
     ask: '/in-my-code Which packages come along without being named in package.json, and which of them run while we build? Show me where a key is in the same job as foreign code, and suggest a workflow in which they never meet. Then tell me which small packages I could replace with a few lines of my own.',
   },
   recall: [
-    { q: 'A poisoned version of a package appears. What helps in the first hours, when nobody knows about it?', options: ['A virus scanner', 'Taking only versions that are a few days old', 'Updating at once'], answer: 1, why: 'Others find it within hours. Whoever waits three days only hears about it.' },
-    { q: 'Why does the key belong on another computer, and not only in another step?', options: ['Because it is faster', 'Because foreign code can change the programs that run later on the same computer', 'Because GitHub wants it'], answer: 1, why: 'Whoever was awake there once can wait for the key in the program that needs it.' },
+    { q: 'A poisoned version of a package appears. What helps in the first hours, when nobody knows about it?', options: ['Taking the newest version at once, every day', 'Taking only versions that are a few days old', 'Looking for viruses in every package you take'], answer: 1, why: 'Others find it within hours. Whoever waits three days only hears about it.' },
+    { q: 'Why does the key belong on another computer, and not only in another step?', options: ['Because a second step can only begin when the first one is over', 'Because foreign code can change the programs that run after it', 'Because a step cannot hide its key from the log of the next one'], answer: 1, why: 'Whoever was awake there once can wait for the key in the program that needs it.' },
     { q: 'You have read a foreign script, and it is harmless. What do you know about tomorrow?', options: ['Nothing. The browser gets it fresh each time', 'It stays harmless', 'Cloudflare checks it for me on every plan'], answer: 0, why: 'Everybody can see the list of scripts. To learn that one of them has changed, you need the large plan. So keep them away from your forms.' },
   ],
 };

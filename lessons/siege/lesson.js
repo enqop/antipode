@@ -70,7 +70,7 @@ And keep an eye on the forty. A site that nobody can use is safe, too.`,
         '`wrangler.jsonc`: `"workers_dev": false`. The test versions stay on, because Inés needs them.',
         '`zone.tf`: the doorman of the office can have a second place to stand, `{ type = "all_preview_workers" },`. And the key: take the line with the database away, and give it `condition = { request_ip = { in = ["203.0.113.20"] } }`.',
         '`ticket`: ask `if (!ticket || ticket.owner !== member.email)`. `search`: `LIKE ?` in the question, and `.bind(`%${q}%`)` behind it.',
-        '`login`: if `request.headers.get(\'exposed-credential-check\')` is `\'4\'`, there is no session, only a friendly request for a new password. `book`: `if (mine + seats > 4)`. `ask`: only the tickets of this member, `WHERE owner = ?`.',
+        '`login`: if there is a header `exposed-credential-check`, the password is on a list of stolen ones. Then there is no session, only a friendly request for a new password. `book`: `if (mine + seats > 4)`. `ask`: only the tickets of this member, `WHERE owner = ?`.',
       ],
       answer: {
         'wrangler.jsonc': [['  // It was useful for the first tests.\n  "workers_dev": true,', '  "workers_dev": false,']],
@@ -81,7 +81,7 @@ And keep an eye on the forty. A site that nobody can use is safe, too.`,
         ],
         'src/index.js': [
           ["prepare(`SELECT title, night FROM program WHERE title LIKE '%${q}%'`).all()", "prepare('SELECT title, night FROM program WHERE title LIKE ?').bind(`%${q}%`).all()"],
-          ["  return sessionFor(member, env);\n", "  // The password is right, and it is on a list of stolen ones. So it proves nothing.\n  if (request.headers.get('exposed-credential-check') === '4') return NO('Please choose a new password. We have sent you a mail.', 403);\n  return sessionFor(member, env);\n"],
+          ["  return sessionFor(member, env);\n", "  // The password is right, and it is on a list of stolen ones. So it proves nothing.\n  if (['1', '3', '4'].includes(request.headers.get('exposed-credential-check'))) return NO('This password was stolen somewhere else. Please choose a new one.', 403);\n  return sessionFor(member, env);\n"],
           ["  if (!ticket) return NO('Not found', 404);", "  if (!ticket || ticket.owner !== member.email) return NO('Not found', 404);"],
           ["  if (taken + seats > 60)", "  if (mine + seats > 4) return NO('Four seats for each member, please.', 403);\n  if (taken + seats > 60)"],
           ["// The guide knows all tickets, so that it can answer everything.", "// The guide only knows what this member may know."],
@@ -195,8 +195,8 @@ And one wall will be missing some day. Build the others in such a way that they 
     ask: '/threat-model Read wrangler.jsonc, our Terraform files and src/. Write THREATS.md with me: ask me what we protect and from whom, and then tell me which of the eight roads are open in our own project.',
   },
   recall: [
-    { q: 'All tests are green. What do you know?', options: ['The site is safe', 'The site does what it should. You do not know what else it does', 'Nobody has found a hole yet'], answer: 1, why: 'A missing question, such as “whose is it?”, does not make a test red. Write a test for that question, too.' },
-    { q: 'A limit of 10 a minute, and a watchman after 10 minutes. Why both?', options: ['One is for the day, one for the night', 'The limit makes the time that the watchman needs', 'Two are always better than one'], answer: 1, why: 'Without the limit he comes too late. Without him, the limit only makes it take longer.' },
+    { q: 'All tests are green. What do you know?', options: ['The site does what it should, and nothing that it should not', 'The site does what it should. You do not know what else it does', 'The site is safe as long as nobody changes the code after it'], answer: 1, why: 'A missing question, such as “whose is it?”, does not make a test red. Write a test for that question, too.' },
+    { q: 'A limit of 10 a minute, and a watchman after 10 minutes. Why both?', options: ['The limit is for strangers, and the watchman for members', 'The limit makes the time that the watchman needs', 'The watchman counts what the limit has already stopped'], answer: 1, why: 'Without the limit he comes too late. Without him, the limit only makes it take longer.' },
     { q: 'Which wall can no product build for you?', options: ['A login in front of the office', 'A rule against known attacks', 'The question whose ticket this is'], answer: 2, why: 'Only your program knows what belongs to whom.' },
   ],
 };

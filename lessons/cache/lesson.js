@@ -130,7 +130,7 @@ A cloud provider that charges for outgoing data asks about 9 cents per gigabyte.
     ask: '/architect Here is a list of the addresses on my site. Which can be cached, for how long, and what should the rules look like?',
   },
   recall: [
-    { q: 'A page answers with `cf-cache-status: DYNAMIC`. What does that mean?', options: ['The cache had an old copy.', 'Cloudflare did not even try to keep it, because it does not look like a file and no rule says otherwise.', 'The page contains JavaScript.'], answer: 1, why: 'HTML and JSON are not kept unless you say so.' },
+    { q: 'A page answers with `cf-cache-status: DYNAMIC`. What does that mean?', options: ['Cloudflare had an old copy, and asked the server if it is still the right one.', 'Cloudflare did not try to keep it: it does not look like a file, and no rule says so.', 'Cloudflare kept it, but only for a moment, because the page contains JavaScript.'], answer: 1, why: 'HTML and JSON are not kept unless you say so.' },
     { q: 'Which rule is dangerous?', options: ['Keep everything under /photos', 'Keep every address', 'Keep every .css file'], answer: 1, why: 'Sooner or later it keeps a personal page and shows it to the wrong person.' },
   ],
 };

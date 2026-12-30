@@ -18,7 +18,8 @@ export async function memberWithCode(request, env) {
   const { email, code } = await request.json();
   const row = await env.DB.prepare('UPDATE codes SET tries = tries + 1 WHERE email = ? AND until > ? AND tries < 5 RETURNING code')
     .bind(email, Date.now()).first();
-  if (row?.code !== code) return null;
+  // No row, no code, no entry. Without the first two questions, nothing would be equal to nothing.
+  if (!row || typeof code !== 'string' || row.code !== code) return null;
   await env.DB.prepare('DELETE FROM codes WHERE email = ?').bind(email).run();
   return env.DB.prepare('SELECT * FROM members WHERE email = ?').bind(email).first();
 }

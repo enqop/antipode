@@ -58,7 +58,7 @@ It also means that a data center can disappear. Take away some cities and see wh
       after: 'Nobody failed. When a data center is gone, the roads lead to the next one. Visitors wait a little longer and never find out why.',
     },
     {
-      title: 'What else changes hands',
+      title: 'What does not belong behind the cloud?',
       text: `
 Standing in between is more than a matter of speed. Whoever stands in the door sees everything that goes in and out, and can stop it, change it, or answer it.
 
@@ -69,7 +69,7 @@ Everything else on this site happens in that doorway: caches, rules, attacks tha
           { say: 'The record for the mail server', good: true, why: 'Cloudflare’s proxy understands the language of websites. Mail speaks another one, and would not get through.' },
           { say: 'The record for the page with the photos', why: 'Photos are what the proxy is best at. You see why in the next part.' },
           { say: 'The record for the API that a phone app uses', why: 'An [[API]] speaks HTTP too. It gains the same speed and the same protection.' },
-          { say: 'The name you use to log in to the server from home', good: true, why: 'SSH is not HTTP. And a gray record with that number tells everybody where your server really is, so choose carefully. A later lesson shows a way without any open door.' },
+          { say: 'The name you use to log in to the server from home', good: true, why: 'That is SSH, another language again. And a gray record with that number tells everybody where your server really is, so choose carefully. A later lesson shows a way without any open door.' },
         ],
         note: 'More than one answer is right. Press them all.',
       },
@@ -83,7 +83,7 @@ Everything else on this site happens in that doorway: caches, rules, attacks tha
     ask: '/architect Look at the DNS records I paste here and tell me which ones should be proxied, and why',
   },
   recall: [
-    { q: 'Tokyo’s request still has to reach the server in Chile. Why is it faster through Cloudflare?', options: ['Cloudflare’s cables are twice as fast.', 'The first round trips end in Tokyo, and the connection to Chile is already open.', 'Cloudflare makes the server work faster.'], answer: 1, why: 'Of about three trips across the planet, one is left.' },
-    { q: 'What is anycast?', options: ['Sending a message to everybody', 'The same address in many places, so that each message ends up at the closest', 'A list of all data centers that browsers download'], answer: 1, why: 'All the data centers announce the same number. The network does the rest.' },
+    { q: 'Tokyo’s request still has to reach the server in Chile. Why is it faster through Cloudflare?', options: ['Cloudflare has cables of its own, and light is twice as fast in them.', 'The first round trips end in Tokyo, and the connection to Chile is already open.', 'Cloudflare gives the server more power while a request is waiting.'], answer: 1, why: 'Of about three trips across the planet, one is left.' },
+    { q: 'What is anycast?', options: ['One message that is sent to all places at once, and the fastest answer counts', 'The same address in many places, so that each message ends up at the closest', 'A list of all data centers, from which the browser takes the closest one'], answer: 1, why: 'All the data centers announce the same number. The network does the rest.' },
   ],
 };

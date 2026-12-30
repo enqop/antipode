@@ -86,3 +86,19 @@
   .paper textarea:focus-visible { outline-offset: -2px; box-shadow: none; }
   .paper textarea::selection { background: color-mix(in srgb, var(--blue) 28%, transparent); color: transparent; }
 }
+
+/* A finger is wider than an arrow, and a phone enlarges the page when a text field has small letters. */
+@media (pointer: coarse) {
+  .paper-roll { font-size: 1rem; }
+  [data-slot="toggle-group"] > button, main [role="group"] > button[aria-pressed], main [role="radiogroup"] > button { min-height: 2.6rem; }
+}
+/* A phone on its side: the menu does not stay. */
+@media (max-height: 28rem) { body header:first-of-type { position: static !important; } }
+
+/* Windows can replace all colors. What is current has to stay visible then, and so do the pictures. */
+@media (forced-colors: active) {
+  canvas, .track, .bar, .run, .gauge-fill, .swatch, .legend span, .tile, .live, .stops, .helps, .goes { forced-color-adjust: none; }
+  main :is([aria-pressed="true"], [aria-selected="true"], [aria-checked="true"], [aria-current="step"], [aria-current="page"]) { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  main :is([aria-pressed="true"], [aria-selected="true"]) :is(svg, small, span, b, strong) { color: inherit; }
+  [role="slider"], input[type="range"], input[type="range"] ~ * { forced-color-adjust: none; }
+}

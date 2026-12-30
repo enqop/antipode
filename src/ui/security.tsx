@@ -64,7 +64,7 @@ function Range() {
     if (now !== turn.current || result.cancelled) return;
     stage.busy(false);
     if (!result.ok) return say({ mistake: result.mistake.message });
-    stage.show(result, { still: !wall && !ids.length && now > 1 });
+    stage.show(result, { still: !wall && !ids.length && now > 1, loud: now > 1 });
     const roads: any[] = result.report.extra.roads;
     const open = roads.filter((r) => r.at === 'inside').length;
     say(open ? { say: `${WORDS[open]} ${open === 1 ? 'road is' : 'roads are'} still open. ${last ? 'This wall holds one road, and knows nothing about the others.' : ''}` }
