@@ -7,6 +7,7 @@ import { loadLesson, filesAt, turnKnobs, knobsOf } from '../lesson.js';
 import { perform } from './runner.js';
 import { editor, listing } from './editor.js';
 import { stage } from './stage.js';
+import { ask } from './ask.js';
 import { progress } from './progress.js';
 import { lesson as about, partOf, lessons } from '../content/curriculum.js';
 import { fact, link, source } from '../../facts/facts.js';
@@ -340,7 +341,7 @@ function ending(lesson) {
     e.real ? h('div', h('h3', e.real.title ?? 'On your own account'), h('.prose', { html: md(e.real.say) }), (e.real.files ?? []).map(([name, text]) => listing(name, text)), e.real.after ? h('.prose', { html: md(e.real.after) }) : null) : null,
     questions.length ? h('div', h('h3', 'Do you remember?'), questions) : null,
     e.connects ? h('div', h('h3', 'How it connects'), h('.prose', { html: md(e.connects) })) : null,
-    e.ask ? h('div', h('h3', 'Ask Claude Code'), h('p', 'In the folder of this repository, the mentor knows this lesson. Try:'), listing('', e.ask, { label: null })) : null,
+    e.ask ? h('div', h('h3', 'Ask Claude Code'), ask(e.ask)) : null,
   ];
 }
 

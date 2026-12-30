@@ -142,7 +142,7 @@ A replica is a question to you and not to the database: **who is hurt if this is
       files: [['src/index.js', 'const db = env.DB.withSession();\nconst { results, meta } = await db.prepare(\'SELECT 1\').run();\nconsole.log(meta.served_by_region, meta.served_by_primary);']],
     },
     connects: 'You have seen two ways in which old answers cause trouble: with KV and with replicas. Sometimes that is not acceptable at all. If two people want the same telescope at the same hour, there has to be one place that decides.',
-    ask: 'claude "/architect Our users are in Europe and Asia, and our D1 database is in the US. Should we use replicas, or move the database? What would break?"',
+    ask: '/architect Our users are in Europe and Asia, and our D1 database is in the US. Should we use replicas, or move the database? What would break?',
   },
   recall: [
     { q: 'You switch on read replication. Nothing gets faster. Why?', options: ['It takes a day', 'The code does not open a session', 'Replicas are only for writing'], answer: 1, why: 'Without `withSession`, every query goes to the original.' },

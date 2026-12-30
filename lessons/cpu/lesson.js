@@ -137,7 +137,7 @@ Careful: if you only delete the word \`await\`, the work may be cut off when the
       files: [['wrangler.jsonc', '{\n  "limits": { "cpu_ms": 50 }\n}']],
     },
     connects: 'You have made the questions run at the same time. But sometimes the second question needs the answer to the first. Then only one thing helps: being close to whoever you ask. That is the next lesson.',
-    ask: 'claude "/in-my-code Find places in my Worker where it waits for things one after the other, although it does not have to"',
+    ask: '/in-my-code Find places in my Worker where it waits for things one after the other, although it does not have to',
   },
   recall: [
     { q: 'A Worker waits 5 seconds for a slow service and then thinks for 2 ms. What does Cloudflare charge?', options: ['5 seconds', '2 milliseconds', '5.002 seconds'], answer: 1, why: 'Only the time in which the processor worked.' },

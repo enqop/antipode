@@ -376,7 +376,7 @@ export const mine = (have) => threats.filter((t) => !t.when.length || t.when.som
 export function threatsFile(have, { name = 'our site' } = {}) {
   const list = mine(have);
   const plain = (s) => s.replace(/\[\[([^\]|]+\|)?([^\]]+)\]\]/g, '$2');
-  const who = (t) => Object.entries(t.walls).filter(([, [n]]) => n === 2).map(([id]) => LAYERS.find((l) => l.id === id).name.toLowerCase());
+  const who = (t) => Object.entries(t.walls).filter(([, [n]]) => n === 2).map(([id]) => LAYERS.find((l) => l.id === id).name.replace(/^(Your|What|Managed|Bot)/, (w) => w.toLowerCase()));
   return `# What can happen to ${name}
 
 This page is for everybody who works on this project, and for every assistant that

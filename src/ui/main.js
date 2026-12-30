@@ -13,7 +13,7 @@ const PAGES = {
   errors: ['Errors', async () => (await import('./errors.js')).errorsPage()],
   playground: ['Playground', async () => (await import('./playground.js')).playgroundPage()],
   security: ['Security', async () => (await import('./security.js')).securityPage()],
-  claude: ['Claude', async () => (await import('./claude.js')).claudePage()],
+  mentor: ['Mentor', async () => (await import('./mentor.js')).mentorPage()],
   facts: ['Facts', async () => (await import('./facts.js')).factsPage()],
 };
 // #atlas-r2 is the page called atlas, opened at R2. The same for #errors-522.
@@ -23,7 +23,7 @@ const WITHIN = {
   security: async (at) => (await import('./security.js')).securityPage(at),
   playground: async (at) => (await import('./playground.js')).playgroundPage(at),
 };
-const MENU = ['lessons', 'atlas', 'errors', 'security', 'playground', 'claude'];
+const MENU = ['lessons', 'atlas', 'errors', 'security', 'playground', 'mentor'];
 
 function top() {
   const theme = () => document.documentElement.dataset.theme ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');

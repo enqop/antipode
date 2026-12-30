@@ -7,7 +7,7 @@ import { lessons, parts, lesson as about, partOf } from '../content/curriculum.j
 import { find as findProducts } from '../content/atlas.js';
 import { glossary } from '../content/glossary.js';
 import { errors } from '../content/errors.js';
-import { threats } from '../content/threats.js';
+import { threats, threat, threatsFile, mine, GROUPS, HAVE, LAYERS } from '../content/threats.js';
 import { beginnings } from '../content/playground.js';
 import { honest } from '../content/honest.js';
 import { facts, fact, link, CHECKED } from '../../facts/facts.js';
@@ -260,8 +260,33 @@ export async function find(args) {
   part('Products', r.products, (p) => [`${bold(p.name)}  ${p.is}`, p.want && `Take it if: ${plain(p.want)}`, dim([p.docs, p.lesson && `lesson ${p.lesson}`].filter(Boolean).join('  '))]);
   part(`Facts, checked on ${CHECKED}`, r.facts, (f) => [f.say, dim(f.source)]);
   part('Threats', r.threats, (t) => [`${bold(t.name)}  ${t.short}`, `Do: ${plain(t.do)}`]);
-  part('Lessons', r.lessons, (l) => [`${bold(l.id)}  ${l.title}. ${l.line}`]);
+  part('Lessons', r.lessons, (l) => [`${bold(l.id)}  ${l.title}${/[?!]$/.test(l.title) ? '' : '.'} ${l.line}`]);
   part('Words', r.words, (w) => [`${bold(w.word)}  ${plain(w.means)}`]);
+  return 0;
+}
+
+// --------------------------------------------------------------- threats ---
+
+export async function threatList(args) {
+  const o = only(parse(args, { flags: ['json', 'file'] }), ['json', 'file', 'have', 'name']);
+  const [id] = o._;
+  if (id) {
+    const t = threat(id) ?? fail(`There is no threat called ${id}. “lenticular threats” shows all of them.`);
+    if (o.json) return say(JSON.stringify(t, null, 1)), 0;
+    say(bold(`${t.name}. ${t.short}`), '', plain(t.what), '', `${bold('What is new.')} ${plain(t.now)}`, '', bold('How you notice it'), ...t.signs.map((s) => `  ${plain(s)}`), '', bold('What stands in its way'),
+      ...table(LAYERS.filter((l) => t.walls[l.id]).map((l) => [`  ${l.name}`, t.walls[l.id][0] === 2 ? green('stops it') : 'helps', plain(t.walls[l.id][1])])), '', `${bold('Do.')} ${plain(t.do)}`, '', dim([t.owasp.length && `OWASP ${t.owasp.join(', ')}`, `lessons ${t.lessons.join(', ')}`, `page #security-${t.id}`].filter(Boolean).join('  ')));
+    return 0;
+  }
+  const have = o.have ? o.have.split(',') : null;
+  for (const h of have ?? []) if (!HAVE.some((x) => x.id === h)) fail(`I do not know “${h}”. A project can have: ${HAVE.map((x) => x.id).join(', ')}.`);
+  if (o.file) return say(threatsFile(have ?? [], { name: o.name })), 0;
+  const list = have ? mine(have) : threats;
+  if (o.json) return say(JSON.stringify({ layers: LAYERS, threats: list }, null, 1)), 0;
+  for (const [group, title, about] of GROUPS) {
+    const l = list.filter((t) => t.group === group);
+    if (l.length) say(`${bold(title)}  ${dim(about)}`, ...table(l.map((t) => [`  ${t.id}`, t.name, dim(t.short)])), '');
+  }
+  say(bold('What a project can have, for --have'), ...table(HAVE.map((h) => [`  ${h.id}`, h.say])), '', 'One in full: lenticular threats hints. A page for your project: lenticular threats --have login,personal --file > THREATS.md');
   return 0;
 }
 
@@ -307,6 +332,7 @@ Learn
   lenticular start objects          work on a lesson in your own editor, in the folder my/objects
   lenticular check my/objects       is the goal reached? Then: next. Stuck? hint, or answer
   lenticular find 1101              look up an error, a product, a number, a word
+  lenticular threats                what can happen to a site today, and what stops it
 
 Try things out
   lenticular new seats my/seats     a small project to play with
@@ -357,4 +383,4 @@ export async function help(args = []) {
   return 0;
 }
 
-export const commands = { run, stranger, new: make, lesson, lessons: lesson, start, check, hint, answer, next, find, price, help };
+export const commands = { run, stranger, new: make, lesson, lessons: lesson, start, check, hint, answer, next, find, threats: threatList, price, help };

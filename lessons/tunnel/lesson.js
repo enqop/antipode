@@ -124,7 +124,7 @@ It sounds like a detour. Look for yourself.`,
       after: 'Open the address on your phone, with the wifi switched off. The request travels to Cloudflare and back into your room. When you press Ctrl+C, the address is gone.',
     },
     connects: 'The control page of the dome now has a name on the internet, and no lock. Quickly to the next lesson.',
-    ask: 'claude "/architect I have a small server at home with three programs. Which of them should get a name in a tunnel, and which should stay inside?"',
+    ask: '/architect I have a small server at home with three programs. Which of them should get a name in a tunnel, and which should stay inside?',
   },
   recall: [
     { q: 'Who opens the connection in a tunnel?', options: ['Cloudflare calls your server', 'Your server calls Cloudflare', 'The visitor calls your server'], answer: 1, why: 'The call comes from inside. That is why the firewall can stay closed for everything from outside.' },

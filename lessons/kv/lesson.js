@@ -118,7 +118,7 @@ Imagine a hundred million page views a month. Each reads the notice once. Then t
       files: [['terminal', 'npx wrangler kv namespace create NOTICES\nnpx wrangler kv key put --binding NOTICES tonight "Dome open" --remote\nnpx wrangler kv key get --binding NOTICES tonight --remote']],
     },
     connects: 'KV keeps small things. A photo of the sky from the big telescope has 60 megabytes, and there are thousands. They need another kind of shelf.',
-    ask: 'claude "/architect I want to keep user sessions. KV, D1 or Durable Objects? Ask me what you need to know first."',
+    ask: '/architect I want to keep user sessions. KV, D1 or Durable Objects? Ask me what you need to know first.',
   },
   recall: [
     { q: 'You write a value in Santiago. When can you be sure that Tokyo reads it?', options: ['Immediately', 'After a second', 'After a minute or more'], answer: 2, why: 'Tokyo may have a copy that it keeps for 60 seconds, or longer if you asked for that.' },

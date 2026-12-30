@@ -172,7 +172,7 @@ You now have three ways to do something later. They are a ladder: each one can d
       files: [['terminal', 'npx wrangler deploy\nnpx wrangler workflows trigger night \'{"targets":["Moon","Saturn"]}\'\nnpx wrangler workflows instances describe night latest']],
     },
     connects: 'The night runs by itself now. But somebody still has to start it every evening. That can be automatic, too, and it is harder than it sounds.',
-    ask: 'claude "/architect Our signup sends three emails over a week and creates an account in two systems. Queue or workflow? Show me the steps and what happens if each one fails."',
+    ask: '/architect Our signup sends three emails over a week and creates an account in two systems. Queue or workflow? Show me the steps and what happens if each one fails.',
   },
   recall: [
     { q: 'A workflow crashes after step 3 of 5. What runs after the restart?', options: ['Everything again', 'The program from the first line, but steps 1 to 3 come from the log', 'Only step 5'], answer: 1, why: 'And the code **between** the steps runs again. So keep it free of surprises.' },

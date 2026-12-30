@@ -127,7 +127,7 @@ A cloud provider that charges for outgoing data asks about 9 cents per gigabyte.
       after: 'The words you can meet are HIT, MISS, EXPIRED, STALE, BYPASS and DYNAMIC. [Cloudflare explains each of them](https://developers.cloudflare.com/cache/concepts/cache-responses/).',
     },
     connects: 'You kept the photo for a day. But what if it changes? How long a copy may live is a decision of its own, and that is the next lesson.',
-    ask: 'claude "/architect Here is a list of the addresses on my site. Which can be cached, for how long, and what should the rules look like?"',
+    ask: '/architect Here is a list of the addresses on my site. Which can be cached, for how long, and what should the rules look like?',
   },
   recall: [
     { q: 'A page answers with `cf-cache-status: DYNAMIC`. What does that mean?', options: ['The cache had an old copy.', 'Cloudflare did not even try to keep it, because it does not look like a file and no rule says otherwise.', 'The page contains JavaScript.'], answer: 1, why: 'HTML and JSON are not kept unless you say so.' },

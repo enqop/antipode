@@ -238,7 +238,7 @@ npm audit --omit=dev
       after: 'Then practise once, on a quiet day: raise the version of any package, and measure how long it takes until it is live. This number is your real protection.',
     },
     connects: ['rules', 'package', 'quiet'],
-    ask: 'A hole in one of my dependencies has just become known: <paste the news here>. Do I use the part that is affected, and can a stranger reach it? If so, write me a Cloudflare custom rule that only lets known good values through, tell me whom it could hit by mistake, and then plan the update.',
+    ask: '/on-call A hole in one of my dependencies has just become known: <paste the news here>. Do I use the part that is affected, and can a stranger reach it? If so, write me a Cloudflare custom rule that only lets known good values through, tell me whom it could hit by mistake, and then plan the update.',
   },
   recall: [
     { q: 'A company publishes a repair and does not say what was broken. Who knows it an hour later?', options: ['Nobody', 'Everybody who compares the two versions', 'Only Cloudflare'], answer: 1, why: 'The difference is the answer. Models read it in seconds.' },

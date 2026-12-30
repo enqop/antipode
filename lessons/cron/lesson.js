@@ -165,7 +165,7 @@ There is a second reason for it. On the first evening, the motor does not answer
       after: 'To check an expression, read it aloud: “at minute 30, in hour 22, on every day”. `*/10 * * * *` is “every ten minutes”.',
     },
     connects: 'The observatory runs by itself now, and people have noticed. Not all of them are friendly. The next part is about the ones who knock on every door.',
-    ask: 'claude "/in-my-code Look at our cron jobs. Which of them would break when the clocks change, and which would lose a day if they fail once?"',
+    ask: '/in-my-code Look at our cron jobs. Which of them would break when the clocks change, and which would lose a day if they fail once?',
   },
   recall: [
     { q: 'You write `0 9 * * *` in Madrid, in summer. What time is it there when it runs?', options: ['9:00', '11:00', '7:00'], answer: 1, why: '9:00 UTC. In summer, Madrid is two hours ahead.' },

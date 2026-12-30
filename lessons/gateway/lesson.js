@@ -182,7 +182,7 @@ Your guide does not depend on this one model. There are others, and they underst
       after: 'In the log you see each question, each answer, the tokens, the price and the time. If people write personal things to your guide, think about how long you want to keep this log. You can switch it off for each call.',
     },
     connects: 'So far, the guide only talks. Now it gets hands.',
-    ask: 'claude "/in-my-code Find every place where we call a language model. Send them through one gateway, and tell me where a cache would be dangerous."',
+    ask: '/in-my-code Find every place where we call a language model. Send them through one gateway, and tell me where a cache would be dangerous.',
   },
   recall: [
     { q: 'Someone puts the current time into every prompt. What happens to the cache of the gateway?', options: ['Nothing', 'It never finds an answer again', 'It gets faster'], answer: 1, why: 'It compares the whole request. With the time inside, each request is new.' },

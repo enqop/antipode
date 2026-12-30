@@ -1,0 +1,13 @@
+{
+  "name": "lenticular",
+  "description": "A mentor for Cloudflare, with a simulated planet",
+  "owner": { "name": "Enrique Jose Ortega", "url": "https://github.com/enqop" },
+  "plugins": [
+    {
+      "name": "lenticular",
+      "source": "./",
+      "description": "Learn, design, break and run things on Cloudflare, with a simulator that runs your real Worker code and settings.",
+      "category": "learning"
+    }
+  ]
+}

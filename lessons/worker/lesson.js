@@ -138,7 +138,7 @@ Up to 100,000 requests **a day** are free [^workers.free.requests]. Beyond that,
       after: 'The code from this lesson works there without a change.',
     },
     connects: 'Your program now runs in hundreds of places at once. That sounds like one program. It is not, and the next lesson shows what follows from it.',
-    ask: 'claude "/ship Take the Worker from the lesson called worker and put it on my own Cloudflare account. Explain every step before you do it."',
+    ask: '/ship Take the Worker from the lesson called worker and put it on my own Cloudflare account. Explain every step before you do it.',
   },
   recall: [
     { q: 'What does `return fetch(request)` do in a Worker that stands in front of your site?', options: ['It calls the Worker again.', 'It passes the visitor’s request on to your own server and returns its answer.', 'It downloads the page into the cache.'], answer: 1, why: 'A Worker is in the middle. It can answer or pass on.' },

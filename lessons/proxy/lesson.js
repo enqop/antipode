@@ -80,7 +80,7 @@ Everything else on this site happens in that doorway: caches, rules, attacks tha
     use: ['Every public website and every API. It is part of the free plan.', 'You want to hide where your server is.'],
     not: ['Mail, SSH, games and other things that are not HTTP. For those there is a separate product, [Spectrum](https://developers.cloudflare.com/spectrum/).', 'All your visitors live near your server, and you need nothing of what comes later. Then a proxy gives you little.'],
     connects: 'Once visitors come through Cloudflare, their connection is encrypted twice: once up to Cloudflare and once from there to you. The next lesson is about that second half, which many people forget.',
-    ask: 'claude "/architect Look at the DNS records I paste here and tell me which ones should be proxied, and why"',
+    ask: '/architect Look at the DNS records I paste here and tell me which ones should be proxied, and why',
   },
   recall: [
     { q: 'Tokyo’s request still has to reach the server in Chile. Why is it faster through Cloudflare?', options: ['Cloudflare’s cables are twice as fast.', 'The first round trips end in Tokyo, and the connection to Chile is already open.', 'Cloudflare makes the server work faster.'], answer: 1, why: 'Of about three trips across the planet, one is left.' },

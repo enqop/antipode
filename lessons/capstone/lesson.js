@@ -190,7 +190,7 @@ Inés wants a page about it. It should help the people who will work here in fiv
       after: 'Then change something. Give it a waiting list. Send a reminder an hour before. You know where to look.',
     },
     connects: 'There is no next lesson. There is a [playground](#playground) in which you can build your own night, an [atlas](#atlas) with everything that we have not visited, and a [collection of errors](#errors) for the day on which something breaks.',
-    ask: 'claude "/architect I want to build this: … Interview me first. Then draw it, tell me what it costs, and what breaks first."',
+    ask: '/architect I want to build this: … Interview me first. Then draw it, tell me what it costs, and what breaks first.',
   },
   recall: [
     { q: 'What do you give to a Durable Object, and not to KV?', options: ['A text that everybody reads', 'A decision that must be made only once', 'Large files'], answer: 1, why: 'There is only one of it, and it does one thing at a time.' },

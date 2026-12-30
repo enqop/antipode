@@ -130,7 +130,7 @@ So your code has to be able to meet the same message twice, and do no harm. Ther
       after: 'Look into “not-developed” from time to time, or let a second Worker read it and write to you. A dead letter queue that nobody looks at is a rubbish bin.',
     },
     connects: 'One message, one piece of work. But a night at the telescope is a whole story: open the dome, wait for the clouds, take five pictures, close the dome. And at three in the morning, the power goes out.',
-    ask: 'claude "/break-it What happens to my queue consumer if the mail service is down for an hour? And if a message comes twice?"',
+    ask: '/break-it What happens to my queue consumer if the mail service is down for an hour? And if a message comes twice?',
   },
   recall: [
     { q: 'A batch of ten messages. The eighth throws an error, and you have acknowledged nothing. What comes back?', options: ['The eighth', 'The eighth and the two after it', 'All ten'], answer: 2, why: 'Unless you called `ack()` for the ones that were done.' },

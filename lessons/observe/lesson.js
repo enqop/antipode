@@ -156,7 +156,7 @@ It is cheaper. What do you lose?`,
       after: 'In the dashboard, open your Worker and then Observability. Sort by the time that they took. The first line is your Priya.',
     },
     connects: 'You can find out now why something is slow. Next, something is not slow, but gone.',
-    ask: 'claude "/on-call A member in Mumbai says the gallery takes seconds. Find out why, from the logs and the traces, before you look at the code."',
+    ask: '/on-call A member in Mumbai says the gallery takes seconds. Find out why, from the logs and the traces, before you look at the code.',
   },
   recall: [
     { q: 'The average is 90 ms, and people complain. What do you look at?', options: ['The average of last week', 'The slowest one in a hundred (p99)', 'The load of the processor'], answer: 1, why: 'A few very long waits disappear in an average.' },

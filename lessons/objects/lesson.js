@@ -154,7 +154,7 @@ The booking desk was tested by Kenji, in Tokyo. Since then only people in Santia
       files: [['terminal', 'npx wrangler dev\ncurl -X POST localhost:8787 -d \'{"hour":"22:00","who":"Kenji"}\'\ncurl -X POST localhost:8787 -d \'{"hour":"22:00","who":"Greta"}\'']],
     },
     connects: 'An object can do one more thing that nothing else here can. It can keep a line open to many people at once, and speak first.',
-    ask: 'claude "/break-it Here is my booking code. Find a way in which two people get the same seat."',
+    ask: '/break-it Here is my booking code. Find a way in which two people get the same seat.',
   },
   recall: [
     { q: 'Two requests check if a seat is free, and then both write. What is that called, and when do you see it?', options: ['A race condition. When many people come at once', 'A cache miss. After a deploy', 'An overflow. When the database is full'], answer: 0, why: 'It works when you test it alone. It fails when it matters.' },

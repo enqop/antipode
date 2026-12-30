@@ -133,7 +133,7 @@ Switch between the two, and look at how long it takes to find the address.`,
       files: [['terminal', 'dig cloudflare.com\ndig cloudflare.com        # a few seconds later\ndig +trace cloudflare.com # the whole way, from the root of the internet']],
       after: 'With Cloudflare and [[Terraform]], the same record is a few lines in a file. You write such files yourself in a later lesson.',
     },
-    ask: 'claude "/mentor My domain is at another provider and I want to move it to Cloudflare without downtime. What exactly do I do, in which order?"',
+    ask: '/mentor My domain is at another provider and I want to move it to Cloudflare without downtime. What exactly do I do, in which order?',
   },
   recall: [
     { q: 'You change a DNS record that had a TTL of 3600. When can you switch off the old server?', options: ['At once', 'After about an hour', 'When the new server has been tested'], answer: 1, why: 'Somebody may have asked one second before your change. They may keep the old address for 3,600 seconds.' },

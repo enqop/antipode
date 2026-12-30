@@ -127,7 +127,7 @@ Look again at the first Worker in this lesson. Anybody who sends a \`PUT\` can w
       after: 'If your files are at another provider now, [Super Slurper and Sippy](https://developers.cloudflare.com/r2/data-migration/) can bring them over, all at once or whenever somebody asks for one.',
     },
     connects: 'Now there are thousands of pictures, and somebody asks: which of them show the Carina Nebula, on a night without wind? A shelf cannot answer that. A database can.',
-    ask: 'claude "/architect We pay a lot for egress from S3. Here are our numbers. What would R2 cost, and how would we move without downtime?"',
+    ask: '/architect We pay a lot for egress from S3. Here are our numbers. What would R2 cost, and how would we move without downtime?',
   },
   recall: [
     { q: 'What do you pay for when somebody downloads a 60 MB file from R2?', options: ['60 MB of outgoing data', 'One read operation', 'Nothing at all'], answer: 1, why: 'One class B operation. A million of them cost 36 cents.' },

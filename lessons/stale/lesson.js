@@ -157,7 +157,7 @@ Build tools make such names by themselves. Then you can say: keep it for a year,
       files: [['terminal', 'curl https://api.cloudflare.com/client/v4/zones/$ZONE_ID/purge_cache \\\n  -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \\\n  -H "Content-Type: application/json" \\\n  -d \'{ "files": ["https://quieto.example/tonight"] }\'']],
     },
     connects: 'Each city still asks for itself. With six cities that is nothing. With three hundred, it adds up. The next lesson puts a cache in front of the caches.',
-    ask: 'claude "/break-it Here are the cache-control headers of my site. Find a way in which a visitor sees something wrong."',
+    ask: '/break-it Here are the cache-control headers of my site. Find a way in which a visitor sees something wrong.',
   },
   recall: [
     { q: 'You set `max-age=86400` on your start page, and there is a mistake on it. You fix it and purge Cloudflare. Who still sees the mistake?', options: ['Nobody', 'Everybody', 'People who opened the page earlier today'], answer: 2, why: 'Their browsers were told to keep it for a day, and no purge reaches them. Use `s-maxage` for Cloudflare and a short `max-age` for browsers.' },

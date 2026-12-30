@@ -294,7 +294,7 @@ jobs:
       after: 'In the dashboard, open your domain, then “Security”, then “Web assets”, and look at the client-side resources. This is the list of scripts that your visitors have really loaded.',
     },
     connects: ['keys', 'letter', 'deploys'],
-    ask: 'Look at this project: which packages come along without being named in package.json, and which of them run while we build? Show me where a key is in the same job as foreign code, and suggest a workflow in which they never meet. Then tell me which small packages I could replace with a few lines of my own.',
+    ask: '/in-my-code Which packages come along without being named in package.json, and which of them run while we build? Show me where a key is in the same job as foreign code, and suggest a workflow in which they never meet. Then tell me which small packages I could replace with a few lines of my own.',
   },
   recall: [
     { q: 'A poisoned version of a package appears. What helps in the first hours, when nobody knows about it?', options: ['A virus scanner', 'Taking only versions that are a few days old', 'Updating at once'], answer: 1, why: 'Others find it within hours. Whoever waits three days only hears about it.' },

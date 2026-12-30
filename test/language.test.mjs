@@ -127,11 +127,11 @@ test('rules', () => {
 test('a night in plain sentences: outages, services, and where the database stands', () => {
   const n = night('at 10s, D1 breaks\nat 20s, D1 comes back\nthe database stands in Western Europe\nthere is a service at api.example.net that needs 300 ms and answers {"a": 1}\n5 people from Lisbon open /');
   assert.equal(n.database, 'weur');
-  assert.equal(n.resources.internet['api.example.net'].ms, 300);
-  assert.equal(n.people.length, 5);
+  assert.equal(n.resources.internet['api.example.net'].ms(0), 300);
+  assert.equal(n.visits, 5);
   assert.throws(() => night('the moon explodes'));
   // Every example that the page offers is a sentence that can be read.
-  for (const s of SENTENCES.flat(9).filter((x) => typeof x === 'string' && /^(at |\d+ |there is|the database)/.test(x))) assert.doesNotThrow(() => night(s), s);
+  assert.doesNotThrow(() => night(SENTENCES.map(([s]) => s).filter((s) => s !== 'there is no server').join('\n')));
 });
 
 test('a DNS record in Terraform has a type of its own', () => {

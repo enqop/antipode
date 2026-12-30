@@ -82,7 +82,7 @@ So a cache is also a shield. But the shield only holds under one condition. Here
       after: 'Caches are not a promise. When a data center needs the space, it throws out what nobody has asked for lately, even if its time is not over. [How Tiered Cache chooses](https://developers.cloudflare.com/cache/how-to/tiered-cache/).',
     },
     connects: 'So far, Cloudflare has only passed on and kept what your server made. From the next lesson on, it runs **your own code**. Then the answer does not have to come from the mountain at all.',
-    ask: 'claude "/break-it My cache hit rate is 40% and I expected 95%. What could be the reasons, most likely first?"',
+    ask: '/break-it My cache hit rate is 40% and I expected 95%. What could be the reasons, most likely first?',
   },
   recall: [
     { q: 'You publish a new photo. The first person in Seoul opens it, an hour after the first person in Lima did. Without tiered cache, where does it come from?', options: ['From the cache in Lima', 'From your server', 'From the cache in Seoul'], answer: 1, why: 'Seoul has never seen it. What Lima keeps is known only in Lima.' },

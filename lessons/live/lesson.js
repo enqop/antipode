@@ -157,7 +157,7 @@ You already know why. What an object keeps in a variable is lost when it sleeps.
       files: [['terminal', 'npx wrangler dev\nnpx wscat -c "ws://localhost:8787/?name=Kenji"\nnpx wscat -c "ws://localhost:8787/?name=Greta"']],
     },
     connects: 'Everything so far was new. But most companies already have a database, full of data, on a server somewhere. It can stay where it is.',
-    ask: 'claude "/architect I want live cursors in a shared document. How many Durable Objects, what goes into storage, and what happens at 5,000 people?"',
+    ask: '/architect I want live cursors in a shared document. How many Durable Objects, what goes into storage, and what happens at 5,000 people?',
   },
   recall: [
     { q: 'Why does a chat need a Durable Object and not only a Worker?', options: ['Workers cannot send text', 'All open lines have to come together in one place', 'It is cheaper'], answer: 1, why: 'Each visitor may be with a different Worker, in a different city. Somebody has to know all of them.' },

@@ -106,7 +106,7 @@ If the memory is lost, nothing bad happens. The next request just makes it again
     not: ['Counters, sessions, carts, stocks, anything about a person.'],
     numbers: ['workers.memory'],
     connects: 'This is why Cloudflare has so many places to keep things: [[KV]], [[D1]], [[R2]], [[Durable Object|Durable Objects]]. They are the memory that Workers do not have. You meet them in the next part.\n\nThe small rooms are also why there is hardly any [[cold start]]. A [[container]] has to start an operating system’s worth of things. An isolate is only a new room in a program that is already running.',
-    ask: 'claude "/in-my-code Look for state that is shared between requests in my Worker"',
+    ask: '/in-my-code Look for state that is shared between requests in my Worker',
   },
   recall: [
     { q: 'You store the logged-in user in `let user;` at the top of the file. What happens on a busy day?', options: ['Nothing special', 'One visitor may see the data of another', 'The Worker becomes slower'], answer: 1, why: 'Many requests share the room, and the variable with it.' },

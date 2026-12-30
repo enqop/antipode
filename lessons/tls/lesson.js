@@ -119,7 +119,7 @@ Compare both ways, for ten cities.`,
       after: 'Cloudflare’s own pages about this: [encryption modes](https://developers.cloudflare.com/ssl/origin-configuration/ssl-modes/) and [too many redirects](https://developers.cloudflare.com/ssl/troubleshooting/too-many-redirects/).',
     },
     connects: 'There are other ways to connect a server to Cloudflare. In the lesson about [[tunnel|tunnels]], the server opens the connection itself, and there is no door to encrypt.',
-    ask: 'claude "/on-call My site says ERR_TOO_MANY_REDIRECTS since this morning. What do you need to know?"',
+    ask: '/on-call My site says ERR_TOO_MANY_REDIRECTS since this morning. What do you need to know?',
   },
   recall: [
     { q: 'A site is set to Flexible, and the browser shows a lock. What is true?', options: ['Everything is private from the visitor to your server.', 'It is private up to Cloudflare, and open from there to your server.', 'Nothing is private.'], answer: 1, why: 'The lock only knows about its own half of the road.' },

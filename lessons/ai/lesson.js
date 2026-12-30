@@ -132,7 +132,7 @@ You are a visitor now. The system message says: “Answer only from these notes.
       after: 'Ask it something that is not in the notes, five times. Does it stay honest each time? A real model does not always give the same answer. That is why you test with many questions, and not with one.',
     },
     connects: 'Forty pages are too much for every question. How do you find the one page that fits, if the visitor uses other words than you?',
-    ask: 'claude "/architect I want to answer the emails of my customers with a model. What can go wrong, and where does a person have to look?"',
+    ask: '/architect I want to answer the emails of my customers with a model. What can go wrong, and where does a person have to look?',
   },
   recall: [
     { q: 'A model does not know the answer. What does it do, if you have not prepared for it?', options: ['It says so', 'It writes something that sounds likely', 'It returns an error'], answer: 1, why: 'It continues the text. Give it the facts, and tell it what to say if they are not enough.' },

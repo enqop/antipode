@@ -98,7 +98,7 @@ Turn the first knob to find out what that does for the ten people on the map. Th
       say: 'You can see the same pieces for any website. This command opens a page and prints the time at which each part was finished. Try it with something nearby and something far away.',
       files: [['terminal', 'curl -so /dev/null https://www.gov.za -w \'\nname found   %{time_namelookup}\nsaid hello   %{time_connect}\nsecret made  %{time_appconnect}\nfirst byte   %{time_starttransfer}\nall of it    %{time_total}\n\'']],
     },
-    ask: 'claude "Measure example.com with curl and explain to me where the time goes, like in the first lesson"',
+    ask: '/mentor Measure example.com with curl, and explain to me where the time goes, like in the first lesson.',
   },
   recall: [
     { q: 'Why does a page from a server in Chile take so long to appear in Tokyo?', options: ['The cables to Japan are slow.', 'The browser and the server have to exchange several messages first, and each one crosses the planet.', 'The server works more slowly for foreign visitors.'], answer: 1, why: 'Finding the address, saying hello, agreeing on a secret, asking: each is a round trip, and each round trip is more than a quarter of a second.' },

@@ -1,0 +1,29 @@
+{
+  "name": "lenticular",
+  "version": "1.0.0",
+  "description": "Learn, design, break and run things on Cloudflare, with a simulator that runs your real Worker code and settings in as many cities as you like. No account needed.",
+  "author": {
+    "name": "Enrique Jose Ortega",
+    "url": "https://github.com/enqop"
+  },
+  "homepage": "https://github.com/enqop/lenticular",
+  "repository": "https://github.com/enqop/lenticular",
+  "license": "MIT",
+  "keywords": [
+    "cloudflare",
+    "workers",
+    "learning",
+    "simulator",
+    "security",
+    "architecture"
+  ],
+  "skills": [
+    "./.claude/skills/"
+  ],
+  "agents": [
+    "./.claude/agents/stranger.md",
+    "./.claude/agents/fresh-eyes.md",
+    "./.claude/agents/librarian.md"
+  ],
+  "privacyPolicyUrl": "https://github.com/enqop/lenticular#what-leaves-your-computer"
+}

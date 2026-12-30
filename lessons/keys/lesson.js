@@ -343,7 +343,7 @@ npx wrangler secret put HOOK_KEY_NEW`],
       after: 'If your code is public on GitHub, a Cloudflare token in it is switched off as soon as GitHub finds it [^token.scan]. That is a net under the rope. It does not read your logs, your chats or your screenshots.',
     },
     connects: ['terraform', 'package', 'inside'],
-    ask: 'Look through this project for keys: in code, in settings, in the history of git, in the workflow files. For each one tell me what it opens, from where, until when, and how I would replace it without losing anything.',
+    ask: '/in-my-code Look for keys: in code, in settings, in the history of git, in the workflow files. For each one tell me what it opens, from where, until when, and how I would replace it without losing anything.',
   },
   recall: [
     { q: 'A key was in public for a minute. What is the first thing you do?', options: ['Delete the page where it was', 'Delete the key', 'Look into the log to see if somebody has used it'], answer: 1, why: 'The page is already copied. Looking into the log is the second step. While you read, the key is still open.' },

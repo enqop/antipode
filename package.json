@@ -5,7 +5,7 @@
   "type": "module",
   "license": "MIT",
   "private": true,
-  "engines": { "node": ">=20.10" },
+  "engines": { "node": ">=22.13" },
   "bin": { "lenticular": "bin/lenticular.mjs" },
   "scripts": {
     "start": "node bin/lenticular.mjs open",

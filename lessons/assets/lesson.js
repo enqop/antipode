@@ -113,7 +113,7 @@ If you read older instructions, you will meet **Cloudflare Pages**, a separate p
     not: ['Files that visitors upload, or that change without a new version of the site. They belong into [[R2]].', 'Single files over 25 MiB.'],
     numbers: ['workers.assets.free', 'workers.price.requests'],
     connects: 'You now have a complete site without a server: files for what stays, code for what changes. What is still missing is a memory. That is the next part.',
-    ask: 'claude "/ship I have a folder with a static site. Put it on Cloudflare and add a small API at /api/tonight."',
+    ask: '/ship I have a folder with a static site. Put it on Cloudflare and add a small API at /api/tonight.',
   },
   recall: [
     { q: 'A site has 30 files per page and one API call. For how many of the 31 requests do you pay?', options: ['31', '1', '0'], answer: 1, why: 'Static files are free. Only the API starts your code.' },

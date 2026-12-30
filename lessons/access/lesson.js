@@ -171,7 +171,7 @@ But the same Worker still has a second address, from the first test: \`dome-test
       after: 'Then open the same page in a private window of your browser and sign in with an address that is not on the list. You should stay outside.',
     },
     connects: 'The doors are closed, the right people are in. Now the observatory gets a colleague that is not a person at all.',
-    ask: 'claude "/break-it Read my Access policies in zone.tf. Who can get in who should not? And which of my Workers can be reached without Access?"',
+    ask: '/break-it Read my Access policies in zone.tf. Who can get in who should not? And which of my Workers can be reached without Access?',
   },
   recall: [
     { q: 'A policy has two lines under `include`: your company, and the country Germany. Who gets in?', options: ['People of your company who are in Germany', 'People of your company, and everybody in Germany', 'Nobody'], answer: 1, why: 'Under `include`, one fitting line is enough. For “and”, use `require`.' },

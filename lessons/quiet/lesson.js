@@ -294,7 +294,7 @@ export default {
       after: 'Then test it like a smoke alarm: be the stranger yourself, open thirty tickets, and wait. If no mail comes, you have learned that today, and not in the night that counts.',
     },
     connects: ['owner', 'cron', 'inside'],
-    ask: 'Which private things can somebody look at in this project, and where is it written down who has done it? Suggest one table, one question for it that would show me a stolen login, and tell me which harmless people it could find by mistake.',
+    ask: '/in-my-code Which private things can somebody look at here, and where is it written down who has done it? Suggest one table, one question for it that would show me a stolen login, and tell me which harmless people it could find by mistake.',
   },
   recall: [
     { q: 'A stranger has a valid login and reads one record a minute, each time from another city. What shows it?', options: ['A limit for each address', 'The firewall', 'How many different records this login has opened'], answer: 2, why: 'Everything about it is allowed. Only the amount is not normal.' },

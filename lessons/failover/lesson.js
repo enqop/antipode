@@ -170,7 +170,7 @@ If everything that you have runs in one place, that place is your new mountain.`
       after: 'To test it, use an address at which nobody answers, such as `https://192.0.2.1/`. Your page should be there in a second and a half.',
     },
     connects: 'A second server, a second copy, a second provider: each of them costs something. So let us talk about money.',
-    ask: 'claude "/break-it Go through everything that my Worker talks to. For each: what do visitors see if it never answers again?"',
+    ask: '/break-it Go through everything that my Worker talks to. For each: what do visitors see if it never answers again?',
   },
   recall: [
     { q: 'Your Worker calls a server that is silent. What happens without a time limit?', options: ['`fetch` throws at once', 'Up to 19 seconds of waiting, and then a normal answer with status 522', 'Cloudflare answers from the cache'], answer: 1, why: 'So you need both: a time limit, and a look at `response.ok`.' },

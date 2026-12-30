@@ -179,7 +179,7 @@ Mistakes happen, and so do attacks. A program that calls itself in a circle can 
       after: 'If a query reads a thousand times more rows than it returns, it needs an index, or it should not be asked at all.',
     },
     connects: 'You know what each part does, how it breaks, and what it costs. There is one evening left.',
-    ask: 'claude "/architect Read my wrangler.jsonc and my code. What would a month cost with 100,000 and with 10 million visits? Which line grows fastest?"',
+    ask: '/architect Read my wrangler.jsonc and my code. What would a month cost with 100,000 and with 10 million visits? Which line grows fastest?',
   },
   recall: [
     { q: 'What is the most expensive part of a site with many photos, with most providers?', options: ['Storing them', 'Sending them out', 'Computing'], answer: 1, why: 'It is called egress. R2 does not charge for it.' },

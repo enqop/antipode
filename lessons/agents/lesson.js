@@ -151,7 +151,7 @@ With each round, the conversation gets longer, and the model reads **all of it**
       after: 'The first steps are in [Build your first Durable Agent](https://developers.cloudflare.com/agents/getting-started/quick-start/). Before you give it a tool that changes something, try to trick it yourself.',
     },
     connects: 'Everything is built. From now on, it has to run: on Friday evenings, in the middle of the night, and on the night of the comet.',
-    ask: 'claude "/break-it Here is my agent with its tools. Write five texts that would make it do something bad, and show me which wall is missing."',
+    ask: '/break-it Here is my agent with its tools. Write five texts that would make it do something bad, and show me which wall is missing.',
   },
   recall: [
     { q: 'A model “calls” a tool. Who really runs it?', options: ['The model', 'Your code', 'Cloudflare'], answer: 1, why: 'The model writes a wish. Your code decides if it comes true.' },

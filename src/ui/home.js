@@ -49,7 +49,7 @@ function sky() {
   const begun = lessons.some((l) => progress.part(l.id));
   return h('section.heaven', pairs(h('.wrap.wide',
     h('h2', 'From “what is a server?” to the night when everything happens at once'),
-    h('p.lead', `${lessons.length} lessons in eight constellations. Each is about seven minutes long, and each belongs to the same story: a small observatory in the desert that the whole world wants to visit.`),
+    h('p.lead', `${lessons.length} lessons in ${parts.length === 9 ? 'nine' : parts.length} constellations. Each is about seven minutes long, and each belongs to the same story: a small observatory in the desert that the whole world wants to visit.`),
     h('ol.constellations', parts.map((p) => h('li', constellation(p), h('h3', p.title), h('p', p.say)))),
     h('p', h('a.btn', { href: begun && next ? `#${next.id}` : '#lessons' }, begun && next ? `Go on with “${next.title}”` : 'See the lessons')))));
 }
@@ -57,8 +57,9 @@ function sky() {
 const rooms = () => h('section.rooms', h('.wrap', h('h2', 'When you do not need a lesson'), h('dl',
   [['atlas', 'Atlas', 'Everything that Cloudflare offers, in plain words: what it is, when you would want it, what it replaces, and when to leave it alone.'],
     ['errors', 'Errors', 'You see “522” on your screen, and people are waiting. Cause it here on purpose, watch what happens, and see how it is repaired.'],
+    ['security', 'Security', 'One night, one stranger with a language model, eight walls. And what can happen to a site today: 28 things, and who stops each of them.'],
     ['playground', 'Playground', 'An empty planet, a Worker, and every tool from the lessons. Build your own night, and send somebody the link.'],
-    ['claude', 'Claude', 'This repository teaches Claude Code how to be your mentor, your architect, and the person who tries to break what you have built.']]
+    ['mentor', 'Mentor', 'Claude Code as somebody to ask: it puts your own project on the planet, breaks it, repairs it, and tells you what it costs.']]
     .map(([id, name, say]) => h('div', h('dt', h('a', { href: `#${id}` }, name)), h('dd', say))))));
 
 const honest = () => h('section.honest', h('.wrap',

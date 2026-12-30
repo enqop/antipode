@@ -146,7 +146,7 @@ Four people in the team have four opinions. Try each of them, and look at who is
       files: [['zone.tf', 'terraform {\n  required_providers {\n    cloudflare = { source = "cloudflare/cloudflare", version = "~> 5" }\n  }\n}\n\nvariable "zone_id" { type = string }'], ['terminal', 'terraform init\nterraform plan    # shows what would change, and changes nothing\nterraform apply']],
     },
     connects: 'Now somebody comes who is allowed to be here. Only much too often.',
-    ask: 'claude "/break-it Read my zone.tf. How would you get around my rules, and which real visitors do they block?"',
+    ask: '/break-it Read my zone.tf. How would you get around my rules, and which real visitors do they block?',
   },
   recall: [
     { q: 'You want to block `/admin` and use `contains "admin"`. What is wrong with that?', options: ['It is too slow', 'It also stops pages such as `/talks/the-administrator`', 'It works only on expensive plans'], answer: 1, why: 'And `/Admin` would still get through. Say exactly what you mean: `starts_with(lower(…), "/admin")`.' },

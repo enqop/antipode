@@ -154,7 +154,7 @@ It counts one more for this text, and says if that is still within the limit.`,
       after: 'You will see `200` many times and then `429`. The rule needs a moment to notice, so do not expect the change exactly at the limit.',
     },
     connects: 'A limit works against one visitor who is too loud. What if a hundred thousand come at once, and each of them is quiet?',
-    ask: 'claude "/architect My API is used by schools, by phones and by a few scripts. What should I count, and which limits are fair?"',
+    ask: '/architect My API is used by schools, by phones and by a few scripts. What should I count, and which limits are fair?',
   },
   recall: [
     { q: 'Your limit is 50 requests in ten seconds for each address. Whom do you stop by mistake?', options: ['Nobody', 'A school or an office, where many people share one address', 'Visitors with a slow line'], answer: 1, why: 'Many people can sit behind one address. Look at your busiest honest visitor before you choose the number.' },

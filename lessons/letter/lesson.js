@@ -201,7 +201,7 @@ curl -sI https://quieto.example/desk | grep -i content-security`],
       after: 'Then do what this lesson has done: write ten letters to your own helper, and try to get something out of it that is not yours. If you find a way, somebody else will, too.',
     },
     connects: ['agents', 'gateway', 'owner'],
-    ask: 'Find every place in this project where a language model reads text that a stranger can write. For each of them, tell me what else is in the room: which private data, and which way out. Then suggest the one thing that I should take away.',
+    ask: '/in-my-code Find every place where a language model reads text that a stranger can write. For each of them, tell me what else is in the room: which private data, and which way out. Then suggest the one thing that I should take away.',
   },
   recall: [
     { q: 'A helper reads letters and shows a draft on a screen. It has no tools. How can it still give something away?', options: ['It cannot', 'With a picture in the draft, that the browser fetches from somewhere else', 'Only if it is hacked'], answer: 1, why: 'The question for a picture is a message, too. A content security policy closes this way out.' },

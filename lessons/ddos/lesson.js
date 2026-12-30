@@ -199,7 +199,7 @@ It is Saturday, 21:40. The site is slow. The graph of requests has gone from 5 a
       after: 'Never test with real traffic in large amounts. You would be attacking the network of other people too. If you want to know what your server can take, read the terms of your provider first.',
     },
     connects: 'A firewall that lets in only Cloudflare is good. But why does the server need an open door at all?',
-    ask: 'claude "/on-call Let us practise. My site gets 4,000 requests a second and I do not know why. Play the graphs and the logs, and ask me what I do."',
+    ask: '/on-call Let us practise. My site gets 4,000 requests a second and I do not know why. Play the graphs and the logs, and ask me what I do.',
   },
   recall: [
     { q: 'Why does a rate limit for each address not stop a DDoS attack?', options: ['It is too slow', 'Every single attacker stays below the limit', 'It works only for APIs'], answer: 1, why: 'A thousand quiet computers are loud together. Only somebody who sees all of them can recognize it.' },

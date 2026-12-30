@@ -146,7 +146,7 @@ Each result has a list called \`results\`.`,
     not: ['Workers that mostly answer by themselves, from KV or from a cache.'],
     connects: 'In the lesson about [[Durable Object|Durable Objects]] you see a third way: put the code and the data into the same small box, so that there is no conversation over a distance at all.',
     real: { title: 'On your own account', say: 'Smart Placement needs some traffic before it can decide. In Wrangler’s output or in the dashboard you can see what it chose. [How it decides](https://developers.cloudflare.com/workers/configuration/placement/).' },
-    ask: 'claude "/in-my-code Count the round trips that my Worker makes for one request, and tell me which could go away"',
+    ask: '/in-my-code Count the round trips that my Worker makes for one request, and tell me which could go away',
   },
   recall: [
     { q: 'A Worker asks a far database four questions, one after the other. Where should it run?', options: ['Near the visitor', 'Near the database', 'It does not matter'], answer: 1, why: 'Four trips over the ocean become one.' },

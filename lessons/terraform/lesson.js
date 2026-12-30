@@ -162,7 +162,7 @@ Read \`plan.txt\` from the top to the bottom. The bucket \`photos\` holds 11 yea
       after: 'Now change the record in the dashboard and run `terraform plan` again. It will tell you what you did.',
     },
     connects: 'You know what you have changed. The next question is harder: something is slow, and nobody has changed anything.',
-    ask: 'claude "/ship Read this terraform plan and tell me which lines I should not approve without a question: $(terraform show -no-color tfplan)"',
+    ask: '/ship The plan is in tfplan. Read it with terraform show, and tell me which lines I should not approve without a question.',
   },
   recall: [
     { q: 'A plan says “1 to add, 1 to destroy”, and you have only renamed a block. What is missing?', options: ['A backup', 'A `moved` block', 'A second provider'], answer: 1, why: 'It tells Terraform that the old and the new name mean the same thing.' },

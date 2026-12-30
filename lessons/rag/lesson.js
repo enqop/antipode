@@ -169,7 +169,7 @@ A visitor asks for the price. When does the answer change? And what if Inés has
       after: 'Whichever you choose, write down eight real questions first. You will need the exam in both cases.',
     },
     connects: 'The guide answers well now. Word gets around, and one morning there is a bill on the table that nobody expected.',
-    ask: 'claude "/in-my-code We have a folder with 300 help pages. Build the smallest search by meaning for it, and an exam with ten questions."',
+    ask: '/in-my-code We have a folder with 300 help pages. Build the smallest search by meaning for it, and an exam with ten questions.',
   },
   recall: [
     { q: 'What is an embedding?', options: ['A short summary of a text', 'A list of numbers that says what a text is about', 'A compressed file'], answer: 1, why: 'Texts about the same thing have similar numbers, even when they share no word.' },

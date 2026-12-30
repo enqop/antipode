@@ -161,7 +161,7 @@ Then come two more visitors. Somebody looks for *O'Hara's Star*, which exists. A
       after: 'If something goes wrong, `npx wrangler d1 time-travel restore` takes the database back to any minute of the last days [^d1.travel].',
     },
     connects: 'The database lives in one place, in Virginia. For somebody in Tokyo, every question is a trip around half the planet. The next lesson puts copies near them, and shows what that breaks.',
-    ask: 'claude "/break-it Look at my D1 queries. Which of them scan a whole table, and what will that cost with a million users?"',
+    ask: '/break-it Look at my D1 queries. Which of them scan a whole table, and what will that cost with a million users?',
   },
   recall: [
     { q: 'A query returns 3 rows and had to look at 50,000. What do you pay for?', options: ['3 rows', '50,000 rows', 'One query'], answer: 1, why: 'Rows read are what the database looked at. An index brings that number down.' },

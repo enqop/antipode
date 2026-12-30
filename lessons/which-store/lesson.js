@@ -99,7 +99,7 @@ You start something new. You do not know yet how it will be used, and nobody can
     use: [], not: [],
     numbers: ['kv.price.writes', 'd1.price.written', 'r2.price.storage', 'do.rate', 'kv.delay'],
     connects: 'All your data has a home now. But some work takes longer than a visitor is willing to wait. The next part is about work that happens later.',
-    ask: 'claude "/architect Read my database schema. Which tables should stay in D1, and is there anything that belongs somewhere else? Give me reasons, not a list of products."',
+    ask: '/architect Read my database schema. Which tables should stay in D1, and is there anything that belongs somewhere else? Give me reasons, not a list of products.',
   },
   recall: [
     { q: 'Which question do you ask first when you choose a store?', options: ['Which one is the newest?', 'What does this piece of data need?', 'Which one does the team know?'], answer: 1, why: 'File or fact, name or search, old or fresh, one writer or many.' },

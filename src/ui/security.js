@@ -138,7 +138,7 @@ function map() {
       h('h2', 'A page for your own project'),
       h('.prose', h('p', { html: inline('Put it into your repository as `THREATS.md`. It is for you, for the next person, and for every model that writes code with you: they can only keep to what is written down.') }),
         h('p', { html: inline(have.size ? `It has the ${list.length} points for what you have chosen above.` : 'Choose above what your project has. Then this page only has what concerns you.') }),
-        h('p', { html: inline('In Claude Code, `/threat-model` from this repository goes through it with you, point by point, and looks into your files.') })),
+        h('p', { html: inline('In Claude Code, `/threat-model` goes through it with you, point by point, and looks into your files. It comes [with this repository](#mentor).') })),
       h('p.actions', copy)), listing('THREATS.md', text));
   }
   draw();

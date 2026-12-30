@@ -159,7 +159,7 @@ A week later, Friday, 17:40. A small change is ready. It repairs a spelling mist
       after: 'Reload the page twenty times during the 10%. About two times you will see the new greeting.',
     },
     connects: 'Code has versions now, and a way back. The settings of your domain have neither, as long as somebody clicks them together by hand.',
-    ask: 'claude "/ship Look at what I changed since the last deployment. What could go wrong, what do I watch, and how do I get back?"',
+    ask: '/ship Look at what I changed since the last deployment. What could go wrong, what do I watch, and how do I get back?',
   },
   recall: [
     { q: 'You give a new version 1% of the requests, and you have 50 visitors an hour. What is the problem?', options: ['It costs more', 'It takes days until you see if something is wrong', '1% is not allowed'], answer: 1, why: 'One visitor every two hours sees it. That is not a test. Take more, or wait longer.' },
