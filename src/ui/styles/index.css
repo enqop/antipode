@@ -1,0 +1,91 @@
+/* The page. It wears Livery's theme Onyx as it is: index.html names it, and nothing here changes it.
+   What is here belongs to this site alone: its pictures, drawn in the colors of the theme. */
+@import "tailwindcss";
+@import "@enqop/livery/styles.css";
+@import "@enqop/livery/themes/onyx.css";
+@import "./pages.css";
+@import "./views.css";
+@import "./diagram.css";
+
+:root {
+  /* Short names for the pictures. Each one is a color of the theme, so another theme of Livery changes all of them. */
+  --paper: var(--background);
+  --ink: var(--foreground);
+  --soft: var(--muted-foreground);
+  --sunk: var(--muted);
+  --line: var(--border);
+  --blue: var(--primary);
+  --blue-ink: var(--link);
+  --on-blue: var(--primary-foreground);
+  --blue-wash: color-mix(in oklab, var(--foreground) 8%, var(--card));
+  --good: var(--success-text);
+  --good-wash: var(--success-soft);
+  --ember: var(--destructive-text);
+  --ember-fill: var(--destructive);
+  --ember-wash: var(--destructive-soft);
+  --on-ember: var(--destructive-foreground);
+
+  --near: var(--chart-1);  /* an answer that was already nearby */
+  --code: var(--chart-2);  /* an answer that a Worker made */
+  --far: var(--chart-4);   /* an answer that came all the way from the mountain */
+
+  --ridge-1: color-mix(in oklab, var(--foreground) 5%, var(--background));
+  --ridge-2: color-mix(in oklab, var(--foreground) 9%, var(--background));
+  --ridge-3: var(--background);
+
+  --map-sea: var(--muted);
+  --map-land: color-mix(in oklab, var(--foreground) 34%, var(--muted));
+  --map-night: light-dark(var(--foreground), oklch(0 0 0));
+  --map-rim: var(--input);
+  --map-plate: var(--secondary);
+  --map-plate-2: var(--border);
+  --map-dot: var(--muted-foreground);
+  --map-label: var(--foreground);
+
+  --head: var(--font-display);
+  --text: var(--font-body);
+  --mono: var(--font-code);
+}
+
+@theme inline {
+  --color-ember: var(--ember);
+  --color-ember-wash: var(--ember-wash);
+  --color-sunk: var(--sunk);
+  --color-wash: var(--blue-wash);
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 6rem; }
+  body { overflow-x: clip; }
+  #root { min-height: 100dvh; display: flex; flex-direction: column; }
+  main:focus, h2:focus { outline: none; box-shadow: none; }
+  h1, h2, h3, h4 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+}
+
+@layer components {
+  /* Text from the lessons */
+  .prose { max-width: 66ch; }
+  .prose > * + * { margin-top: .85em; }
+  .prose ul, .bullets { list-style: disc; padding-left: 1.2em; }
+  .prose ol { list-style: decimal; padding-left: 1.2em; }
+  .prose li + li, .bullets li + li { margin-top: .35em; }
+  :is(.prose, .said) code { background: var(--sunk); padding: .1em .35em; border-radius: .3rem; overflow-wrap: anywhere; }
+  :is(.prose, .said) a:not(.source), .bullets a:not(.source) { @apply link; }
+  .source { font-size: .78em; vertical-align: .12em; border: 1px solid var(--line); border-radius: .3rem; padding: .05em .35em; color: var(--soft); white-space: nowrap; }
+  .source:hover { border-color: var(--blue); color: var(--blue-ink); }
+
+  /* The editor: a text field with a colored copy of its text behind it */
+  .paper-roll { display: flex; overflow: auto; font: 400 .89rem/1.6 var(--mono); position: relative; }
+  .gutter { position: sticky; left: 0; z-index: 1; background: var(--card); padding: .6em .5em .6em .7em; text-align: right; color: var(--soft); user-select: none; flex: none; }
+  .gutter span { display: block; opacity: .92; }
+  .gutter .bad { background: var(--ember-fill); color: var(--on-ember); opacity: 1; border-radius: 3px; padding-inline: .3em; margin-inline: -.3em; }
+  .gutter .hot { background: var(--good-wash); color: var(--good); opacity: 1; border-radius: 3px; padding-inline: .3em; margin-inline: -.3em; font-weight: 700; }
+  .paper { position: relative; flex: 1; min-width: 0; }
+  .paper pre, .paper textarea { font: inherit; tab-size: 2; margin: 0; padding: .6em .8em .6em .4em; white-space: pre; border: 0; display: block; }
+  .paper pre { pointer-events: none; }
+  .paper textarea { position: absolute; inset: 0; resize: none; background: none; color: transparent; caret-color: var(--ink); overflow: hidden; }
+  .paper textarea:focus-visible { outline-offset: -2px; box-shadow: none; }
+  .paper textarea::selection { background: color-mix(in srgb, var(--blue) 28%, transparent); color: transparent; }
+}

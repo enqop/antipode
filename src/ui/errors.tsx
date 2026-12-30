@@ -1,0 +1,139 @@
+// The museum of errors: cause it, look at it, repair it.
+
+import { ButtonLink, Card, cn, PageHeader } from '@enqop/livery';
+import { ArrowLeft, ArrowRight, Check, Play, X } from 'lucide-react';
+import { Fragment, useEffect, useRef, useState } from 'react';
+import { lesson } from '../content/curriculum.js';
+import { error, errors } from '../content/errors.js';
+import { Listing, OneOf, Outcome, Say } from './parts';
+import { perform } from './runner.js';
+import { Stage, useStage } from './stage';
+
+const PLACES: Record<string, [string, string]> = {
+  you: ['The browser', 'M4 5h16v14H4zM4 9h16M6.5 7h.01M9 7h.01'],
+  dns: ['The phone book', 'M6 4h11a1.5 1.5 0 0 1 1.5 1.5V20H7.5A1.5 1.5 0 0 1 6 18.5zM6 17.5A1.5 1.5 0 0 1 7.5 16h11M10 8h5M10 11h5'],
+  edge: ['Cloudflare', 'M3 19h18M5 19v-6h4v6M9 19V7h6v12M15 19v-8h4v8M12 7V4M11 10.5h2M11 14h2'],
+  worker: ['Your Worker', 'M9 5c-2 0-3 1-3 3v2c0 1-.6 2-2 2 1.400 0 2 1 2 2v2c0 2 1 3 3 3M15 5c2 0 3 1 3 3v2c0 1 .6 2 2 2-1.400 0-2 1-2 2v2c0 2-1 3-3 3'],
+  tunnel: ['The tunnel', 'M3 19h18M5 19v-5a7 7 0 0 1 14 0v5M9 19v-5a3 3 0 0 1 6 0v5'],
+  server: ['Your server', 'M2.500 20 9 9l3 4M8 20h13.500L15.500 11.500M12 13a4 4 0 0 1 7.500-1M15 9l2.500-3'],
+};
+
+/** You, Cloudflare, your server: and where the chain is broken. */
+function Chain({ e, fixed }: { e: any; fixed: boolean }) {
+  const i = fixed ? Infinity : e.breaks === 'road' ? e.chain.length - 1.5 : e.chain.indexOf(e.breaks);
+  const say = fixed ? 'Everything is connected.' : i % 1 ? `The way between ${PLACES[e.chain[i - 0.5]][0]} and ${PLACES[e.chain[i + 0.5]][0]} is broken.` : `The trouble is here: ${PLACES[e.breaks][0]}.`;
+  return (
+    <div className="chain" role="img" aria-label={say}>
+      {e.chain.map((id: string, n: number) => (
+        <Fragment key={id}>
+          {n > 0 && <span className={cn('wire', i === n - 0.5 ? 'gap' : n > i && 'past')}>{i === n - 0.5 && <X />}</span>}
+          <span className={cn('post', i === n ? 'bad' : n > i && 'past')}>
+            <span className="ring">
+              <svg viewBox="0 0 24 24"><path d={PLACES[id][1]} fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" /></svg>
+              {n <= i && <span className="mark">{i === n ? <X /> : <Check />}</span>}
+            </span>
+            <span>{PLACES[id][0]}</span>
+          </span>
+        </Fragment>
+      ))}
+    </div>
+  );
+}
+
+const ROOMS: [string, string, string[]][] = [
+  ['Before anybody has called', 'Nothing in your logs, because nobody arrived.', ['name']],
+  ['Cloudflare says no', 'Your visitor arrived, and one of your own settings sent them away.', ['403', '1015', '1027']],
+  ['Your Worker', 'The question reached your code, and your code is the problem.', ['1101', '1102']],
+  ['The way to your server', 'Cloudflare is fine and your server may be fine. They do not find together.', ['522', '525', '526', '1016', '1033', 'loop']],
+  ['Your server', 'Cloudflare delivers bad news. It did not make it.', ['521', '520', '524', '502']],
+  ['No number at all', 'The page opens. It is only the wrong one.', ['old', 'stranger']],
+];
+const ORDER = ROOMS.flatMap(([, , ids]) => ids);
+
+
+export const ErrorsPage = ({ at }: { at?: string }) => (at && error(at) ? <Exhibit e={error(at)} /> : <Wall />);
+
+const Wall = () => (
+  <div className="page py-10 lg:py-14">
+    <PageHeader title="Errors" description={`${errors.length} things that go wrong on real sites, usually at night. Here you can cause each of them on purpose, look at it from all sides, and repair it. The first question is always the same: where does the chain break?`} />
+    {ROOMS.map(([title, say, ids]) => (
+      <section key={title} className="grid grid-cols-1 gap-x-10 gap-y-5 border-separator border-t py-8 lg:grid-cols-[16rem_minmax(0,1fr)]">
+        <div><h2 className="type-heading">{title}</h2><p className="mt-1.5 text-muted-foreground">{say}</p></div>
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,15.5rem),1fr))] gap-4">
+          {ids.map((id) => error(id)!).map((e) => (
+            <li key={e.id}><a href={`#errors-${e.id}`} className="pressable block h-full rounded-surface">
+              <Card className="h-full gap-1 p-5 hover:bg-[color-mix(in_oklab,var(--card)_95%,var(--foreground))]">
+                <Code>{e.code}</Code>
+                <strong className="type-subheading">{e.name}</strong>
+                <span className="text-muted-foreground">{e.short}</span>
+              </Card>
+            </a></li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+);
+const Code = ({ children, large }: { children: string; large?: boolean }) => children.length > 5
+  ? <span className={cn('font-mono font-bold text-ember wrap-anywhere', large ? 'text-lg' : 'py-3')}>{children}</span>
+  : <span className={cn('text-ember', large ? 'type-display' : 'type-title')}>{children}</span>;
+
+const H = 'type-subheading mb-2';
+function Exhibit({ e }: { e: any }) {
+  const stage = useStage({ views: e.views, seconds: 6, idle: 'One moment.' });
+  const [fixed, fix] = useState(false);
+  const [mistake, fail] = useState<string>();
+  const turn = useRef(0);
+  const set = async (v: boolean) => {
+    fix(v);
+    fail(undefined);
+    const mine = ++turn.current;
+    stage.busy(true);
+    const result = await perform({ kind: 'scene', module: 'content/errors.js', name: 'cause', args: { id: e.id, fixed: v } });
+    if (mine !== turn.current || result.cancelled) return;
+    stage.busy(false);
+    if (result.ok) stage.show(result);
+    else fail(result.mistake.message);
+  };
+  useEffect(() => {
+    set(false);
+    return () => void (turn.current = -1e9);
+  }, []);
+  const [name, text] = fixed ? e.now : e.was;
+  const l = e.lesson && lesson(e.lesson);
+  const i = ORDER.indexOf(e.id);
+  const [before, after] = [-1, 1].map((n) => ORDER[(i + n + ORDER.length) % ORDER.length]);
+  return (
+    <div className="page grid grid-cols-1 items-start gap-x-10 gap-y-7 py-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)]">
+      <div className="flex min-w-0 flex-col items-start gap-5 *:max-w-full">
+        <header>
+          <p className="type-small mb-5"><a className="link" href="#errors">All errors</a></p>
+          <p><Code large>{e.code}</Code></p>
+          <h1 className="type-title">{e.name}</h1>
+        </header>
+        <OneOf label="Look at it" items={[{ value: false, label: 'Broken' }, { value: true, label: 'Repaired' }]} value={fixed} onChange={set} />
+        {!fixed && <Card role="group" aria-label="What the visitor sees" className="screen w-full"><span className="dots" aria-hidden="true"><i /><i /><i /></span><p>{e.sees}</p></Card>}
+        <div className="w-full"><Chain e={e} fixed={fixed} /></div>
+        <p className="measure"><Say>{e.means}</Say></p>
+        <Listing path={name} code={text} />
+        <Outcome of={mistake ? { mistake } : null} />
+      </div>
+      <Stage of={stage.state} className="lg:sticky lg:top-20 lg:row-span-2" />
+      <div className="flex min-w-0 flex-col gap-7">
+        <section><h2 className={H}>Find out if it is this</h2>
+          <ol className="flex list-decimal flex-col gap-4 ps-5">{e.find.map(([say, run]: string[]) => <li key={say}><p><Say>{say}</Say></p>{run && <Listing className="mt-2.5" path="" title={null} code={run} />}</li>)}</ol>
+        </section>
+        <section><h2 className={H}>Repair it</h2><p className="measure"><Say>{e.repair}</Say></p></section>
+        <section><h2 className={H}>So that it does not come back</h2><p className="measure"><Say>{e.never}</Say></p>{e.cousins && <p className="measure mt-3"><strong>Its relatives: </strong><Say>{e.cousins}</Say></p>}</section>
+        <div className="flex flex-wrap gap-2">
+          {l && <ButtonLink href={`#${l.id}`} className="h-auto min-h-(--control-height) shrink whitespace-normal py-1.5"><Play />The lesson about it: {l.title}</ButtonLink>}
+          <ButtonLink variant="ghost" href={`https://developers.cloudflare.com${e.docs}`} target="_blank" rel="noopener">Cloudflare’s documentation</ButtonLink>
+        </div>
+        <nav aria-label="Other errors" className="flex justify-between gap-3 border-separator border-t pt-5">
+          <ButtonLink variant="ghost" href={`#errors-${before}`}><ArrowLeft />{error(before)!.code}</ButtonLink>
+          <ButtonLink variant="ghost" href={`#errors-${after}`}>{error(after)!.code}<ArrowRight /></ButtonLink>
+        </nav>
+      </div>
+    </div>
+  );
+}

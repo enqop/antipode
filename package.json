@@ -5,11 +5,32 @@
   "type": "module",
   "license": "MIT",
   "private": true,
-  "engines": { "node": ">=22.13" },
-  "bin": { "antipode": "bin/antipode.mjs" },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "bin": {
+    "antipode": "bin/antipode.mjs"
+  },
   "scripts": {
-    "start": "node bin/antipode.mjs open",
+    "start": "npm run --silent build && node bin/antipode.mjs open",
+    "dev": "vite",
+    "build": "vite build --logLevel warn",
     "test": "node --test \"test/*.test.mjs\"",
+    "types": "tsc",
+    "design": "enqop-livery check src/ui",
     "facts": "node tools/check-facts.mjs"
+  },
+  "devDependencies": {
+    "@enqop/livery": "file:vendor/enqop-livery-no-bars-38df899.tgz",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "lucide-react": "^1.97.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
   }
 }

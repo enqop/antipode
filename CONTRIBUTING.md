@@ -10,16 +10,18 @@ The best help is small and exact. “On the third page of the lesson about D1, I
 
 ## Work on it
 
-Node.js 22.13 or newer. Nothing to install.
+Node.js 22.13 or newer. The packages are only for the page.
 
 ```sh
-npm start                                             # the page, http://localhost:4173
+npm install                                           # once
+npm run dev                                           # the page, and it follows your changes
+npm start                                             # the page as others get it, http://localhost:4173
 npm test                                              # everything, about a minute
 LESSON=cache node --test test/lessons-1.test.mjs      # one lesson
 node tools/try.mjs cache                              # the same lesson in the terminal, with and without its solution
 ```
 
-There is no build step and there are no packages at runtime, and it should stay like that: whoever clones this today can still open it in ten years. For a change on the page, look at it wide and at 390 pixels, light and dark, and once with the keyboard only.
+The simulator, the lessons and the command line need no packages and no build step, and it should stay like that: whoever clones this today can still run them in ten years. The page is made with React and the components of [Livery](https://github.com/enqop/livery). For a change on the page, run `npm run types` and `npm run design`, and look at it wide and at 390 pixels, light and dark, and once with the keyboard only.
 
 What is where, and what matters here, is in [CLAUDE.md](CLAUDE.md). It is written for people too.
 

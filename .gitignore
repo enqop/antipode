@@ -10,3 +10,4 @@ node_modules/
 tfplan
 /my/
 worker-configuration.d.ts
+/dist/

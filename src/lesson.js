@@ -4,23 +4,26 @@
 
 import { run } from './sim/run.js';
 
-const FOLDER = new URL('../lessons/', import.meta.url);
+/**
+ * Where the lessons come from: here, from the folder. In the page they are packed, and src/ui/packed.js
+ * puts its own two functions in this place.
+ */
+export const source = {
+  lesson: async (id) => (await import(/* @vite-ignore */ `../lessons/${id}/lesson.js`)).default,
+  text: async (id, name) => (await import('node:fs/promises')).readFile(`${import.meta.dirname}/../lessons/${id}/${name}`, 'utf8'),
+};
 
 export async function loadLesson(id) {
   if (!/^[a-z0-9-]+$/.test(id)) throw new Error('That is not the name of a lesson.');
-  return (await import(new URL(`${id}/lesson.js`, FOLDER).href)).default;
+  return source.lesson(id);
 }
 
 const texts = new Map();
 /** The text of a file in the folder of a lesson. */
-async function text(id, name) {
-  const url = new URL(`${id}/${name}`, FOLDER);
-  if (!texts.has(url.href)) {
-    texts.set(url.href, url.protocol === 'file:'
-      ? import('node:fs/promises').then((fs) => fs.readFile(url, 'utf8'))
-      : fetch(url).then((r) => (r.ok ? r.text() : Promise.reject(new Error(`${name} is missing`)))));
-  }
-  return texts.get(url.href);
+function text(id, name) {
+  const key = `${id}/${name}`;
+  if (!texts.has(key)) texts.set(key, source.text(id, name));
+  return texts.get(key);
 }
 
 /** Change a text the way a careful person would: every `from` has to be there exactly once. */

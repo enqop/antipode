@@ -2,6 +2,7 @@
 // until when. A door that somebody has really used is drawn wide open.
 
 import { h, svg } from '../dom.js';
+import { opening } from './island';
 import { door } from './notebook.js';
 import { ROOMS } from '../../sim/account.js';
 
@@ -18,6 +19,7 @@ function key(teeth) {
 export function keysView(host, report) {
   const { tokens, log } = report.account;
   const pieces = [];
+  const islands = [];
   const rooms = ROOMS.filter((r) => r.id !== 'book');
   host.replaceChildren(h('.keyring', tokens.map((t) => {
     const opens = (r) => t.permissions.some((p) => p.startsWith(r.group));
@@ -30,6 +32,8 @@ export function keysView(host, report) {
       pieces.push((at) => void (el.hidden = u.at > at));
       return el;
     });
+    const book = lines.length ? opening([{ value: 'uses', title: 'Every use of this key, from the audit log', content: h('ol.uses', lines) }]) : null;
+    if (book) islands.push(book);
     const el = h('section.key', { 'aria-label': `The key ${t.name}` },
       h('header', key(Math.max(1, n)), h('h3', t.name, stamp)),
       h('dl.limits',
@@ -51,7 +55,7 @@ export function keysView(host, report) {
         });
         return h('li.door', { class: can ? 'fits' : 'shut' }, picture, h('span', r.name), word);
       })),
-      lines.length ? h('details', h('summary', 'Every use of this key, from the audit log'), h('ol.uses', lines)) : null);
+      book?.el ?? null);
     pieces.push((at) => {
       const gone = t.gone !== null && t.gone <= at;
       el.classList.toggle('gone', gone);
@@ -60,5 +64,5 @@ export function keysView(host, report) {
     });
     return el;
   })));
-  return { draw: (t) => pieces.forEach((p) => p(t)) };
+  return { draw: (t) => pieces.forEach((p) => p(t)), close: () => islands.forEach((i) => i.close()) };
 }

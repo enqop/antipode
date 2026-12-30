@@ -1,0 +1,128 @@
+// The right half of a lesson: views of the last run, a clock, and the numbers.
+
+import { Card, cn, IconButton, Scrubber, Stat, Tabs, TabsContent, TabsList, TabsTrigger } from '@enqop/livery';
+import { Pause, Play, RotateCcw } from 'lucide-react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { calm, time } from './dom.js';
+import { Prose } from './parts';
+import { levels, timeline } from './replay.js';
+import { MOVING, VIEWS } from './views/index.js';
+import { wallClock } from './views/lanes.js';
+
+interface Run { id: number; result: any; still: boolean; done?: () => void }
+interface Options { views?: string[]; seconds?: number; idle?: string; wall?: string; [more: string]: any }
+export interface StageState { options: Options; run: Run | null; busy: boolean }
+
+let count = 0;
+/** What is on the stage, and three ways to change it. */
+export function useStage(options: Options) {
+  const [state, set] = useState<StageState>({ options, run: null, busy: false });
+  const [act] = useState(() => ({
+    busy: (busy: boolean) => set((s) => ({ ...s, busy })),
+    /** Other things to look at, or other words while nothing has happened. */
+    options: (more: Options) => set((s) => ({ ...s, options: { ...s.options, ...more } })),
+    /** A run is over: show it. `done` is called when the replay has reached the end. */
+    show: (result: any, { still = false, done }: { still?: boolean; done?: () => void } = {}) => set((s) => ({ ...s, busy: false, run: { id: ++count, result, still, done } })),
+  }));
+  return { state, ...act };
+}
+
+export function Stage({ of: { options, run, busy }, className }: { of: StageState; className?: string }) {
+  const views: string[] = run?.result.views ?? options.views ?? ['planet'];
+  const [chosen, choose] = useState<string>();
+  const current = chosen && views.includes(chosen) ? chosen : views[0];
+  const view = useRef<any>(null);
+  const [ended, end] = useState<{ read: any[]; before: any[] | null; after?: string } | null>(null);
+
+  const over = useCallback(() => {
+    if (!run) return;
+    end((e) => ({ read: run.result.read ?? [], before: e?.read ?? null, after: run.result.after }));
+    run.done?.();
+  }, [run]);
+
+  const picture = run ? <Picture key={`${run.id} ${current}`} name={current} run={run} options={{ ...options, views }} view={view} /> : null;
+  return (
+    <section aria-label="What happened" aria-busy={busy || undefined} data-stage className={cn('flex min-w-0 flex-col gap-5', className)}>
+      <Card>
+        {!run ? <p className="grid min-h-72 place-items-center p-8 text-center text-muted-foreground">{options.idle ?? 'The planet is waiting.'}</p> : views.length > 1 ? (
+          <Tabs value={current} onValueChange={choose} className="gap-0">
+            <TabsList label="Ways to look at it" className="border-separator border-b p-1.5">{views.map((v) => <TabsTrigger key={v} value={v}>{VIEWS[v][0]}</TabsTrigger>)}</TabsList>
+            <TabsContent value={current} className={cn('pane', `v-${current}`, busy && 'opacity-55')}>{picture}</TabsContent>
+          </Tabs>
+        ) : <div className={cn('pane', `v-${current}`, busy && 'opacity-55')}>{picture}</div>}
+        {run && <Player key={run.id} run={run} options={options} view={view} over={over} current={current} hidden={!MOVING.has(current)} />}
+      </Card>
+      {ended && ended.read.length > 0 && (
+        <div aria-live="polite" className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-x-6 gap-y-5 px-2">
+          {ended.read.map(([label, value, note]) => {
+            const was = ended.before?.find((b) => b[0] === label)?.[1];
+            const long = String(value).length > 9 || !/^[\d$€]/.test(String(value)); // only numbers roll
+            return <Stat key={label} label={label} value={long ? <span className="type-subheading whitespace-normal leading-snug">{String(value)}</span> : String(value)}
+              note={[note, was !== undefined && String(was) !== String(value) && `was ${was}`].filter(Boolean).join(', ') || undefined} />;
+          })}
+        </div>
+      )}
+      {ended?.after && <div aria-live="polite" className="px-2"><Prose>{ended.after}</Prose></div>}
+    </section>
+  );
+}
+
+/** One view. It draws with its own hands into an element, because it draws sixty times a second. */
+function Picture({ name, run, options, view }: { name: string; run: Run; options: Options; view: React.RefObject<any> }) {
+  const host = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = document.createElement('div');
+    el.className = 'view';
+    host.current!.replaceChildren(el);
+    const mine = (view.current = VIEWS[name][1](el, run.result.report, { ...options, focus: run.result.focus, tells: run.result.tells }));
+    return () => {
+      mine.close?.();
+      if (view.current === mine) view.current = null;
+    };
+  }, []);
+  return <div ref={host} />;
+}
+
+/** Play, pause, drag. Quiet people see the end at once and can press play. */
+function Player({ run, options, view, over, current, hidden }: { run: Run; options: Options; view: React.RefObject<any>; over: () => void; current: string; hidden: boolean }) {
+  const { report } = run.result;
+  const [line, heights, say] = useMemo(() => {
+    const line = timeline(report, { seconds: options.seconds });
+    return [line, levels(report, line), options.wall ? wallClock(report, options.wall) : null] as const;
+  }, []);
+  const still = run.still || calm() || !line.length;
+  const [f, move] = useState(still ? 1 : 0);
+  const [playing, play] = useState(!still);
+  const told = useRef(false);
+  const ms = line.at(f);
+
+  useLayoutEffect(() => view.current?.draw(f >= 1 ? Infinity : ms, ms), [f, current]);
+  useEffect(() => {
+    if (f < 1 || told.current) return;
+    told.current = true;
+    over();
+  }, [f]);
+  useEffect(() => {
+    if (!playing) return;
+    let last = performance.now();
+    let frame = requestAnimationFrame(function step(now) {
+      const dt = Math.min(64, now - last);
+      last = now;
+      move((f) => Math.min(1, f + dt / line.length));
+      frame = requestAnimationFrame(step);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [playing]);
+  useEffect(() => void (f >= 1 && play(false)), [f]);
+
+  if (!line.length || hidden) return null;
+  const clock = say?.(ms) ?? (time(ms) || '0 ms');
+  return (
+    <div className="flex items-center gap-3 border-separator border-t py-1 ps-2 pe-4">
+      <IconButton label={playing ? 'Pause' : f >= 1 ? 'Play again' : 'Play'} icon={playing ? <Pause /> : f >= 1 ? <RotateCcw /> : <Play />}
+        onClick={() => (playing ? play(false) : (f >= 1 && move(0), play(true)))} />
+      <Scrubber label="Moment" value={Math.round(f * 1000)} max={1000} step={5} levels={heights} format={() => clock} onValueChange={(v) => (play(false), move(v / 1000))} className="h-12" />
+      <output className="min-w-[7ch] whitespace-nowrap text-end type-small font-mono text-muted-foreground">{clock}</output>
+    </div>
+  );
+}

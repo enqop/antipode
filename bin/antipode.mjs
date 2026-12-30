@@ -4,7 +4,11 @@ import { commands, help, Usage } from '../src/cli/commands.js';
 const [name, ...args] = process.argv.slice(2);
 
 if (!name || name === 'open') {
-  const { serve } = await import('../src/cli/serve.js');
+  const { built, serve } = await import('../src/cli/serve.js');
+  if (!built()) {
+    console.error('The page is not built yet. Run `npm install` once, and then `npm start`.');
+    process.exit(1);
+  }
   const { url } = await serve();
   console.log(`Antipode is open: ${url}${args[0] ? `/#${args[0].replace(/^#/, '')}` : ''}`);
 } else if (['-h', '--help'].includes(name) || args.includes('--help')) {

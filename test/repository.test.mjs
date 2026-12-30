@@ -3,14 +3,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { lessons, parts } from '../src/content/curriculum.js';
 import { products } from '../src/content/atlas.js';
 import { errors } from '../src/content/errors.js';
 import { threats } from '../src/content/threats.js';
 import { skills } from '../src/content/skills.js';
 import { facts } from '../facts/facts.js';
-import { serve } from '../src/cli/serve.js';
+import { built, serve } from '../src/cli/serve.js';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const readme = read('README.md');
@@ -41,8 +41,9 @@ test('every file that a page of text points to is there', () => {
 test('the page may talk to nobody but itself, and its own small script is on the list', async () => {
   const script = /<script>([\s\S]*?)<\/script>/.exec(read('index.html'))[1];
   const hash = `'sha256-${createHash('sha256').update(script).digest('base64')}'`;
-  assert.ok(read('_headers').includes(hash), `the script in index.html has changed. In _headers, its hash should be ${hash}`);
+  assert.ok(read('public/_headers').includes(hash), `the script in index.html has changed. In public/_headers, its hash should be ${hash}`);
 
+  if (!built()) return; // `npm run build` has not made the page yet
   const { server, url } = await serve(0);
   try {
     const at = `http://127.0.0.1:${server.address().port}`;
@@ -51,7 +52,8 @@ test('the page may talk to nobody but itself, and its own small script is on the
     const policy = page.headers.get('content-security-policy');
     assert.match(policy, /default-src 'none'/);
     assert.match(policy, /connect-src 'self';/);
-    assert.equal((await fetch(`${at}/src/ui/worker.js`)).headers.get('content-security-policy'), policy, 'the thread in which code runs has the same rules');
+    const worker = `/assets/${readdirSync(new URL('../dist/assets/', import.meta.url)).find((f) => f.startsWith('worker-'))}`;
+    assert.equal((await fetch(`${at}${worker}`)).headers.get('content-security-policy'), policy, 'the thread in which code runs has the same rules');
     assert.equal((await fetch(`${at}/.git/config`)).status, 404);
     assert.equal((await fetch(`${at}/..%2f..%2fetc/passwd`)).status, 404);
   } finally {

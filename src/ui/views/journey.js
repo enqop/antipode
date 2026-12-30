@@ -1,6 +1,7 @@
 // One visit, piece by piece: where did the time go?
 
 import { h, time } from '../dom.js';
+import { choice } from './island';
 import { caller, whoOf, nameOf } from './common.js';
 
 const KIND = {
@@ -23,18 +24,15 @@ export function journeyView(host, report, { focus } = {}) {
   }
   let pick = all.find((v) => v.id === focus && v.kind === 'visit') ?? one.reduce((a, b) => ((b.ms ?? 0) > (a.ms ?? 0) ? b : a));
   if (!one.includes(pick)) one.unshift(pick);
-  const list = h('.chips', { role: 'group', 'aria-label': 'Whose visit?' });
   const chart = h('.fall');
   const note = h('p.quiet.small');
-  host.replaceChildren(one.length > 1 ? list : '', chart, note);
+  const wordsOf = (v) => `${v.kind === 'visit' ? caller(v) : v.label ?? v.kind}, ${v.failed && !v.ms ? 'failed' : time((v.end ?? v.start) - v.start)}`;
+  const list = one.length > 1 ? choice('Whose visit?', one.map((v, i) => ({ value: String(i), label: wordsOf(v) })), String(one.indexOf(pick)), (i) => (show(one[i]), draw(last))) : null;
+  host.replaceChildren(list?.el ?? '', chart, note);
   let bars = [];
   let last = Infinity;
 
-  const labelOf = (v) => (v.kind === 'visit' ? caller(v) : v.label ?? v.kind);
   const show = (v) => {
-    pick = v;
-    list.replaceChildren(...one.map((x) => h('button.chip', { type: 'button', 'aria-pressed': String(x === v), onclick: () => (show(x), draw(last)) },
-      labelOf(x), h('small', ` ${x.failed && !x.ms ? 'failed' : time((x.end ?? x.start) - x.start)}`))));
     const spans = v.spans.filter((s) => s.end != null && (s.end - s.start >= 0.05 || s.failed || s.kind === 'cache')).sort((a, b) => a.start - b.start || b.end - a.end);
     const end = Math.max(v.end ?? 0, ...spans.map((s) => s.end));
     const total = Math.max(1, end - v.start);
@@ -75,5 +73,5 @@ export function journeyView(host, report, { focus } = {}) {
     }
   };
   show(pick);
-  return { draw };
+  return { draw, close: () => list?.close() };
 }

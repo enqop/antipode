@@ -336,7 +336,7 @@ export class PlanetMap {
 
   label(text, x, y, { below = false, color = this.c.label, size = 12, bold = false, align = 'center', polite = false } = {}) {
     const { ctx } = this;
-    ctx.font = `${bold ? 700 : 500} ${size}px Atkinson, system-ui, sans-serif`;
+    ctx.font = `${bold ? 700 : 500} ${size}px ${getComputedStyle(this.canvas).fontFamily}`;
     ctx.textAlign = align;
     ctx.textBaseline = below ? 'top' : 'bottom';
     const half = ctx.measureText(text).width / 2;

@@ -1,6 +1,6 @@
 // The planet, seen from far away. Comets are messages on their way.
 
-import { h, time } from '../dom.js';
+import { h, onMode, time } from '../dom.js';
 import { PlanetMap } from '../planet.js';
 import { place, colos, MOUNTAIN } from '../../sim/geo.js';
 import { WHO } from './common.js';
@@ -116,13 +116,12 @@ export function mapView(host, report, { center, camera, proxied = true } = {}) {
   };
   const fit = new ResizeObserver(() => map.resize() && paint());
   fit.observe(canvas);
-  const theme = new MutationObserver(() => ((map.base = null), paint()));
-  theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  const deaf = onMode(() => ((map.base = null), paint()));
   map.setTime(report.start);
   map.ready().then(() => map.resize() && paint());
   document.fonts?.ready.then(() => paint());
   return {
     draw: (t, show) => ((at = [t, show]), paint()),
-    close: () => (fit.disconnect(), theme.disconnect()),
+    close: () => (fit.disconnect(), deaf()),
   };
 }

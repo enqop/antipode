@@ -1,7 +1,7 @@
 # What the server says with every file. Cloudflare reads this file, and so does "npm start".
 # Code that somebody sends you in a link runs here, in your browser. So the page may talk to nobody but itself.
 /*
-  Content-Security-Policy: default-src 'none'; script-src 'self' blob: 'wasm-unsafe-eval' 'sha256-v67f2BCoMfpYUKKpgCwrbep+iBdHTwCoqsvPAs5x45g='; worker-src 'self' blob:; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'self' blob: 'wasm-unsafe-eval' 'sha256-GqHNDOVR/pm0sLsn1r3OqTt/d/eB6WD7lQDyEbYCe+g='; worker-src 'self' blob:; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()

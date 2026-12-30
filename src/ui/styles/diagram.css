@@ -1,0 +1,32 @@
+/* The diagrams. The parts are buttons of the design system, and the arrows are drawn.
+ Not in a layer: a part is a button that looks like a part and not like a button. */
+.diagram { position: relative; width: 100%; min-width: 0; overflow: auto hidden; scrollbar-width: thin; } @media (min-width: 40rem) { .diagram { overflow: visible; } }
+.diagram svg:not(.part svg) { position: absolute; inset: 0; overflow: visible; }
+.diagram .arrow { color: color-mix(in oklab, var(--foreground) 52%, var(--card)); transition: opacity .2s; }
+.diagram .arrow path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.diagram .arrow polygon { fill: currentColor; stroke: currentColor; stroke-width: 1; stroke-linejoin: round; }
+.diagram .arrow.stopped { color: var(--ember); } .diagram .arrow.stopped path { stroke-dasharray: 1 6; stroke-width: 2.5; }
+.diagram .arrow.live { color: var(--signal); } .diagram .arrow.live path { stroke-width: 3; } .diagram .arrow.live.stopped { color: var(--ember); }
+.diagram .arrow.dim { opacity: .3; } .diagram .mark.dim { opacity: .38; }
+.diagram b, .diagram-step b { display: grid; place-items: center; width: 21px; height: 21px; border-radius: 50%; corner-shape: round; background: var(--foreground); color: var(--background); font: 700 .8rem/1 var(--text); font-variant-numeric: tabular-nums; flex: none; }
+.diagram b { position: absolute; translate: -50% -50%; box-shadow: 0 0 0 3px var(--card); }
+.diagram-step b { margin-top: .15rem; } .diagram-step b.stopped { background: var(--ember); color: var(--card); }
+.diagram b.live, .diagram-step b.live { background: var(--signal); color: var(--signal-foreground); }
+.diagram em { position: absolute; translate: -50% -50%; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; corner-shape: round; background: var(--ember); color: var(--card); } .diagram em svg { position: static !important; width: 15px; height: 15px; stroke-width: 3; }
+.diagram .mark > span { position: absolute; z-index: 1; width: max-content; font: 500 .8125rem/1.2 var(--text); color: var(--foreground); background: color-mix(in srgb, var(--card) 88%, transparent); border-radius: .3rem; padding: 0 .2rem; min-width: min-content; text-wrap: balance; pointer-events: none; }
+.diagram.small .mark > span { font-size: .75rem; color: var(--muted-foreground); }
+.diagram .runner { position: absolute; width: 11px; height: 11px; border-radius: 50%; corner-shape: round; background: var(--signal); box-shadow: 0 0 0 4px color-mix(in srgb, var(--signal) 30%, transparent); offset-rotate: 0deg; animation: runner 1.3s cubic-bezier(.5, 0, .4, 1) infinite; }
+@media (prefers-reduced-motion: reduce) { .diagram .runner { display: none; } }
+
+.diagram .part, .diagram-legend i { --tone: var(--muted-foreground); }
+.diagram .part.cloudflare, .diagram-legend .cloudflare { --tone: var(--near); } .diagram .part.code, .diagram-legend .code { --tone: var(--code); }
+.diagram .part.far, .diagram-legend .far { --tone: var(--far); } .diagram .part.bad, .diagram-legend .bad { --tone: var(--ember); }
+.diagram .part { position: absolute; z-index: 2; flex-direction: column; justify-content: center; gap: .35rem; padding: .4rem .3rem; white-space: normal; border-radius: var(--surface-radius); border: 1.5px solid color-mix(in oklab, var(--tone) 62%, var(--card)); background: color-mix(in oklab, var(--tone) 11%, var(--card)); font: 500 .875rem/1.2 var(--text); text-align: center; transition: opacity .2s; }
+.diagram .part:hover { background: color-mix(in oklab, var(--tone) 20%, var(--card)); }
+.diagram .part svg { width: 24px; height: 24px; color: var(--tone); flex: none; } .diagram .part span { overflow-wrap: anywhere; text-wrap: balance; }
+.diagram.small .part { font-size: .8rem; } .diagram.small .part svg { width: 20px; height: 20px; }
+.diagram .part.live { border-color: var(--signal); box-shadow: 0 0 0 2px var(--signal); }
+.diagram .part.unused { opacity: .4; } .diagram .part.unused:is(:hover, :focus-visible) { opacity: 1; }
+.diagram .stay { z-index: 3; }
+.diagram-legend { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; } .diagram-legend li { display: flex; align-items: center; gap: .45rem; } .diagram-legend i { width: 12px; height: 12px; border-radius: 4px; background: color-mix(in oklab, var(--tone) 25%, var(--card)); border: 1.5px solid var(--tone); }
+@keyframes runner { from { offset-distance: 0%; } to { offset-distance: 100%; } }

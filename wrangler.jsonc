@@ -1,8 +1,8 @@
 {
-  // The page is only files, so there is no Worker here and nothing to pay for:
+  // `npm run build` makes the page. It is only files, so there is no Worker here and nothing to pay for:
   // requests for static files are free. The lesson about it is "The parts that never change".
   "$schema": "https://unpkg.com/wrangler@4/config-schema.json",
   "name": "antipode",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "." },
+  "assets": { "directory": "./dist" },
 }

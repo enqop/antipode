@@ -66,6 +66,15 @@ export const store = {
 
 export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/** Light and dark can change while the page is open. Pictures on a canvas have to know. */
+export function onMode(f) {
+  const seen = new MutationObserver(f);
+  seen.observe(document.documentElement, { attributes: true, attributeFilter: ['data-mode'] });
+  const device = matchMedia('(prefers-color-scheme: dark)');
+  device.addEventListener('change', f);
+  return () => (seen.disconnect(), device.removeEventListener('change', f));
+}
+
 /** Milliseconds for people. */
 export function time(ms) {
   if (ms == null) return '';

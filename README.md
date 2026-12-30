@@ -1,4 +1,4 @@
-![A flat map of the world in blue and white above a dark mountain with a small observatory. People open the site from cities on every continent, and through Cloudflare it takes 23 milliseconds on average.](docs/pictures/poster.webp)
+![A flat map of the world above dark mountains with a small observatory. People open the site from cities on every continent, and through Cloudflare it takes 23 milliseconds on average.](docs/pictures/poster.webp)
 
 # Antipode
 
@@ -10,11 +10,12 @@ It begins with “what is a server?” and ends with a night when everything hap
 
 ## Start
 
-You need [Node.js](https://nodejs.org) 22.13 or newer. There is nothing to install and nothing to build.
+You need [Node.js](https://nodejs.org) 22.13 or newer. The packages are for the page. The simulator, the lessons and the command line work without them.
 
 ```sh
 git clone https://github.com/enqop/antipode
 cd antipode
+npm install
 npm start          # http://localhost:4173
 ```
 
@@ -191,7 +192,7 @@ A simulator that is wrong teaches wrong things. So:
 
 ## What leaves your computer
 
-Nothing. The page has no analytics, no cookies and no account. Your code runs in your browser, your progress stays in your browser, and a link to a night in the playground contains the night itself. The page is not allowed to talk to any other address, not even by mistake: that is in [`_headers`](_headers).
+Nothing. The page has no analytics, no cookies and no account. Your code runs in your browser, your progress stays in your browser, and a link to a night in the playground contains the night itself. The page is not allowed to talk to any other address, not even by mistake: that is in [`_headers`](public/_headers).
 
 Three things around it do talk to others, and only if you use them. `npm run facts` reads Cloudflare's documentation on GitHub. Claude Code sends your conversation to Anthropic, as it always does, and its questions about the documentation to Cloudflare's documentation server. And in `labs/comet`, `npm install` and Wrangler are the real tools.
 
@@ -200,6 +201,7 @@ Three things around it do talk to others, and only if you use them. `npm run fac
 The page is a folder of files, so it can live anywhere. On Cloudflare it costs nothing:
 
 ```sh
+npm run build
 npx wrangler deploy
 ```
 
@@ -209,6 +211,6 @@ What that does is the lesson “The parts that never change”.
 
 Found something that is wrong, or that you did not understand? Both are bugs. [CONTRIBUTING.md](CONTRIBUTING.md) says how to change a lesson, add one, or repair a number that has changed.
 
-Antipode is an independent project. It is not made, endorsed or checked by Cloudflare. The names of the products belong to their owners. [MIT license](LICENSE). The database is [SQLite](vendor/sqlite.LICENSE), the map is from [Natural Earth](https://www.naturalearthdata.com), the look comes from the design system [Livery](https://github.com/enqop/livery), and the typefaces are [Jost, Atkinson Hyperlegible Next and Atkinson Hyperlegible Mono](assets/fonts/README.md).
+Antipode is an independent project. It is not made, endorsed or checked by Cloudflare. The names of the products belong to their owners. [MIT license](LICENSE). The database is [SQLite](vendor/sqlite.LICENSE), the map is from [Natural Earth](https://www.naturalearthdata.com), and the look is the theme Onyx of the design system [Livery](https://github.com/enqop/livery), with the typefaces Mona Sans and Commit Mono.
 
 *The antipode is the point on exactly the other side of the planet. For this observatory in Chile it is in the south of China, 20,000 kilometers away. Light in a cable needs a tenth of a second to get there, and nobody can make it faster. Everything here is about not having to go that far.*

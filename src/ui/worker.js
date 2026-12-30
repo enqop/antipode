@@ -1,5 +1,6 @@
 // The background thread that turns the planet. If somebody writes a loop that
 // never ends, the page throws this thread away and starts another.
+import './packed.js';
 import { perform } from '../lesson.js';
 import { run } from '../sim/run.js';
 
@@ -12,9 +13,14 @@ onmessage = async ({ data }) => {
   }
 };
 
+const SCENES = {
+  'content/errors.js': () => import('../content/errors.js'),
+  'content/playground.js': () => import('../content/playground.js'),
+};
+
 /** The playground, the museum of errors: a scene that is described by a module. */
 async function free({ module, name, args }) {
-  const m = await import(new URL(module, new URL('../', import.meta.url)).href);
+  const m = await SCENES[module]();
   return m[name](args, run);
 }
 postMessage({ ready: true });
