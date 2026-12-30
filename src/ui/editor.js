@@ -21,7 +21,7 @@ export function paint(path, text) {
   }
   const rules = /\.(jsonc?|tf|hcl)$/.test(path)
     ? /(\/\/[^\n]*|#[^\n]*)|("(?:[^"\\\n]|\\.)*")(\s*:)?|\b(true|false|null|resource|variable|provider|data|output)\b|\b(\d[\d_.]*)\b/g
-    : /(#[^\n]*|--[^\n]*)|("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')()|\b(SELECT|FROM|WHERE|INSERT|INTO|VALUES|CREATE|TABLE|INDEX|ON|UPDATE|SET|DELETE|ORDER|BY|LIMIT|AND|OR|npx|npm|curl)\b|\b(\d[\d_.]*)\b/g;
+    : /(#[^\n]*|(?<=^|\n)--[^\n]*|(?<=;\s*)--[^\n]*)|("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')()|\b(SELECT|FROM|WHERE|INSERT|INTO|VALUES|CREATE|TABLE|INDEX|ON|UPDATE|SET|DELETE|ORDER|BY|LIMIT|AND|OR|npx|npm|curl)\b|\b(\d[\d_.]*)\b/g;
   const out = [];
   let at = 0;
   for (const m of text.matchAll(rules)) {

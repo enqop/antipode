@@ -17,9 +17,9 @@ export class Server {
   constructor(planet, options = {}) {
     const {
       ip = '203.0.113.7', at = planet.home, ms = 40, hands = 8, backlog = 256, uplink = 100, up = true,
-      https = true, cert = 'valid', forceHttps = false, firewall = 'open', handle, name = 'the server', port,
+      https = true, cert = 'valid', forceHttps = false, firewall = 'open', handle, name = 'the server', port, hostname, empty = false,
     } = options;
-    Object.assign(this, { planet, ip, at: place(at), ms, hands, backlog, uplink, up, https, cert, forceHttps, firewall, handle, name, port });
+    Object.assign(this, { planet, ip, at: place(at), ms, hands, backlog, uplink, up, https, cert, forceHttps, firewall, handle, name, port, hostname, empty });
   }
 
   /** Answer one request. Returns the response and how long its last byte takes to leave. */

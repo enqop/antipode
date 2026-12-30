@@ -164,7 +164,7 @@ export function prepare(src, link) {
         cuts.push([from, from, empty ? ' $turn()' : ' $turn() && ('], ...(empty ? [] : [[to, to, ')']]));
       } else {
         const b = next(end);
-        if (T[b]?.text === '{') cuts.push([T[b].at + 1, T[b].at + 1, ' $turn();']);
+        if (T[b]) cuts.push(T[b].text === '{' ? [T[b].at + 1, T[b].at + 1, ' $turn();'] : [T[b].at, T[b].at, 'if ($turn()) ']);
       }
     }
 

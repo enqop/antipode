@@ -73,7 +73,9 @@ export class Edge {
     };
     const refuse = (status, code, why) => {
       this.blocked.push({ at: planet.now, why, path: url.pathname, ip: visitor.ip });
-      return stop(new Response(`error code: ${code}`, { status, headers: { 'content-type': 'text/plain; charset=UTF-8' } }));
+      // Rate limits have a number, 1015. A blocked request gets a page that says so in words.
+      return stop(code ? new Response(`error code: ${code}`, { status, headers: { 'content-type': 'text/plain; charset=UTF-8' } })
+        : new Response(`<h1>Sorry, you have been blocked</h1><p>You are unable to access ${zone.name}</p>`, { status, headers: { 'content-type': 'text/html; charset=UTF-8' } }));
     };
 
     if (zone.always_use_https && url.protocol === 'http:') {
@@ -99,7 +101,7 @@ export class Edge {
         const hit = zone.managed_rules !== false && ATTACKS.find(([re]) => re.test(url.pathname + url.search) || re.test(request.payload?.text ?? ''));
         if (hit) {
           gates.push({ gate: title, decision: 'block', rule: hit[1] });
-          return refuse(403, 1020, hit[1]);
+          return refuse(403, null, hit[1]);
         }
         gates.push({ gate: title, decision: 'pass' });
         continue;
@@ -142,7 +144,7 @@ export class Edge {
           return r;
         }
         gates.push({ gate: title, decision: 'block', rule: name });
-        return phase === 'http_ratelimit' ? refuse(429, 1015, name) : refuse(403, 1020, name);
+        return phase === 'http_ratelimit' ? refuse(429, 1015, name) : refuse(403, null, name);
       }
       if (passed) gates.push({ gate: title, decision: passed });
     }
@@ -290,6 +292,13 @@ export class Edge {
           }
         }
       }
+      // The free plan has an end every day.
+      if (planet.plan === 'free' && (planet.usage['workers.requests'] ?? 0) + (zone.today ?? 0) >= planet.fact('workers.free.requests').v) {
+        if (route.fail_open) return (await this.#site(request, url, at, trace, facts)).response;
+        trace.by = 'edge';
+        trace.error = { code: 1027, message: 'the Worker has used up its requests for today' };
+        return page(1027, 429, 'edge');
+      }
       const call = async (t) => {
         const place = runtime.site(version, at);
         let out;
@@ -409,7 +418,9 @@ export class Edge {
       }
       return list.find(alive) ?? list[0];
     }
-    const record = this.record(url.hostname);
+    let record = this.record(url.hostname);
+    // A name that leads to another name of the same site.
+    for (let i = 0; i < 8 && record?.type === 'CNAME' && (record.content === this.zone.name || record.content.endsWith(`.${this.zone.name}`)); i++) record = this.record(record.content);
     if (!record) return null;
     if (/cfargotunnel\.com$/.test(record.content)) {
       const t = this.zone.tunnel;
@@ -421,7 +432,8 @@ export class Edge {
       const port = Number(/:(\d+)\/?$/.exec(line?.service ?? '')?.[1] ?? 80);
       return { tunnel: t, status: status && Number(status), service: line?.service, server: this.servers.find((s) => s.port === port) };
     }
-    return this.servers.find((s) => s.ip === record.content) ?? { missing: record.content };
+    // An address where nobody is, or a name that leads nowhere: two different errors.
+    return this.servers.find((s) => s.ip === record.content || s.hostname === record.content) ?? (record.type === 'CNAME' ? null : { missing: record.content });
   }
 
   health(server) {

@@ -15,6 +15,12 @@ const PAGES = {
   claude: ['Claude', async () => (await import('./claude.js')).claudePage()],
   facts: ['Facts', async () => (await import('./facts.js')).factsPage()],
 };
+// #atlas-r2 is the page called atlas, opened at R2. The same for #errors-522.
+const WITHIN = {
+  atlas: async (at) => (await import('./atlas.js')).atlasPage(at),
+  errors: async (at) => (await import('./errors.js')).errorsPage(at),
+  playground: async (at) => (await import('./playground.js')).playgroundPage(at),
+};
 const MENU = ['lessons', 'atlas', 'errors', 'playground', 'claude'];
 
 function top() {
@@ -45,7 +51,8 @@ let turn = 0;
 async function show() {
   const mine = ++turn;
   const id = location.hash.slice(1) || 'home';
-  const page = lesson(id) ? [lesson(id).title, () => lessonPage(id), 'lessons'] : PAGES[id];
+  const [, room, at] = /^(atlas|errors|playground)-(.+)$/.exec(id) ?? [];
+  const page = lesson(id) ? [lesson(id).title, () => lessonPage(id), 'lessons'] : room ? [PAGES[room][0], () => WITHIN[room](at), room] : PAGES[id];
   let el;
   try {
     el = page ? await page[1]() : lost();
@@ -60,7 +67,7 @@ async function show() {
     if (a.dataset.id === (page?.[2] ?? id)) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   }
-  scrollTo({ top: 0, behavior: 'instant' });
+  if (!at) scrollTo({ top: 0, behavior: 'instant' });
   if (turn > 1) main.focus({ preventScroll: true });
 }
 const lost = () => h('.wrap', h('.idle', h('div', h('p', 'There is nothing at this address.'), h('p', h('a', { href: '#lessons' }, `Here are all ${lessons.length} lessons.`)))));

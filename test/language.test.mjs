@@ -22,6 +22,13 @@ test('missing brackets are found before the browser complains without saying whe
   assert.equal(mistakes('const x = 1;'), null);
 });
 
+test('a loop without braces is counted as well', () => {
+  let turns = 0;
+  const code = prepare('let n = 0;\nfor (const a of [1, 2, 3]) for (const b of [1, 2]) if (a === b) n++; else n += 0;\nreturn n;', () => {});
+  assert.equal(new Function('$turn', code)(() => ++turns > 0), 2);
+  assert.equal(turns, 9);
+});
+
 test('a loop without an end is stopped like on Cloudflare: error 1102', async () => {
   const code = 'export default { fetch() { let n = 0; while (true) n++; } };';
   for (const [plan, ms] of [['free', 10], ['paid', 50]]) {
