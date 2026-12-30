@@ -45,3 +45,8 @@ export const bookings = (who = MEMBERS) => `
 CREATE TABLE bookings (id INTEGER PRIMARY KEY, email TEXT, night TEXT, seats INTEGER);
 INSERT INTO bookings (email, night, seats) VALUES
 ${who.map((m, i) => `  ('${m.email}', '${NIGHTS[i % 4]}', ${1 + (i % 3)})`).join(',\n')};`;
+
+const FIRST = ['anna', 'ben', 'chiara', 'david', 'eva', 'farid', 'gita', 'hugo', 'ida', 'joao', 'karin', 'luis', 'maria', 'noah', 'olga', 'pedro', 'quinn', 'ravi', 'sara', 'tom', 'ursula', 'victor', 'wen', 'xenia', 'yara', 'zeno', 'alma', 'bela', 'cora', 'dilan', 'emil', 'freya', 'goran', 'hala', 'ivan', 'jun', 'kaya', 'lena', 'milo', 'nora'];
+const LAST = ['abel', 'brandt', 'costa', 'diaz', 'eriksen', 'fontaine', 'garcia', 'haddad', 'ivanova', 'jensen', 'kaplan', 'lopez', 'moreau', 'novak', 'okafor', 'petrov', 'quiroga', 'rossi', 'sato', 'tanaka', 'ueda', 'vidal', 'weber', 'xu', 'yilmaz', 'zhou', 'almeida', 'becker', 'cruz', 'dahl'];
+/** Up to 1,200 people who have been here once. */
+export const visitors = (n) => Array.from({ length: n }, (_, i) => ({ name: FIRST[i % 40], email: `${FIRST[i % 40]}.${LAST[(i + Math.floor(i / 40)) % 30]}@mail.example` }));

@@ -141,6 +141,10 @@ export const facts = {
 
   'origin.shared': { v: true, say: 'All customers of Cloudflare share the same addresses. A server that lets only these in does not know whose rules a visitor has passed.', page: 'reference-architecture/architectures/identity-gated-edge', q: 'Allowlisting them does not identify your deployment.' },
 
+  'leaked.free': { v: true, say: 'The check for stolen passwords is part of every plan. On the free plan it is on from the beginning.', page: 'waf/detections', q: 'On Free plans, the leaked credentials detection is enabled by default, and no action is required.' },
+  'leaked.paid': { v: true, say: 'On a paid plan you have to switch the check on yourself.', page: 'waf/detections/leaked-credentials/get-started', file: 'partials/waf/leaked-credentials-detection-enable.mdx', q: 'On paid plans, you can turn on the detection in the Cloudflare dashboard, via API, or using Terraform.' },
+  'leaked.hash': { v: true, say: 'Cloudflare does not keep the passwords that it checks. It compares fingerprints.', page: 'waf/detections/leaked-credentials', q: 'Cloudflare does not store, log, or retain plaintext end-user passwords when performing leaked credential checks.' },
+
   // --------------------------------------------------------------- cache ---
   'cache.ttl.200': { v: 7200, say: 'If the server says nothing, a file that can be cached is kept for 2 hours.', page: 'cache/concepts/default-cache-behavior', file: 'partials/cache/edge-ttl.mdx', q: '| 200, 206, 301 | 120m |' },
   'cache.ttl.302': { v: 1200, say: 'Temporary redirects are kept for 20 minutes.', page: 'cache/concepts/default-cache-behavior', file: 'partials/cache/edge-ttl.mdx', q: '| 302, 303 | 20m |' },

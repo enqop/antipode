@@ -75,7 +75,23 @@ export function notebookView(host, report) {
   const watch = s.clock && h('.fall.watch', { 'aria-label': 'How long each answer takes' }, [{ name: 'nobody at all', ms: s.clock.zero }, ...s.clock.times].map((x) =>
     h('.fallrow', h('span.what', x.name.split('@')[0]), h('.track', h('span.bar', { class: x.member ? 'far' : 'near', style: { width: `${(x.ms / slowest) * 100}%` } })), h('span.howlong', `${Math.round(x.ms)} ms`))));
   const list = h('ol.notes', { tabindex: '0', 'aria-label': `The notebook of ${s.name.toLowerCase()}` }, notes.map(([el]) => el));
-  host.replaceChildren(h('.houses', houses), h('.ledger', h('h4', 'Its notebook'), list), watch ? h('.ledger', h('h4', 'Its stopwatch'), watch) : '');
+  // What it carries. Only drawn if it ever carries something.
+  const bag = s.bag?.length ? h('p.bag') : null;
+  if (bag) {
+    const number = h('b');
+    const word = h('span');
+    bag.append('In its bag: ', number, word);
+    let was = -1;
+    pieces.push((t) => {
+      const n = s.bag.filter((b) => b.at <= t).at(-1)?.people ?? 0;
+      if (n === was) return;
+      was = n;
+      number.textContent = n ? n.toLocaleString('en') : 'nothing';
+      word.textContent = n ? ` ${n === 1 ? 'person' : 'people'}` : '';
+      bag.classList.toggle('full', n > 0);
+    });
+  }
+  host.replaceChildren(h('.houses', houses), bag ?? '', h('.ledger', h('h4', 'Its notebook'), list), watch ? h('.ledger', h('h4', 'Its stopwatch'), watch) : '');
   let shown = 0;
   return {
     draw(t) {

@@ -1,0 +1,10 @@
+{
+  "name": "comet",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "routes": [{ "pattern": "quieto.example", "custom_domain": true }],
+  "d1_databases": [{ "binding": "DB", "database_name": "quieto" }],
+  "send_email": [{ "name": "EMAIL" }],
+  // never, leaked, device or always
+  "vars": { "ASK": "never" }
+}

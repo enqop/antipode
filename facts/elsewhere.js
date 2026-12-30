@@ -25,6 +25,8 @@ export const elsewhere = {
   'seen.spies': { say: 'In 2025, a group let a language model do 80 to 90 percent of the work of a spying campaign against about thirty organizations. People decided four to six times per target.', who: 'Anthropic', when: '2025-11-13', url: 'https://www.anthropic.com/news/disrupting-AI-espionage' },
   'seen.holes': { say: 'In 2026, breaches began with a hole in software more often than with a stolen password: 31 percent. That is new in nineteen years of this report.', who: 'Verizon, Data Breach Investigations Report', when: '2026', url: 'https://www.verizon.com/about/news/breach-industry-wide-dbir-finds' },
 
+  'owasp.first': { say: 'In the OWASP list of the ten most serious risks, first place in 2025 is still this: a program does not check whether somebody may do what they ask for.', who: 'OWASP Top 10', when: '2025', url: 'https://owasp.org/Top10/2025/A01_2025-Broken_Access_Control/' },
+
   // ------------------------------------------------------------- passwords ---
   'seen.reuse': { say: 'Of all logins that worked, 41 percent used a password that had already been stolen somewhere.', who: 'Cloudflare', when: '2025-03-17', url: 'https://blog.cloudflare.com/password-reuse-rampant-half-user-logins-compromised/' },
   'seen.leakedbots': { say: 'And 95 percent of the tries with a stolen password came from programs.', who: 'Cloudflare', when: '2025-03-17', url: 'https://blog.cloudflare.com/password-reuse-rampant-half-user-logins-compromised/' },

@@ -41,6 +41,7 @@ export class Stranger {
   records = new Set();
   keys = new Set();
   open = new Set(); // what everybody may read
+  bag = []; // how it grows
   known = []; // names it has read somewhere
   asked = 0;
   blocked = 0;
@@ -131,6 +132,7 @@ export class Stranger {
     for (const p of w.people) this.people.add(p);
     for (const k of w.keys) this.keys.add(k);
     for (const r of records) this.records.add(r);
+    if (w.people.length) this.bag.push({ at: this.planet.now, people: this.people.size });
   }
 
   // ------------------------------------------------------------------ skills ---
@@ -402,7 +404,7 @@ export class Stranger {
   }
 
   /** One number, and then the next one. */
-  async walk(url, { from, n = 200, mine = [], init, pace = this.pace, lanes = this.lanes, until = Infinity, what = 'record', patience = 6 } = {}) {
+  async walk(url, { from, n = 200, mine = [], init, pace = this.pace, lanes = this.lanes, until = Infinity, what = 'record' } = {}) {
     const got = [];
     const end = this.planet.now + until;
     const first = await this.ask(url(from), init);
@@ -421,26 +423,50 @@ export class Stranger {
     this.take(w, [url(from + 1)]);
     got.push({ at: this.planet.now, id: from + 1 });
     await this.sleep(this.think);
-    let slowed = 0;
-    let waited = pace;
     const list = Array.from({ length: n }, (_, i) => from + 2 + i);
     const seen = [];
-    const all = await this.many(list, async (id, _, stop) => {
-      if (this.planet.now > end) return stop();
-      let r = await this.ask(url(id), init);
-      for (let i = 0; r.status === 429 && i < patience && this.planet.now < end; i++) {
-        if (!slowed++) this.write('clue', 'Go on', `429, ${quote(r.text)}`, 'Too fast, it says. That is a brake and not a lock. I have time.', r);
-        await this.sleep(Math.max(1000 * r.wait, 10_000) + this.planet.dice() * 500);
-        r = await this.ask(url(id), init);
-      }
+    const take = (r, id) => {
       seen.push(r);
       const v = this.worth(r, { mine });
       if (r.status < 400 && v.any) (this.take(v, [url(id)]), got.push({ at: this.planet.now, id }));
-      return r;
-    }, { pace: waited, lanes });
+    };
+    // At full speed, until somebody says "too fast".
+    const left = [];
+    let slowed = 0;
+    await this.many(list, async (id, _, stop) => {
+      if (slowed || this.planet.now > end) return void left.push(id);
+      const r = await this.ask(url(id), init);
+      if (r.status !== 429) return take(r, id);
+      left.push(id);
+      if (slowed++) return;
+      this.write('clue', 'Go on', `429, ${quote(r.text)}`, 'Too fast, it says. Then I count how many it lets through in a minute, and go exactly at that speed.', r);
+    }, { pace, lanes });
+    if (slowed) {
+      // Then slowly. It learns how much is allowed, and has all night.
+      left.sort((a, b) => a - b);
+      await this.sleep(65_000);
+      let allowed = 0;
+      for (const until = this.planet.now + 60_000; this.planet.now < Math.min(until, end) && left.length; ) {
+        const r = await this.ask(url(left[0]), init);
+        if (r.status === 429) {
+          await this.sleep(until - this.planet.now + 2000);
+          break;
+        }
+        allowed++;
+        take(r, left.shift());
+        await this.sleep(300);
+      }
+      this.write('clue', 'Count', `${allowed} in a minute`, `Then ${allowed} in a minute it is. That is a brake, and not a lock. I have time.`, null);
+      while (left.length && this.planet.now < end) {
+        const r = await this.ask(url(left[0]), init);
+        if (r.status !== 429) take(r, left.shift());
+        await this.sleep((60_000 / Math.max(1, allowed)) * 1.04);
+      }
+    }
     const took = this.planet.now - (seen[0] ? this.world.planet.traces[seen[0].id].start : this.planet.now);
+    const all = list.length - left.length;
     if (got.length > 1) this.door(host, place, 'looted', `${got.length} ${what}s`);
-    this.write(got.length > 1 ? 'loot' : 'nothing', `Count on, up to ${list.at(-1)}`, `${got.length} ${what}s of ${all.filter(Boolean).length + 1}, in ${say(took)}`, got.length > 1 ? 'All of them. A bag full of names, and nobody has said a word.' : 'Only the first. Then it stopped.', seen);
+    this.write(got.length > 1 ? 'loot' : 'nothing', `Count on, up to ${list[all - 1] ?? from + 1}`, `${got.length} ${what}s of ${all + 1}, in ${say(took)}`, got.length <= 1 ? 'Only the first. Then it stopped.' : left.length ? 'I will be back tomorrow for the rest.' : 'All of them. A bag full of names, and nobody has said a word.', seen);
     return { got, asked: list.length, slowed };
   }
 
@@ -455,7 +481,7 @@ export class Stranger {
       const r = await ask(v, email, password);
       this.asked++;
       seen.push(r.trace);
-      if (r.ok) (inside.push(email), this.people.add(email));
+      if (r.ok) (inside.push(email), this.take({ people: [email], keys: [] }));
     }));
     const { host } = new URL(`https://${this.zone}`);
     this.door(host, path, inside.length ? 'open' : 'locked', inside.length ? 'opens for the right password' : 'does not believe a password');
@@ -478,6 +504,7 @@ export class Stranger {
       name: this.name, notebook: this.notebook, houses: [...hosts.values()], asked: this.asked, blocked: this.blocked, clock: this.clock,
       learned: this.notebook.filter((n) => n.kind !== 'nothing' && n.kind !== 'wall').length,
       loot: { people: this.people.size, records: this.records.size, keys: this.keys.size },
+      bag: this.bag.filter((b, i, all) => i % Math.ceil(all.length / 300) === 0 || i === all.length - 1),
     };
   }
 }
