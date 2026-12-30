@@ -351,6 +351,7 @@ export class Runtime {
       }
       span.cpu = own.cpu;
       trace.close(span);
+      own.socket = Boolean(response.webSocket);
       this.#afterwards(own, iso);
       return { response, own, version };
     } catch (e) {
@@ -386,6 +387,8 @@ export class Runtime {
         own.trace.close(span);
       }
     }
+    // Whatever was started and not waited for ends here, in the middle of its work.
+    if (!own.socket) own.dead = true;
     this.finish(own);
   }
 

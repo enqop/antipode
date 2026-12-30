@@ -59,7 +59,7 @@ export function journeyView(host, report, { focus } = {}) {
         track.append(bar);
       }
       const where = s.to && s.to !== s.at ? `${nameOf(s.at)} → ${nameOf(s.to)}` : s.at ? `in ${nameOf(s.at)}`.replace('in the mountain', 'on the mountain') : word;
-      return h('.fallrow', h('.what', h('span', group.length > 1 ? `${name} × ${group.length}` : name), h('small', s.failed ? `${where}, ${s.failed}` : s.note ? `${where}, ${s.note}` : where)), track, h('.howlong', time(ms)));
+      return h('.fallrow', h('.what', h('span', `${s.kind === 'worker' ? 'Worker ' : ''}${name}${group.length > 1 ? ` × ${group.length}` : ''}`), h('small', s.failed ? `${where}, ${s.failed}` : s.note ? `${where}, ${s.note}` : where)), track, h('.howlong', time(ms)));
     }));
     note.textContent = v.kind === 'visit'
       ? v.failed ? `It ended without an answer: ${v.failed}.` : `${time(end - v.start)} in all. Answered by ${whoOf(v).word}${v.status !== 200 ? ` with status ${v.status}` : ''}.`

@@ -84,7 +84,7 @@ export class ColoCache {
       // Old but good enough: answer now, get a new one behind the visitor's back.
       const first = !waiting.has(key);
       trace.close(look, { note: first ? 'STALE' : 'UPDATING' });
-      if (first) this.#fetch(key, rules, next, null).catch(() => {});
+      if (first) planet.clock.at(now, () => void this.#fetch(key, rules, next, null).catch(() => {}), null);
       return this.copy(e, first ? 'STALE' : 'UPDATING');
     }
     if (waiting.has(key)) {
@@ -95,7 +95,9 @@ export class ColoCache {
       const got = entries.get(key);
       if (got && planet.now < got.fresh) return this.copy(got, 'HIT');
       // It could not be kept, so waiting was for nothing. Ask alone.
-      return (await next(trace)).response;
+      const { response } = await next(trace);
+      response.headers.set('cf-cache-status', 'BYPASS');
+      return response;
     }
     trace.close(look, { note: e ? 'EXPIRED' : 'MISS' });
     const r = await this.#fetch(key, rules, next, trace);

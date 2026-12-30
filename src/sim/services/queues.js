@@ -60,7 +60,17 @@ export class Queue {
   #look() {
     const { planet, settings } = this;
     if (!this.consumer || !this.waiting.length || this.running >= settings.max_concurrency) return;
-    if (this.waiting.length >= settings.max_batch_size) return void this.#deliver();
+    if (this.waiting.length >= settings.max_batch_size) {
+      // Nobody's work: the sender may be gone before the batch is through.
+      if (!this.leaving) {
+        this.leaving = true;
+        planet.clock.at(planet.now, () => {
+          this.leaving = false;
+          if (this.waiting.length) this.#deliver();
+        }, null);
+      }
+      return;
+    }
     if (this.timer && !this.timer.off) return;
     this.timer = planet.clock.at(this.waiting[0].ready + settings.max_batch_timeout * 1000, () => {
       this.timer = null;

@@ -2,8 +2,8 @@
 @font-face { font-family: Jost; src: url(../assets/fonts/jost-ext.woff2) format('woff2'); font-weight: 100 900; font-display: swap; unicode-range: U+0100-02BA, U+1E00-1E9F, U+20A0-20AB; }
 @font-face { font-family: Atkinson; src: url(../assets/fonts/atkinson.woff2) format('woff2'); font-weight: 200 800; font-display: swap; }
 @font-face { font-family: Atkinson; src: url(../assets/fonts/atkinson-italic.woff2) format('woff2'); font-weight: 200 800; font-style: italic; font-display: swap; }
-@font-face { font-family: B612 Mono; src: url(../assets/fonts/b612-mono.woff2) format('woff2'); font-weight: 400; font-display: swap; }
-@font-face { font-family: B612 Mono; src: url(../assets/fonts/b612-mono-bold.woff2) format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: Atkinson Mono; src: url(../assets/fonts/mono.woff2) format('woff2'); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: Atkinson Mono; src: url(../assets/fonts/mono-italic.woff2) format('woff2'); font-weight: 200 800; font-style: italic; font-display: swap; }
 
 /* The colors of the twenty minutes after sunset. */
 :root {
@@ -35,7 +35,7 @@
 
   --head: Jost, "Century Gothic", Futura, sans-serif;
   --text: Atkinson, "Atkinson Hyperlegible", system-ui, sans-serif;
-  --mono: "B612 Mono", ui-monospace, Menlo, monospace;
+  --mono: "Atkinson Mono", ui-monospace, Menlo, monospace;
   --r: 14px;
   --page: 1180px;
   --gap: clamp(1rem, 3vw, 2rem);
@@ -61,7 +61,7 @@ h2 { font-size: clamp(1.6rem, 3.4vw, 2.2rem); letter-spacing: -.008em; }
 h3 { font-size: 1.3rem; }
 p { margin: 0; text-wrap: pretty; }
 a { color: var(--blue-ink); text-underline-offset: .18em; text-decoration-thickness: .07em; }
-code, pre, kbd { font-family: var(--mono); font-size: .86em; }
+code, pre, kbd { font-family: var(--mono); font-size: .94em; }
 :focus-visible { outline: 3px solid var(--ember-fill); outline-offset: 2px; border-radius: 4px; }
 button, input, select, textarea { font: inherit; color: inherit; }
 .skip { position: absolute; left: -999px; top: 0; background: var(--card); padding: .8rem 1rem; z-index: 20; }
@@ -192,14 +192,14 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .editor, .code { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; margin: 0; min-width: 0; }
 .code figcaption { font: 400 .85rem var(--mono); padding: .55rem 1rem 0; color: var(--soft); }
 .code .scroll { overflow-x: auto; }
-.code pre { margin: 0; padding: .8rem 1rem; font-size: .875rem; line-height: 1.6; }
+.code pre { margin: 0; padding: .8rem 1rem; font-size: .89rem; line-height: 1.6; }
 .code code { font-size: inherit; background: none; padding: 0; }
 .tabs { display: flex; gap: .1rem; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); padding-inline: .4rem; }
 .tabs button { border: 0; background: none; min-height: 44px; padding: .3rem .8rem; cursor: pointer; color: var(--soft); white-space: nowrap; border-bottom: 3px solid transparent; }
 .editor .tabs button { font-family: var(--mono); font-size: .85rem; }
 .tabs button[aria-selected='true'] { color: var(--ink); border-bottom-color: var(--ember-fill); font-weight: 650; }
 .tabs small { font-family: var(--text); color: var(--soft); font-weight: 400; }
-.editor .scroll { display: flex; overflow-x: auto; font: 400 .875rem/1.6 var(--mono); position: relative; }
+.editor .scroll { display: flex; overflow-x: auto; font: 400 .89rem/1.6 var(--mono); position: relative; }
 .gutter { position: sticky; left: 0; z-index: 1; background: var(--card); padding: .6em .5em .6em .7em; text-align: right; color: var(--soft); user-select: none; flex: none; opacity: .95; }
 .gutter span { display: block; opacity: .6; }
 .gutter .bad { background: var(--ember-fill); color: #14060A; opacity: 1; border-radius: 3px; padding-inline: .3em; margin-inline: -.3em; }
@@ -207,7 +207,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .paper { position: relative; flex: 1; min-width: 0; }
 .paper pre, .paper textarea { font: inherit; tab-size: 2; margin: 0; padding: .6em .8em .6em .4em; white-space: pre; border: 0; display: block; }
 .paper pre { pointer-events: none; }
-.paper textarea { position: absolute; inset: 0; resize: none; background: none; color: transparent; caret-color: var(--ink); overflow: hidden; outline-offset: -3px; }
+.paper textarea { position: absolute; inset: 0; resize: none; background: none; color: transparent; caret-color: var(--ink); overflow: hidden; }
+.paper textarea:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
 .paper textarea::selection { background: color-mix(in srgb, var(--blue) 28%, transparent); }
 .trouble { padding: .7rem 1rem; background: var(--ember-wash); font-size: .97rem; }
 .c-com { color: var(--soft); font-style: italic; }

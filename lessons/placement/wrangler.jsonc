@@ -1,0 +1,8 @@
+{
+  "name": "quieto",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "d1_databases": [
+    { "binding": "DB", "database_name": "nights", "database_id": "9f2c51d0-7f0e-4e0b-9d3c-0c1f5a0b7e11" }
+  ]
+}

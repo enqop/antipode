@@ -1,0 +1,8 @@
+{
+  // What this Worker is called, where its code is,
+  // and which version of the platform it was written for.
+  "name": "quieto",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "routes": ["quieto.example/*"]
+}
