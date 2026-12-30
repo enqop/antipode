@@ -1,0 +1,117 @@
+// What happened, written down while it happens. The page draws its maps and
+// timelines from these records after the run is over.
+
+import { MODEL } from './numbers.js';
+import { roundTrip } from './geo.js';
+
+/** One thing that was going on: a visit, a batch from a queue, an alarm. */
+export class Trace {
+  constructor(planet, kind, more) {
+    this.planet = planet;
+    this.id = planet.traces.push(this) - 1;
+    this.kind = kind;
+    this.start = planet.now;
+    this.end = null;
+    this.spans = [];
+    this.logs = [];
+    Object.assign(this, more);
+  }
+
+  /** Begin a stretch of time with a name. */
+  open(kind, name, more) {
+    const span = { kind, name, start: this.planet.now, end: null, ...more };
+    this.spans.push(span);
+    return span;
+  }
+  close(span, more) {
+    span.end = this.planet.now;
+    if (more) Object.assign(span, more);
+    return span;
+  }
+  /** Something that took no time worth drawing. */
+  mark(kind, name, more) {
+    return this.close(this.open(kind, name, more));
+  }
+
+  log(level, text, more) {
+    this.logs.push({ at: this.planet.now, level, text, ...more });
+  }
+
+  toJSON() {
+    const { planet, ...rest } = this;
+    return rest;
+  }
+}
+
+/** Thrown inside a Worker whose processor time is used up. */
+export class OutOfTime extends Error {
+  constructor(ms) {
+    super(`Worker exceeded CPU time limit of ${ms} ms.`);
+    this.code = 1102;
+  }
+}
+
+/** One run of somebody's code: a request being answered, a batch, an alarm. */
+export class Invocation {
+  /** Processor time used so far. */
+  cpu = 0;
+  /** Part of it that simulated time has not caught up with yet. */
+  #owed = 0;
+  calls = 0;
+  after = [];
+  dead = false;
+
+  constructor(planet, { trace, at, worker, limit = Infinity, desk = null, props = {} }) {
+    Object.assign(this, { planet, trace, at, worker, limit, desk, props });
+  }
+
+  /** How many more turns of a loop it may take. */
+  get left() {
+    return Math.max(1, (this.limit - this.cpu) / MODEL.loop);
+  }
+
+  /** The processor worked for this many milliseconds. */
+  use(ms) {
+    this.cpu += ms;
+    this.#owed += ms;
+  }
+
+  /** Let the time pass that the processor has been busy. */
+  async pay() {
+    const { planet } = this;
+    planet.countTurns(this);
+    if (this.dead) return new Promise(() => {});
+    const ms = this.#owed;
+    if (!ms) return;
+    this.#owed = 0;
+    let start = planet.now;
+    if (this.desk) {
+      // A Durable Object has one desk, and one thing at a time is on it.
+      start = Math.max(start, this.desk.free);
+      this.desk.free = start + ms;
+    }
+    this.trace.spans.push({ kind: 'cpu', name: 'your code', start, end: start + ms, at: this.at.id });
+    await planet.sleep(start + ms - planet.now);
+  }
+
+  /**
+   * Go to another place, do something there, and come back with the result.
+   * Everything a Worker asks of the network goes through here.
+   */
+  async trip(kind, name, to, there, more) {
+    await this.pay();
+    const { planet, trace } = this;
+    const span = trace.open(kind, name, { at: this.at.id, to: to.id, ...more });
+    const way = roundTrip(this.at, to) / 2;
+    await planet.sleep(way);
+    try {
+      return await there(span);
+    } catch (e) {
+      span.failed = e.message;
+      throw e;
+    } finally {
+      await planet.sleep(way);
+      trace.close(span);
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "lenticular",
+  "version": "1.0.0",
+  "description": "Learn Cloudflare by running a small observatory on a simulated planet. Real Worker code, real configuration, visible consequences.",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "engines": { "node": ">=20.10" },
+  "bin": { "lenticular": "bin/lenticular.mjs" },
+  "scripts": {
+    "start": "node bin/lenticular.mjs open",
+    "test": "node --test",
+    "facts": "node tools/check-facts.mjs"
+  }
+}

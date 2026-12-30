@@ -1,0 +1,74 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { tokenize, prepare, mistakes } from '../src/sim/code.js';
+import { jsonc, hcl, ConfigError } from '../src/sim/config.js';
+import { compile, covers } from '../src/sim/edge/rules.js';
+import { Request } from '../src/sim/http.js';
+import { scene, go, run } from './help.mjs';
+
+test('reading code loses nothing, whatever is in it', () => {
+  const src = 'const a = /[/"]/g; // it\'s "fine"\nlet t = `x ${`y ${1}`} z`; for (;;) break; a / 2 / 3; return /x/.test(b)';
+  assert.equal(tokenize(src).map((t) => t.text).join(''), src);
+});
+
+test('loops are counted, on the lines where they were', () => {
+  const out = prepare('for (let i = 0; i < 3; i++) {\n}\nwhile (x) y();\nfor (const a of b) { c(); }', () => {});
+  assert.equal(out.split('\n').length, 4);
+  assert.equal(out.match(/\$turn/g).length, 3);
+});
+
+test('missing brackets are found before the browser complains without saying where', () => {
+  assert.equal(mistakes('a({\n b: 1\n')?.line, 1);
+  assert.equal(mistakes('const x = 1;'), null);
+});
+
+test('a loop without an end is stopped like on Cloudflare: error 1102', async () => {
+  const code = 'export default { fetch() { let n = 0; while (true) n++; } };';
+  for (const [plan, ms] of [['free', 10], ['paid', 50]]) {
+    const r = await go(scene(code, { plan, config: { limits: { cpu_ms: 50 } }, people: [{ from: 'lisbon' }] }));
+    assert.equal(r.visits[0].error.code, 1102);
+    assert.ok(Math.abs(r.usage['workers.cpu'] - ms) < 1.5, `${r.usage['workers.cpu']} ms for ${ms}`);
+  }
+});
+
+test('mistakes in a Worker point at the line', async () => {
+  const r = await run(scene('export default {\n  fetch() {\n    return new Response(tonight);\n  },\n};', { people: [{ from: 'lisbon' }] }));
+  assert.deepEqual([r.visits[0].error.code, r.visits[0].error.line], [1101, 3]);
+  const s = await run(scene('export default {\n  fetch() {\n    return new Response("a);\n  },\n};', { people: [{ from: 'lisbon' }] }));
+  assert.equal(s.mistake.line, 3);
+});
+
+test('memory belongs to one city and is lost after a while', async () => {
+  const r = await go(scene('let n = 0; export default { fetch: () => new Response(String(++n)) };', {
+    people: [{ from: 'lisbon', do: async (v) => { await v.get('/'); await v.get('/'); await v.sleep(300_000); await v.get('/'); } }, { from: 'tokyo', at: 5000 }],
+  }));
+  assert.deepEqual(r.visits.map((v) => [v.from, v.body]), [['lisbon', '1'], ['lisbon', '2'], ['tokyo', '1'], ['lisbon', '1']]);
+});
+
+test('the same run gives the same result', async () => {
+  const s = () => scene('export default { fetch: () => new Response(crypto.randomUUID() + Math.random()) };', { seed: 4, people: [{ from: 'lisbon' }, { from: 'tokyo' }] });
+  const [a, b] = [await go(s()), await go(s())];
+  assert.deepEqual(a.visits, b.visits);
+});
+
+test('JSON with comments, and its mistakes', () => {
+  assert.deepEqual(jsonc('{ // yes\n "a": [1, -2.5, true,], /* no */ "b": { "c": "//" }, }'), { a: [1, -2.5, true], b: { c: '//' } });
+  assert.throws(() => jsonc('{\n "a": 1\n "b": 2 }'), (e) => e instanceof ConfigError && e.line === 3);
+});
+
+test('Terraform', () => {
+  const [b] = hcl('resource "x" "y" {\n # hi\n a = [1, "two", { b = true }]\n c = var.zone_id\n}');
+  assert.deepEqual([b.labels, b.a, b.c], [['x', 'y'], [1, 'two', { b: true }], { ref: 'var.zone_id' }]);
+});
+
+test('rules', () => {
+  const r = (path, headers = {}, ip = '203.0.113.9') => ({ url: new URL(`https://q.example${path}`), request: new Request(`https://q.example${path}`, { headers }), ip, country: 'CL' });
+  const is = (e, x) => compile(e)(x);
+  assert.ok(is('http.request.uri.path contains "/a" and not ip.src in {198.51.100.0/24}', r('/a')));
+  assert.ok(is('any(http.request.headers["x-key"][*] eq "k")', r('/', { 'x-key': 'k' })));
+  assert.ok(is('http.request.uri.path wildcard "/API/*"', r('/api/x')));
+  assert.ok(!is('http.request.uri.path strict wildcard "/API/*"', r('/api/x')));
+  assert.ok(is('ip.src.country in {"CL" "PE"} or false', r('/')));
+  assert.throws(() => compile('http.request.uri.path matches "^/a"', { regex: false }), /Business/);
+  assert.ok(covers('2001:db8::/32', '2001:db8:7::1'));
+});

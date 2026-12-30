@@ -1,0 +1,91 @@
+// Every number about Cloudflare in this project, with the page it comes from and
+// the words on that page that say it.
+//
+//   node tools/check-facts.mjs     asks Cloudflare's documentation if it is still true
+//
+// The simulator uses these values to run and to calculate bills, and the lessons
+// show them. When Cloudflare changes one, change it here and everything follows.
+//
+//   v     the value, as the simulator uses it
+//   say   the fact in plain words
+//   page  where it is on developers.cloudflare.com
+//   file  where it is in github.com/cloudflare/cloudflare-docs, if that is another place
+//   q     the words that say it
+
+export const CHECKED = '2026-12-30';
+
+export const facts = {
+  // ------------------------------------------------------------- Workers ---
+  'workers.free.requests': { v: 100_000, say: 'The free plan includes 100,000 requests to your Workers a day.', page: 'workers/platform/limits', q: '| 100,000/day | No limit |' },
+  'workers.free.cpu': { v: 10, say: 'On the free plan a Worker may use the processor for 10 milliseconds per request.', page: 'workers/platform/limits', q: '| CPU time per HTTP request | 10 ms | 5 min (default: 30 seconds) |' },
+  'workers.paid.cpu': { v: 30_000, say: 'On the paid plan the limit is 30 seconds of processor time, and you can raise it to 5 minutes.', page: 'workers/platform/limits', q: '| CPU time per HTTP request | 10 ms | 5 min (default: 30 seconds) |' },
+  'workers.average.cpu': { v: 2.2, say: 'The average Worker uses the processor for 2.2 milliseconds per request.', page: 'workers/platform/limits', q: 'The average Worker uses approximately 2.2 ms per request.' },
+  'workers.memory': { v: 128, say: 'A Worker has 128 MB of memory, shared by all the requests it is handling at the same time.', page: 'workers/platform/limits', q: 'Each [isolate](/workers/reference/how-workers-works/#isolates) can consume up to 128 MB of memory' },
+  'workers.free.subrequests': { v: 50, say: 'On the free plan a Worker can call other services 50 times per request.', page: 'workers/platform/limits', q: '| Subrequests per invocation | 50 | 10,000 (up to 10M) |' },
+  'workers.paid.subrequests': { v: 10_000, say: 'On the paid plan a Worker can call other services 10,000 times per request, or more if you raise the limit.', page: 'workers/platform/limits', q: '| Subrequests per invocation | 50 | 10,000 (up to 10M) |' },
+  'workers.connections': { v: 6, say: 'A Worker can wait for the beginning of six answers at once. A seventh call waits its turn.', page: 'workers/platform/limits', q: 'Each Worker invocation can have up to six connections simultaneously waiting for response headers.' },
+  'workers.waituntil': { v: 30_000, say: 'Work passed to waitUntil() may go on for up to 30 seconds after the answer was sent.', page: 'workers/platform/limits', q: '`waitUntil()` can extend execution for up to 30 seconds after the response is sent or the client disconnects.' },
+  'workers.price.base': { v: 5, say: 'The paid plan costs at least $5 a month.', page: 'workers/platform/pricing', q: 'for a minimum charge of $5 USD per month for an account' },
+  'workers.price.requests': { v: 0.3, included: 10e6, say: 'The paid plan includes 10 million requests a month. Each further million costs $0.30.', page: 'workers/platform/pricing', q: '10 million included per month <br /> +$0.30 per additional million' },
+  'workers.price.cpu': { v: 0.02, included: 30e6, say: 'It includes 30 million milliseconds of processor time. Each further million costs $0.02. Waiting is free.', page: 'workers/platform/pricing', q: '30 million CPU milliseconds included per month<br /> +$0.02 per additional million CPU milliseconds' },
+  'workers.assets.free': { v: 0, say: 'Requests for static files are free and unlimited.', page: 'workers/platform/pricing', q: 'Requests to static assets are free and unlimited.' },
+
+  // ------------------------------------------------------------------ KV ---
+  'kv.ttl': { v: 60, say: 'A data center keeps what it read from KV for 60 seconds, unless you say otherwise.', page: 'kv/api/read-key-value-pairs', q: '(default: 60, minimum: 30)' },
+  'kv.ttl.min': { v: 30, say: 'The shortest time you can ask for is 30 seconds.', page: 'kv/platform/limits', q: '| 30 seconds | 30 seconds |' },
+  'kv.delay': { v: 60, say: 'A change can take 60 seconds or more to be seen in other places.', page: 'kv/concepts/how-kv-works', q: 'Changes may take up to 60 seconds or more to be visible in other global network locations as their cached versions of the data time out.' },
+  'kv.missing': { v: true, say: 'KV also remembers that a key was not there, so a new key can take just as long to appear.', page: 'kv/concepts/how-kv-works', q: 'Negative lookups indicating that the key does not exist are also cached' },
+  'kv.writes': { v: 1, say: 'You can write to the same key once a second.', page: 'kv/platform/limits', q: '| Writes to same key | 1 per second | 1 per second |' },
+  'kv.value': { v: 25 * 1024 * 1024, say: 'A value can be up to 25 MiB.', page: 'kv/platform/limits', q: '| Value size | 25 MiB | 25 MiB |' },
+  'kv.calls': { v: 1000, say: 'One request can use KV 1,000 times.', page: 'kv/platform/limits', q: '| Operations/Worker invocation [^1] | 1000 | 1000 |' },
+  'kv.price.reads': { v: 0.5, included: 10e6, say: 'Reads: 10 million a month included, then $0.50 per million.', page: 'kv/platform/pricing', file: 'partials/workers/kv_pricing.mdx', q: '| Keys read | 100,000 / day | 10 million/month, + $0.50/million |' },
+  'kv.price.writes': { v: 5, included: 1e6, say: 'Writes: 1 million a month included, then $5 per million. That is ten times the price of a read.', page: 'kv/platform/pricing', file: 'partials/workers/kv_pricing.mdx', q: '| Keys written | 1,000 / day | 1 million/month, + $5.00/million |' },
+  'kv.price.storage': { v: 0.5, included: 1, say: 'Storage: 1 GB included, then $0.50 per GB a month.', page: 'kv/platform/pricing', file: 'partials/workers/kv_pricing.mdx', q: '| Stored data | 1 GB | 1 GB, + $0.50/ GB-month |' },
+
+  // ------------------------------------------------------------------ R2 ---
+  'r2.price.storage': { v: 0.0185, included: 10, say: 'Storage costs $0.0185 per GB a month for accounts that start in 2027. The first 10 GB are free.', page: 'r2/pricing', q: '| Storage | $0.0185 / GB-month | $0.01 / GB-month |' },
+  'r2.price.a': { v: 4.5, included: 1e6, say: 'Writing and listing (class A): 1 million a month free, then $4.50 per million.', page: 'r2/pricing', q: '| Class A Operations | $4.50 / million requests | $9.00 / million requests |' },
+  'r2.price.b': { v: 0.36, included: 10e6, say: 'Reading (class B): 10 million a month free, then $0.36 per million.', page: 'r2/pricing', q: '| Class B Operations | $0.36 / million requests | $0.90 / million requests |' },
+  'r2.price.egress': { v: 0, say: 'Sending files out to the Internet is free.', page: 'r2/pricing', q: '| Egress (data transfer to Internet) | Free [^1] | Free [^1] |' },
+
+  // ------------------------------------------------------------------ D1 ---
+  'd1.price.read': { v: 0.001, included: 25e9, say: 'Rows read: 25 billion a month included, then $0.001 per million.', page: 'd1/platform/pricing', file: 'partials/workers/d1-pricing.mdx', q: 'First 25 billion / month included + $0.001 / million rows' },
+  'd1.price.written': { v: 1, included: 50e6, say: 'Rows written: 50 million a month included, then $1.00 per million.', page: 'd1/platform/pricing', file: 'partials/workers/d1-pricing.mdx', q: 'First 50 million / month included + $1.00 / million rows' },
+  'd1.price.storage': { v: 0.75, included: 5, say: 'Storage: 5 GB included, then $0.75 per GB a month.', page: 'd1/platform/pricing', file: 'partials/workers/d1-pricing.mdx', q: 'First 5 GB included + $0.75 / GB-mo' },
+  'd1.scan': { v: true, say: 'You pay for the rows a query looks at, not for the rows it returns.', page: 'd1/platform/pricing', file: 'partials/workers/d1-pricing.mdx', q: 'Rows read measure how many rows a query reads (scans), regardless of the size of each row.' },
+  'd1.index.write': { v: 1, say: 'Every index on a table adds one row written to every write that touches it.', page: 'd1/platform/pricing', file: 'partials/workers/d1-pricing.mdx', q: 'Indexes will add an additional written row when writes include the indexed column' },
+
+  // ----------------------------------------------------- Durable Objects ---
+  'do.rate': { v: 1000, say: 'One object can handle about 1,000 requests a second. That is a soft limit, not a promise.', page: 'durable-objects/best-practices/rules-of-durable-objects', q: '[soft limit of 1,000 requests per second per object](/durable-objects/platform/limits/). This is not guaranteed throughput' },
+  'do.storage': { v: 10, say: 'One object can keep up to 10 GB.', page: 'durable-objects/platform/limits', q: '| Storage per Durable Object | 10 GB [^3] |' },
+  'do.sleep': { v: 10_000, say: 'After 10 quiet seconds an object can go to sleep, even with visitors still connected. Sleeping is free.', page: 'durable-objects/concepts/durable-object-lifecycle', q: 'After 10 seconds of no incoming request or event, and all the above conditions satisfied, the Durable Object will transition into the **hibernated** state.' },
+  'do.price.requests': { v: 0.15, included: 1e6, say: 'Requests: 1 million a month included, then $0.15 per million.', page: 'durable-objects/platform/pricing', file: 'partials/durable-objects/durable-objects-pricing.mdx', q: '1 million / month, + $0.15/million' },
+  'do.price.duration': { v: 12.5, included: 400_000, say: 'Time awake: 400,000 GB-seconds a month included, then $12.50 per million.', page: 'durable-objects/platform/pricing', file: 'partials/durable-objects/durable-objects-pricing.mdx', q: '400,000 GB-s / month, + $12.50/million GB-s' },
+
+  // ------------------------------------------------ Queues and Workflows ---
+  'queues.once': { v: true, say: 'A message is delivered at least once. Now and then that means twice.', page: 'queues/reference/delivery-guarantees', q: 'messages are guaranteed to be delivered at least once, and in rare occasions, may be delivered more than once' },
+  'queues.price': { v: 0.4, included: 1e6, say: 'The first million operations a month are included, then $0.40 per million. Most messages take three: write, read, delete.', page: 'queues/platform/pricing', file: 'partials/workers/queues_pricing.mdx', q: '1,000,000 operations/month included + $0.40/million operations' },
+
+  // ------------------------------------------------------------------ AI ---
+  'ai.price': { v: 0.011, free: 10_000, say: 'Workers AI costs $0.011 per 1,000 neurons. The first 10,000 a day are free.', page: 'workers-ai/platform/pricing', q: 'is priced at **$0.011 per 1,000 Neurons**' },
+  'vectorize.price.queried': { v: 0.01, included: 50e6, say: 'Vectorize: 50 million queried dimensions a month included, then $0.01 per million.', page: 'vectorize/platform/pricing', file: 'partials/vectorize/vectorize-pricing.mdx', q: 'First 50 million queried vector dimensions / month included + $0.01 per million' },
+  'vectorize.price.stored': { v: 0.0005, included: 10e6, say: 'Vectorize: 10 million stored dimensions included, then $0.05 per 100 million.', page: 'vectorize/platform/pricing', file: 'partials/vectorize/vectorize-pricing.mdx', q: 'First 10 million stored vector dimensions + $0.05 per 100 million' },
+
+  // --------------------------------------------------------------- cache ---
+  'cache.ttl.200': { v: 7200, say: 'If the server says nothing, a file that can be cached is kept for 2 hours.', page: 'cache/concepts/default-cache-behavior', file: 'partials/cache/edge-ttl.mdx', q: '| 200, 206, 301 | 120m |' },
+  'cache.ttl.302': { v: 1200, say: 'Temporary redirects are kept for 20 minutes.', page: 'cache/concepts/default-cache-behavior', file: 'partials/cache/edge-ttl.mdx', q: '| 302, 303 | 20m |' },
+  'cache.ttl.404': { v: 180, say: '"Not found" is remembered too, for 3 minutes.', page: 'cache/concepts/default-cache-behavior', file: 'partials/cache/edge-ttl.mdx', q: '| 404, 410 | 3m |' },
+
+  // -------------------------------------------------------------- errors ---
+  'error.522': { v: 19_000, say: 'Cloudflare gives up connecting to your server after 19 seconds: error 522.', page: 'support/troubleshooting/http-status-codes/cloudflare-5xx-errors/error-522', q: 'Cloudflare does not receive a SYN+ACK within 19 seconds after sending a SYN' },
+  'error.524': { v: 125_000, say: 'Cloudflare waits 125 seconds for your server to answer: error 524.', page: 'support/troubleshooting/http-status-codes/cloudflare-5xx-errors/error-524', q: 'the origin did not provide an HTTP response before the default 125 seconds' },
+};
+
+/** A fact by its name. Asking for one that does not exist is a mistake in our code. */
+export function fact(id) {
+  const f = facts[id];
+  if (!f) throw new Error(`There is no fact called "${id}" in facts/facts.js.`);
+  return f;
+}
+
+export const link = (f) => `https://developers.cloudflare.com/${f.page}/`;

@@ -1,0 +1,565 @@
+// What happens to a request inside one of Cloudflare's data centers.
+//
+// It passes a row of gates. Each one can let it through, change it, or answer it
+// on the spot. What is left is answered by a Worker, by the cache, or by the
+// server that the site had all along. The order of the gates is Cloudflare's:
+// developers.cloudflare.com/ruleset-engine/reference/phases-list
+
+import { MODEL } from '../numbers.js';
+import { nearest, roundTrip, km, place as placeOf } from '../geo.js';
+import { Request, Response, arrived } from '../http.js';
+import { page } from '../runtime.js';
+import { ColoCache, decide, isStatic } from './cache.js';
+import { compile } from './rules.js';
+
+const PHASES = [
+  ['http_request_dynamic_redirect', 'Redirect rules'],
+  ['http_request_firewall_custom', 'Custom rules'],
+  ['http_ratelimit', 'Rate limiting'],
+  ['http_request_firewall_managed', 'Managed rules'],
+];
+/** What Cloudflare's own rules recognize in this simulation: three old tricks. */
+const ATTACKS = [
+  [/('|%27)\s*(or|union|;)\s|union(\s|\+|%20)+select/i, 'SQL injection'],
+  [/<script|%3cscript|onerror=/i, 'cross-site scripting'],
+  [/\.\.\/|%2e%2e%2f|\/etc\/passwd|\/\.env$|\/wp-login\.php/i, 'looking for files that should not be public'],
+];
+
+export class Edge {
+  colos = new Map();
+  counters = new Map();
+  warm = new Map();
+  blocked = [];
+
+  constructor(planet, runtime, servers, zone) {
+    Object.assign(this, { planet, runtime, servers, zone });
+    this.plan = zone.plan ?? 'free';
+    this.rules = {};
+    for (const { phase, rules } of zone.rulesets ?? []) {
+      (this.rules[phase] ??= []).push(...rules.filter((r) => r.enabled !== false).map((r, i) => ({ ...r, n: i + 1, test: compile(r.expression, { regex: ['business', 'enterprise'].includes(this.plan) }) })));
+    }
+    this.upper = zone.tiered && servers[0] ? nearest(servers[0].at, planet.colos) : null;
+    runtime.internet = (request, cf) => this.internet(request, cf);
+    runtime.purge = (o) => this.purge(o);
+    runtime.caches = this.#cachesApi();
+  }
+
+  cacheAt(at, kind = 'cache') {
+    const key = `${kind}/${at.id}`;
+    if (!this.colos.has(key)) this.colos.set(key, new ColoCache(this.planet, at, kind));
+    return this.colos.get(key);
+  }
+
+  /** The record that says where a name leads. */
+  record(host) {
+    const { records = [], name } = this.zone;
+    const full = (r) => (r.name === '@' || r.name === name ? name : r.name.endsWith(name) ? r.name : `${r.name}.${name}`);
+    return records.find((r) => full(r) === host && ['A', 'AAAA', 'CNAME'].includes(r.type)) ?? records.find((r) => r.name.startsWith('*') && host.endsWith(full(r).slice(1)));
+  }
+
+  // ----------------------------------------------------------------- gates ---
+
+  async handle(request, visitor, at, trace) {
+    const { planet, zone } = this;
+    const url = new URL(request.url);
+    await planet.sleep(MODEL.edgeWork);
+    const facts = { request, url, ip: visitor.ip, country: visitor.city.country, bot: visitor.bot, colo: at.id, lists: zone.lists };
+    const gates = (trace.gates ??= []);
+    const stop = (response, by) => {
+      trace.by ??= by ?? 'edge';
+      return this.#finish(response, at, trace);
+    };
+    const refuse = (status, code, why) => {
+      this.blocked.push({ at: planet.now, why, path: url.pathname, ip: visitor.ip });
+      return stop(new Response(`error code: ${code}`, { status, headers: { 'content-type': 'text/plain; charset=UTF-8' } }));
+    };
+
+    if (zone.always_use_https && url.protocol === 'http:') {
+      gates.push({ gate: 'Always Use HTTPS', decision: 'redirect' });
+      return stop(Response.redirect(url.href.replace('http:', 'https:'), 301));
+    }
+
+    const skipped = new Set();
+    for (const [phase, title] of PHASES) {
+      if (skipped.has(phase)) {
+        gates.push({ gate: title, decision: 'skipped' });
+        continue;
+      }
+      if (phase === 'http_request_firewall_managed') {
+        const hit = zone.managed_rules !== false && ATTACKS.find(([re]) => re.test(url.pathname + url.search) || re.test(request.payload?.text ?? ''));
+        if (hit) {
+          gates.push({ gate: title, decision: 'block', rule: hit[1] });
+          return refuse(403, 1020, hit[1]);
+        }
+        gates.push({ gate: title, decision: 'pass' });
+        continue;
+      }
+      let passed = this.rules[phase]?.length ? 'pass' : 'none';
+      for (const rule of this.rules[phase] ?? []) {
+        if (!rule.test(facts)) continue;
+        const name = rule.description ?? `rule ${rule.n}`;
+        if (phase === 'http_request_dynamic_redirect') {
+          const to = rule.action_parameters?.from_value ?? {};
+          gates.push({ gate: title, decision: 'redirect', rule: name });
+          return stop(Response.redirect(new URL(to.target_url?.value ?? '/', url).href, to.status_code ?? 301));
+        }
+        if (phase === 'http_ratelimit') {
+          const verdict = this.#count(rule, facts, at);
+          if (!verdict.over) {
+            gates.push({ gate: title, decision: 'pass', rule: `${name}: ${verdict.n} of ${rule.ratelimit.requests_per_period}` });
+            passed = null;
+            continue;
+          }
+        }
+        if (rule.action === 'log') {
+          gates.push({ gate: title, decision: 'log', rule: name });
+          passed = null;
+          continue;
+        }
+        if (rule.action === 'skip') {
+          gates.push({ gate: title, decision: 'skip', rule: name });
+          const p = rule.action_parameters ?? {};
+          for (const x of p.phases ?? []) skipped.add(x);
+          passed = null;
+          if (p.ruleset === 'current') break;
+          continue;
+        }
+        if (/challenge/.test(rule.action)) {
+          if (visitor.cleared?.has(url.hostname)) continue;
+          gates.push({ gate: title, decision: 'challenge', rule: name });
+          const r = await stop(new Response('Just a moment...', { status: 403, headers: { 'cf-mitigated': 'challenge', 'content-type': 'text/html' } }));
+          r.challenge = true;
+          return r;
+        }
+        gates.push({ gate: title, decision: 'block', rule: name });
+        return phase === 'http_ratelimit' ? refuse(429, 1015, name) : refuse(403, 1020, name);
+      }
+      if (passed) gates.push({ gate: title, decision: passed });
+    }
+
+    if (zone.bot_fight_mode && visitor.bot && !visitor.bot.verified && visitor.bot.score < 30) {
+      gates.push({ gate: 'Bot Fight Mode', decision: 'challenge' });
+      const r = await stop(new Response('Just a moment...', { status: 403, headers: { 'cf-mitigated': 'challenge' } }));
+      r.challenge = true;
+      return r;
+    }
+
+    const door = this.#door(request, url, visitor);
+    if (door) {
+      gates.push({ gate: 'Access', decision: door.ok ? 'pass' : 'block', rule: door.why });
+      if (!door.ok) {
+        if (visitor.identity === undefined && !visitor.bot) {
+          return stop(new Response(null, { status: 302, headers: { location: `https://quieto.cloudflareaccess.com/cdn-cgi/access/login/${url.hostname}` } }));
+        }
+        return refuse(403, 1000, 'Access');
+      }
+      request.headers.set('cf-access-authenticated-user-email', door.email ?? '');
+    }
+
+    return this.#finish(await this.#answer(request, url, visitor, at, trace, facts), at, trace);
+  }
+
+  /** Same for everything that leaves: who sent it and from where. */
+  #finish(response, at, trace) {
+    const r = response;
+    try {
+      r.headers.set('server', 'cloudflare');
+      r.headers.set('cf-ray', `${(trace.id + 0x8f3a21).toString(16).padStart(8, '0')}-${at.id}`);
+    } catch {
+      // Headers of a passed-on response are fixed. Give it new ones.
+      const copy = new Response(null, { status: r.status, statusText: r.statusText, headers: r.headers, webSocket: r.webSocket });
+      copy.payload = r.payload;
+      copy.streamed = r.streamed;
+      return this.#finish(copy, at, trace);
+    }
+    return r;
+  }
+
+  /** Requests per period, counted in each data center by itself. */
+  #count(rule, facts, at) {
+    const { requests_per_period: max, period, mitigation_timeout: timeout = period, characteristics = ['ip.src'] } = rule.ratelimit;
+    const who = characteristics.map((c) => (c === 'cf.colo.id' ? '' : c === 'ip.src' ? facts.ip : compileValue(c, facts))).join('/');
+    const key = `${rule.n}/${at.id}/${who}`;
+    const c = this.counters.get(key) ?? { hits: [], until: 0 };
+    this.counters.set(key, c);
+    const now = this.planet.now;
+    if (now < c.until) return { over: true, n: c.hits.length };
+    c.hits = c.hits.filter((t) => t > now - period * 1000);
+    c.hits.push(now);
+    if (c.hits.length > max) {
+      c.until = now + timeout * 1000;
+      return { over: true, n: c.hits.length };
+    }
+    return { over: false, n: c.hits.length };
+  }
+
+  /** Zero Trust: is there an application on this address, and does its policy know you? */
+  #door(request, url, visitor) {
+    const app = (this.zone.access ?? []).find((a) => {
+      const [host, ...rest] = a.domain.split('/');
+      return host === url.hostname && url.pathname.startsWith(`/${rest.join('/')}`.replace(/\*$/, ''));
+    });
+    if (!app) return null;
+    const who = visitor.identity;
+    const token = request.headers.get('cf-access-client-id');
+    const is = (rule) =>
+      rule.everyone ? Boolean(who) :
+      rule.email ? who?.email === rule.email.email || [rule.email].flat().includes(who?.email) :
+      rule.email_domain ? who?.email?.endsWith(`@${rule.email_domain.domain ?? rule.email_domain}`) :
+      rule.group ? who?.groups?.includes(rule.group.id ?? rule.group) :
+      rule.ip ? visitor.ip === (rule.ip.ip ?? rule.ip) :
+      rule.geo ? visitor.city.country === (rule.geo.country_code ?? rule.geo) :
+      rule.auth_method ? who?.methods?.includes(rule.auth_method.auth_method ?? rule.auth_method) :
+      rule.service_token ? token === (rule.service_token.token_id ?? rule.service_token) :
+      rule.any_valid_service_token ? Boolean(token) : false;
+    for (const p of app.policies ?? []) {
+      const fits = (p.include ?? []).some(is) && (p.require ?? []).every(is) && !(p.exclude ?? []).some(is);
+      if (!fits) continue;
+      if (p.decision === 'deny') return { ok: false, why: p.name };
+      if (p.decision === 'non_identity' && !token) continue;
+      return { ok: true, why: p.name, email: who?.email };
+    }
+    return { ok: false, why: 'no policy lets you in' };
+  }
+
+  // --------------------------------------------------------------- answering ---
+
+  async #answer(request, url, visitor, at, trace, facts) {
+    const { planet, runtime, zone } = this;
+    const route = (zone.routes ?? []).find((r) => matches(r.pattern, url));
+    const bucket = zone.buckets?.[url.hostname];
+
+    if (route && runtime.workers.has(route.worker)) {
+      const worker = runtime.workers.get(route.worker);
+      const version = runtime.choose(worker);
+      const incoming = new Request(request);
+      for (const [k, v] of [['cf-connecting-ip', visitor.ip], ['cf-ipcountry', visitor.city.country], ['x-forwarded-proto', url.protocol.slice(0, -1)]]) incoming.headers.set(k, v);
+      incoming.cf = {
+        colo: at.id, country: visitor.city.country, city: visitor.city.name, latitude: String(visitor.city.lat), longitude: String(visitor.city.lon),
+        timezone: visitor.city.timezone ?? zoneOf(visitor.city), asn: 64496, httpProtocol: 'HTTP/3', tlsVersion: 'TLSv1.3',
+        clientTcpRtt: Math.round(roundTrip(visitor.city, at) + 6),
+      };
+      // Files that belong to the Worker answer first, unless it wants to see everything.
+      if (version.assets) {
+        const first = version.config.assets?.run_worker_first;
+        const mine = first === true || (Array.isArray(first) && first.some((p) => matches(url.hostname + p, url)));
+        if (!mine || !version.config.main) {
+          const hit = version.assets.find(url.pathname);
+          if (hit && (request.method === 'GET' || request.method === 'HEAD') || !version.config.main) {
+            trace.by = 'assets';
+            return version.assets.respond(request, trace, at);
+          }
+        }
+      }
+      const call = async (t) => {
+        const place = runtime.site(version, at);
+        let out;
+        if (place !== at) {
+          const move = t.open('hop', `to ${place.name}, next to the data`, { at: at.id, to: place.id });
+          await planet.sleep(roundTrip(at, place) / 2);
+          t.close(move);
+          out = await runtime.fetch(worker, incoming, { at: place, trace: t });
+          const back = t.open('hop', 'back', { at: place.id, to: at.id });
+          await planet.sleep(roundTrip(at, place) / 2);
+          t.close(back);
+        } else out = await runtime.fetch(worker, incoming, { at, trace: t });
+        trace.version = out.version.n;
+        if (out.failed && out.own.passThrough) return { response: (await this.#site(request, url, at, t, facts)).response };
+        return out;
+      };
+      trace.by = 'worker';
+      if (version.config.cache?.enabled && request.method === 'GET') {
+        planet.meter('workers.requests', 0);
+        const store = this.cacheAt(at, 'cache in front of the Worker');
+        const r = await store.get(url.href, trace, { eligible: true }, (t) => call(t ?? trace));
+        const status = r.headers.get('cf-cache-status');
+        if (status === 'HIT') planet.meter('workers.requests');
+        trace.cache = status;
+        if (status !== 'MISS' && status !== 'EXPIRED' && status !== 'BYPASS') trace.by = 'cache';
+        return r;
+      }
+      return (await call(trace)).response;
+    }
+
+    if (bucket) {
+      const store = runtime.r2Of(bucket);
+      const next = async (t) => {
+        const span = t?.open('r2', `R2 ${bucket}`, { at: at.id, to: store.home.id });
+        await planet.sleep(roundTrip(at, store.home) / 2);
+        const response = await store.serve(url.pathname.slice(1));
+        await planet.sleep(roundTrip(at, store.home) / 2);
+        t?.close(span);
+        return { response };
+      };
+      trace.by = 'bucket';
+      return this.#throughCache(request, url, at, trace, facts, next);
+    }
+
+    trace.by = 'origin';
+    return (await this.#site(request, url, at, trace, facts)).response;
+  }
+
+  /** The site as it was before any Worker: cache first, then the server. */
+  async #site(request, url, at, trace, facts, cf) {
+    const r = await this.#throughCache(request, url, at, trace, facts, (t) => this.toServer(request, url, at, t ?? trace), cf);
+    return { response: r };
+  }
+
+  /** What the cache rules say about this request. */
+  #cacheRules(facts, cf) {
+    const out = {};
+    for (const rule of this.rules.http_request_cache_settings ?? []) {
+      if (!facts || !rule.test(facts)) continue;
+      const p = rule.action_parameters ?? {};
+      if (p.cache != null) out.eligible = p.cache;
+      if (p.edge_ttl?.mode === 'override_origin') out.edgeTtl = p.edge_ttl.default;
+      for (const s of p.edge_ttl?.status_code_ttl ?? []) (out.statusTtl ??= {})[s.status_code] = s.value;
+      if (p.cache_key?.custom_key?.query_string?.exclude) out.ignoreQuery = p.cache_key.custom_key.query_string.exclude;
+    }
+    if (cf?.cacheEverything) out.eligible = true;
+    if (cf?.cacheTtl != null) Object.assign(out, { eligible: true, edgeTtl: cf.cacheTtl });
+    return out;
+  }
+
+  async #throughCache(request, url, at, trace, facts, next, cf) {
+    const rules = this.#cacheRules(facts, cf);
+    if (request.method !== 'GET' && request.method !== 'HEAD') return (await next(trace)).response;
+    if (!(rules.eligible ?? isStatic(url.pathname))) {
+      const { response } = await next(trace);
+      response.headers.set('cf-cache-status', 'DYNAMIC');
+      trace.cache = 'DYNAMIC';
+      return response;
+    }
+    const key = keyOf(url, rules);
+    let up = next;
+    const far = this.upper && this.upper !== at ? this.upper : null;
+    if (far) {
+      // Tiered cache: ask the data center next to the server before asking the server.
+      up = async (t) => {
+        const own = t ?? trace;
+        const hop = own.open('hop', `ask ${far.name} first`, { at: at.id, to: far.id });
+        await this.planet.sleep(roundTrip(at, far) / 2);
+        own.close(hop);
+        const r = await this.cacheAt(far).get(key, own, rules, (x) => this.toServer(request, url, far, x ?? own));
+        const back = own.open('hop', 'back', { at: far.id, to: at.id });
+        await this.planet.sleep(roundTrip(at, far) / 2);
+        own.close(back);
+        return { response: r };
+      };
+    }
+    const r = await this.cacheAt(at).get(key, trace, rules, up);
+    trace.cache = r.headers.get('cf-cache-status');
+    if (['HIT', 'STALE', 'UPDATING'].includes(trace.cache)) trace.by = 'cache';
+    return r;
+  }
+
+  // ----------------------------------------------------------- to the server ---
+
+  /** Which server does this name lead to, and is it answering? */
+  #pick(url, at) {
+    const { balancer } = this.zone;
+    if (balancer && balancer.hostname === url.hostname) {
+      const alive = (s) => s && this.health(s);
+      const list = balancer.servers.map((ip) => this.servers.find((s) => s.ip === ip));
+      if (balancer.steering === 'geo') {
+        const ok = list.filter(alive);
+        return ok.sort((a, b) => km(at, a.at) - km(at, b.at))[0] ?? list[0];
+      }
+      return list.find(alive) ?? list[0];
+    }
+    const record = this.record(url.hostname);
+    if (!record) return null;
+    if (/cfargotunnel\.com$/.test(record.content)) {
+      const t = this.zone.tunnel;
+      return t && { tunnel: t, server: this.servers.find((s) => s.name === t.server) ?? this.servers[0] };
+    }
+    return this.servers.find((s) => s.ip === record.content) ?? { missing: record.content };
+  }
+
+  health(server) {
+    return this.zone.balancer?.monitor ? (server.healthy ?? true) : true;
+  }
+
+  async toServer(request, url, at, trace) {
+    const { planet, zone } = this;
+    const fail = async (code, ms, why, status = code) => {
+      const span = trace.open('wait', why, { at: at.id });
+      await planet.sleep(ms);
+      trace.close(span, { failed: `error ${code}` });
+      trace.error ??= { code, message: why };
+      trace.by = 'edge';
+      return { response: page(code, status, 'edge') };
+    };
+    const found = this.#pick(url, at);
+    if (!found) return fail(1016, 20, 'there is no DNS record that says where the server is', 530);
+    if (found.missing) return fail(522, planet.fact('error.522').v, `nobody answers at ${found.missing}`);
+
+    const { tunnel } = found;
+    const server = found.server ?? found;
+    const mode = zone.ssl ?? 'full';
+    const secure = !tunnel && (mode === 'full' || mode === 'strict');
+
+    if (tunnel && !tunnel.connected) return fail(1033, 30, 'the tunnel is not connected', 530);
+    if (!tunnel) {
+      if (server.firewall === 'closed') return fail(522, planet.fact('error.522').v, 'the firewall of the server drops every packet');
+      if (!server.up) return fail(521, roundTrip(at, server.at), 'the server refuses the connection');
+      if (secure && !server.https) return fail(521, roundTrip(at, server.at), 'nothing is listening on port 443');
+    }
+
+    // Open a connection unless one is still open from before.
+    const conn = `${at.id}/${server.ip}`;
+    const cold = !(planet.now - (this.warm.get(conn) ?? -Infinity) < 90_000);
+    const via = tunnel ? nearest(server.at, planet.colos) : null;
+    const rtt = tunnel ? roundTrip(at, via) + roundTrip(via, server.at) : roundTrip(at, server.at);
+    if (cold && !tunnel) {
+      const span = trace.open('connect', `connect to ${server.name}`, { at: at.id, to: server.at.id, note: secure ? 'TCP, then TLS: 2 round trips' : 'TCP: 1 round trip' });
+      await planet.sleep(rtt * (secure ? 2 : 1));
+      trace.close(span);
+      if (secure) {
+        if (!server.cert) return fail(525, 0, 'the TLS handshake with the server failed');
+        if (mode === 'strict' && !['valid', 'origin-ca'].includes(server.cert)) return fail(526, 0, `the certificate of the server is ${server.cert}`);
+      }
+    }
+    this.warm.set(conn, planet.now);
+
+    const out = trace.open('hop', tunnel ? 'through the tunnel' : `to ${server.name}`, { at: at.id, to: server.at.id, via: via?.id, locked: secure || Boolean(tunnel) });
+    await planet.sleep(rtt / 2);
+    trace.close(out);
+    const started = planet.now;
+    const gone = Symbol('late');
+    const patience = planet.fact('error.524').v;
+    let timer;
+    const answer = await Promise.race([
+      server.serve(request, trace, { secure: secure || Boolean(tunnel) }),
+      new Promise((r) => (timer = planet.clock.at(started + patience, () => r(gone)))),
+    ]);
+    timer.off = true;
+    if (answer === gone) return fail(524, 0, 'the server did not answer for 125 seconds');
+    if (answer === null) return fail(522, planet.fact('error.522').v, 'the server is too busy to accept a connection');
+    if (server.empty) return fail(520, rtt / 2, 'the server closed the connection without an answer');
+    const back = trace.open('hop', 'back', { at: server.at.id, to: at.id, locked: secure || Boolean(tunnel) });
+    await planet.sleep(rtt / 2);
+    trace.close(back);
+    const { response, lag } = answer;
+    if (response.payload && lag > 0.05) response.payload = { ...response.payload, lag };
+    return { response };
+  }
+
+  /** fetch() inside a Worker: to the site's own server, or anywhere else. */
+  async internet(request, cf) {
+    const { planet, runtime } = this;
+    const inv = planet.clock.owner;
+    if (!inv?.pay) throw new Error('Disallowed operation called within global scope.');
+    inv.calls++;
+    const max = planet.fact(planet.plan === 'free' ? 'workers.free.subrequests' : 'workers.paid.subrequests').v;
+    if (inv.calls > max) throw new Error('Too many subrequests by single Worker invocation.');
+    await inv.pay();
+    // No more than six calls may be waiting for an answer at the same time.
+    inv.open = (inv.open ?? 0) + 1;
+    if (inv.open > planet.fact('workers.connections').v) {
+      const wait = inv.trace.open('wait', 'six calls are already waiting', { at: inv.at.id });
+      await planet.clock.join(new Promise((r) => (inv.line ??= []).push(r)));
+      inv.trace.close(wait);
+    }
+    try {
+      const url = new URL(request.url);
+      if (url.hostname === this.zone.name || url.hostname.endsWith(`.${this.zone.name}`)) {
+        const facts = { request, url, ip: '2a06:98c0:3600::103', country: 'XX', colo: inv.at.id };
+        const { response } = await this.#site(request, url, inv.at, inv.trace, facts, cf ?? request.cf);
+        const { lag } = response.payload ?? {};
+        if (lag) response.payload = { ...response.payload, lag: undefined, wait: () => planet.sleep(lag) };
+        return arrived(response, url.href);
+      }
+      const there = runtime.resources.internet?.[url.hostname];
+      if (!there) return arrived(page(1016, 530, 'edge'), url.href);
+      const to = placeOf(there.at ?? 'IAD');
+      const r = await inv.trip('fetch', url.hostname, to, async () => {
+        await planet.sleep((typeof there.ms === 'function' ? there.ms(planet) : there.ms) ?? 50);
+        planet.meter('internet.calls');
+        return (await there.handle?.(request, planet)) ?? new Response('ok');
+      });
+      return arrived(r, url.href);
+    } finally {
+      inv.open--;
+      inv.line?.shift()?.();
+    }
+  }
+
+  // ------------------------------------------------------------------- cache ---
+
+  /** Forget something, everywhere, within a fraction of a second. */
+  async purge({ files, tags, prefixes, hosts, everything, purgeEverything } = {}) {
+    const all = everything || purgeEverything;
+    this.planet.event('purge', { what: all ? 'everything' : [files, tags, prefixes, hosts].flat().filter(Boolean).join(', ') });
+    await this.planet.sleep(150);
+    for (const c of this.colos.values()) {
+      c.purge((key, e) => all || files?.includes(key) || tags?.some((t) => e.tags.includes(t)) || prefixes?.some((p) => key.includes(p)) || hosts?.includes(new URL(key).hostname));
+    }
+    return { success: true };
+  }
+
+  /** The Cache API: the cache of this one data center, by hand. */
+  #cachesApi() {
+    const edge = this;
+    const make = (name) => {
+      const store = () => {
+        const inv = edge.planet.clock.owner;
+        return { inv, cache: edge.cacheAt(inv.at, `Cache API ${name}`) };
+      };
+      const href = (r) => new Request(r).url;
+      return {
+        async match(request) {
+          const { inv, cache } = store();
+          await inv.pay();
+          const span = inv.trace.open('cache', 'caches.match', { at: inv.at.id });
+          await edge.planet.sleep(MODEL.cacheWork);
+          const e = cache.entries.get(href(request));
+          const ok = e && edge.planet.now < e.fresh;
+          inv.trace.close(span, { note: ok ? 'found' : 'not here' });
+          return ok ? arrived(cache.copy(e, 'HIT'), href(request)) : undefined;
+        },
+        async put(request, response) {
+          const { inv, cache } = store();
+          await inv.pay();
+          const d = decide(edge.planet, '/x', response, { eligible: true });
+          await edge.planet.sleep(MODEL.cacheWork);
+          if (d.keep) cache.put(href(request), response, d);
+        },
+        async delete(request) {
+          const { inv, cache } = store();
+          await inv.pay();
+          return cache.entries.delete(href(request));
+        },
+      };
+    };
+    const named = new Map();
+    return { default: make('default'), open: async (n) => named.get(n) ?? (named.set(n, make(n)), named.get(n)) };
+  }
+}
+
+const compileValue = (field, facts) => {
+  const h = /^http\.request\.headers\["([^"]+)"\]$/.exec(field);
+  if (h) return facts.request.headers.get(h[1]) ?? '';
+  return field === 'http.request.uri.path' ? facts.url.pathname : field === 'http.host' ? facts.url.hostname : '';
+};
+
+function keyOf(url, { ignoreQuery } = {}) {
+  if (!ignoreQuery) return url.href;
+  const u = new URL(url);
+  if (ignoreQuery.all || ignoreQuery === '*' || ignoreQuery.list?.includes('*')) u.search = '';
+  else for (const k of ignoreQuery.list ?? ignoreQuery) u.searchParams.delete(k);
+  return u.href;
+}
+
+/** A route: quieto.example/api/* */
+export function matches(pattern, url) {
+  const p = pattern.replace(/^https?:\/\//, '');
+  const re = new RegExp(`^${p.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')}$`);
+  return re.test(url.hostname + url.pathname) || re.test(url.hostname);
+}
+
+/** A rough time zone for a place, good enough for "good evening". */
+const zoneOf = (p) => {
+  const h = Math.round(p.lon / 15);
+  return `Etc/GMT${h > 0 ? '-' : '+'}${Math.abs(h)}`;
+};

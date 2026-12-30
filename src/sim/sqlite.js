@@ -1,0 +1,198 @@
+// A real SQLite, the same database D1 and Durable Objects are built on, plus an
+// answer to the question the bill depends on: how many rows did it look at?
+
+import make from '../../vendor/sqlite.js';
+import { tokenize } from './code.js';
+
+let compiled;
+
+/** Where the WebAssembly comes from. Node reads the file, a page fetches it. */
+async function wasm() {
+  const url = new URL('../../vendor/sqlite.wasm', import.meta.url);
+  if (url.protocol === 'file:') {
+    const { readFile } = await import('node:fs/promises');
+    return WebAssembly.compile(await readFile(url));
+  }
+  return WebAssembly.compile(await (await fetch(url)).arrayBuffer());
+}
+
+/** A SQLite that lives in simulated time. */
+export async function sqlite(Date, dice) {
+  const module = await (compiled ??= wasm());
+  const crypto = { getRandomValues: (a) => a.fill(0).map(() => Math.floor(dice() * 256)) };
+  const SQL = await make(Date, crypto)({
+    instantiateWasm(imports, done) {
+      WebAssembly.instantiate(module, imports).then((i) => done(i, module));
+      return {};
+    },
+  });
+  return () => new Database(SQL);
+}
+
+class Database {
+  #db;
+  #seen = 0;
+  constructor(SQL) {
+    this.#db = new SQL.Database();
+    // Called by SQLite for every row it visits. See `count` below.
+    this.#db.create_function('row_seen', () => (this.#seen++, 1));
+  }
+
+  /** Several statements at once, without parameters. */
+  script(sql) {
+    let n = 0;
+    for (const s of statements(sql)) (this.run(s), n++);
+    return n;
+  }
+
+  /** One statement. Returns its rows and what they cost. */
+  run(sql, params = []) {
+    const kind = /^\s*(?:--.*\n\s*)*(\w+)/.exec(sql)?.[1].toLowerCase();
+    const steps = kind === 'explain' || kind === 'pragma' ? [] : this.plan(sql, params);
+    const simple = steps.filter((s) => s.table).length === 1 && !/\b(union|intersect|except|with|join)\b/i.test(sql);
+    const counted = simple ? count(sql) : null;
+
+    this.#seen = 0;
+    const stmt = this.#db.prepare(counted ?? sql);
+    const rows = [];
+    let columns = [];
+    try {
+      if (params.length) stmt.bind(params.map(value));
+      columns = stmt.getColumnNames();
+      while (stmt.step()) rows.push(Object.fromEntries(columns.map((c, i) => [c, stmt.get()[i]])));
+    } finally {
+      stmt.free();
+    }
+
+    const writes = ['insert', 'update', 'delete', 'replace'].includes(kind);
+    const changes = writes ? this.#db.getRowsModified() : 0;
+    const table = writes ? /\b(?:into|update|from)\s+["`[]?(\w+)/i.exec(sql)?.[1] : null;
+    return {
+      rows,
+      columns,
+      read: counted ? this.#seen : this.#guess(steps),
+      changes,
+      // Every index on the table is one more row to write.
+      written: changes * (1 + (table ? this.#one(`select count(*) from sqlite_master where type = 'index' and lower(tbl_name) = lower('${table}')`) : 0)),
+      lastId: kind === 'insert' || kind === 'replace' ? this.#one('select last_insert_rowid()') : 0,
+      plan: steps,
+    };
+  }
+
+  #one(sql) {
+    return this.#db.exec(sql)[0]?.values[0]?.[0] ?? 0;
+  }
+
+  /** How SQLite intends to answer: which tables, and by looking through all of
+   *  the table (scan) or by jumping to the right place with an index (search). */
+  plan(sql, params = []) {
+    let stmt;
+    try {
+      stmt = this.#db.prepare(`explain query plan ${sql}`);
+      if (params.length) stmt.bind(params.map(value));
+      const out = [];
+      while (stmt.step()) {
+        const text = stmt.get()[3];
+        const m = /^(SCAN|SEARCH) (\w+)(?: AS \w+)?(?: USING (?:COVERING )?(?:INDEX (\w+)|(INTEGER PRIMARY KEY)))?/.exec(text);
+        out.push(m ? { text, how: m[1].toLowerCase(), table: m[2], index: m[3] ?? (m[4] ? 'primary key' : null) } : { text });
+      }
+      return out;
+    } catch {
+      return [];
+    } finally {
+      stmt?.free();
+    }
+  }
+
+  /** For queries over several tables: nested loops, each step multiplied by the ones around it. */
+  #guess(steps) {
+    let around = 1;
+    let total = 0;
+    for (const s of steps) {
+      if (!s.table) continue;
+      let n = 1;
+      try {
+        const all = this.#one(`select count(*) from "${s.table}"`);
+        if (s.how === 'scan') n = all;
+        else if (s.index !== 'primary key' && !/^sqlite_autoindex/.test(s.index ?? '')) {
+          const column = /\((\w+)[=<>]/.exec(s.text)?.[1];
+          n = Math.max(1, all / Math.max(1, column ? this.#one(`select count(distinct "${column}") from "${s.table}"`) : 1));
+        }
+      } catch {
+        n = 1;
+      }
+      around *= n;
+      total += around;
+    }
+    return Math.round(total);
+  }
+
+  get size() {
+    return this.#one('select page_count * page_size from pragma_page_count(), pragma_page_size()');
+  }
+  tables() {
+    return this.#db.exec("select name from sqlite_master where type = 'table' and name not like 'sqlite_%'")[0]?.values.flat() ?? [];
+  }
+  close() {
+    this.#db.close();
+  }
+}
+
+const value = (v) => {
+  if (typeof v === 'boolean') return v ? 1 : 0;
+  if (v instanceof ArrayBuffer) return new Uint8Array(v);
+  if (v === undefined || (typeof v === 'object' && v !== null && !ArrayBuffer.isView(v)) || typeof v === 'function') {
+    throw new TypeError(`D1_TYPE_ERROR: Type '${typeof v}' not supported for value '${v}'`);
+  }
+  return v;
+};
+
+/** Cut a script into statements at the semicolons that are not inside a text. */
+export function statements(sql) {
+  const out = [];
+  let text = '';
+  let deep = 0;
+  for (const t of words(sql)) {
+    if (/^begin$/i.test(t.text) && /create\s+trigger/i.test(text)) deep++;
+    if (/^end$/i.test(t.text) && deep) deep--;
+    if (t.text === ';' && !deep) {
+      if (text.trim()) out.push(text.trim());
+      text = '';
+    } else text += t.text;
+  }
+  if (text.trim()) out.push(text.trim());
+  return out;
+}
+
+/** The JavaScript tokenizer reads SQL too, once its comments look like ours. */
+const words = (sql) => tokenize(sql.replace(/--([^\n]*)/g, (_, c) => `/*${c.replace(/\*\//g, '')}*/`));
+
+/**
+ * The same query, asking SQLite to report every row it visits:
+ *   SELECT … FROM stars WHERE mag < 1
+ *   SELECT … FROM stars WHERE row_seen() AND (mag < 1)
+ */
+function count(sql) {
+  const T = words(sql);
+  let depth = 0;
+  let from = -1;
+  let where = -1;
+  let end = T.length;
+  for (let i = 0; i < T.length; i++) {
+    const w = T[i].text.toLowerCase();
+    if (w === '(') depth++;
+    else if (w === ')') depth--;
+    if (depth) continue;
+    if (w === 'from' || w === 'update') from = i;
+    else if (w === 'where' && from >= 0) where = i;
+    else if (from >= 0 && ['group', 'order', 'limit', 'having', 'window', 'returning', ';'].includes(w)) {
+      end = i;
+      break;
+    }
+  }
+  if (from < 0) return null;
+  const join = (a, b) => T.slice(a, b).map((t) => t.text).join('');
+  return where >= 0
+    ? `${join(0, where)}WHERE row_seen() AND (${join(where + 1, end)}) ${join(end)}`
+    : `${join(0, end)} WHERE row_seen() ${join(end)}`;
+}
