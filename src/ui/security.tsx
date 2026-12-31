@@ -130,7 +130,7 @@ function Holds() {
         <Say>{l ? `**${l.name}.** ${l.say} ${l.plan}. It stops ${holds(2)} of these ${list.length}, and helps against ${holds(1)} more.`
           : `Against **${alone.length} of these ${list.length}**, no setting is enough. They end only at your program, or because there is nothing to take.`}</Say>
       </p>
-      <div className="key type-small text-muted-foreground" aria-hidden="true"><span><i className="stops" />stops it</span><span><i className="helps" />makes it slower or rarer</span><span><i className="goes" />does not notice it</span></div>
+      <div className="matrix-key type-small text-muted-foreground" aria-hidden="true"><span><i className="stops" />stops it</span><span><i className="helps" />makes it slower or rarer</span><span><i className="goes" />does not notice it</span></div>
       <div className="matrix">
         <table>
           <caption className="sr-only">Threats, and the layers that stop them or help against them</caption>

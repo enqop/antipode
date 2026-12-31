@@ -44,10 +44,10 @@
   .matrix tbody a strong { display: block; font-weight: 600; } .matrix tbody a small { color: var(--soft); font-size: .93rem; display: block; } .matrix tbody a:hover strong { color: var(--blue-ink); text-decoration: underline; text-underline-offset: .18em; }
   .matrix td { padding: 0 2px; border-top: 1px solid var(--line); position: relative; height: 1px; } .matrix td.on { background: var(--blue-wash); }
   .matrix td i { position: absolute; inset: 0 3px; }
-  .key { display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; } .key span { display: inline-flex; align-items: center; gap: .55rem; } .key i { width: 30px; height: 20px; position: relative; }
-  .matrix .goes i::before, .key .goes::before { content: ''; position: absolute; left: -6px; right: -6px; top: calc(50% - 1.5px); height: 3px; background: var(--ember); }
-  .matrix .stops i, .key .stops, .stand .stops i { background: var(--near); } .matrix .stops.yours i, .stand .stops.yours i { background: var(--code); }
-  .matrix .helps i, .key .helps, .stand .helps i { background: radial-gradient(circle at center, var(--near) 0 1.9px, transparent 2.2px) 0 0 / 6px 6px; } .matrix .helps.yours i, .stand .helps.yours i { background-image: radial-gradient(circle at center, var(--code) 0 1.9px, transparent 2.2px); }
+  .matrix-key { display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; } .matrix-key span { display: inline-flex; align-items: center; gap: .55rem; } .matrix-key i { width: 30px; height: 20px; position: relative; }
+  .matrix .goes i::before, .matrix-key .goes::before { content: ''; position: absolute; left: -6px; right: -6px; top: calc(50% - 1.5px); height: 3px; background: var(--ember); }
+  .matrix .stops i, .matrix-key .stops, .stand .stops i { background: var(--near); } .matrix .stops.yours i, .stand .stops.yours i { background: var(--code); }
+  .matrix .helps i, .matrix-key .helps, .stand .helps i { background: radial-gradient(circle at center, var(--near) 0 1.9px, transparent 2.2px) 0 0 / 6px 6px; } .matrix .helps.yours i, .stand .helps.yours i { background-image: radial-gradient(circle at center, var(--code) 0 1.9px, transparent 2.2px); }
   .matrix .end i::after { content: ''; position: absolute; left: -6px; width: 6px; top: calc(50% - 1.5px); height: 3px; background: var(--ember); }
   .matrix tr.past { opacity: .32; } .matrix tr.past:hover, .matrix tr.past:focus-within { opacity: 1; }
   .stand { list-style: none; margin: 0; padding: 0; display: grid; gap: .8rem; } .stand li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: .9rem; } .stand i { border-radius: 2px; min-height: 100%; } .stand p { margin: 0; line-height: 1.4; } .stand strong { font: 500 1.12rem/1.3 var(--head); } .stand small, .stand .plan { color: var(--soft); font-size: .93rem; }

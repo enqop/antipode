@@ -169,7 +169,7 @@ export function RequestMap({ go }: { go: (id: string) => void }) {
           <div className="stop end s-server"><span data-stop="server" className={cn('tile far', state('server'))}><I.Server /></span><span className="type-label">Your server</span><span className="type-small text-muted-foreground">if you have one</span></div>
           {spots && at > 0 && playing && <i key={`${n} ${at}`} className={cn('runner', stopped && 'no')} style={{ offsetPath: `path("${leg(spots, stop(at - 1), here)}")` }} />}
         </div>
-        <p className={cn('told', over && 'over')} aria-live={playing ? 'off' : 'polite'}>
+        <p className={cn('way-told', over && 'over')} aria-live={playing ? 'off' : 'polite'}>
           <span className="type-small tabular-nums text-muted-foreground">{at + 1} of {last + 1}</span>
           <span>{route.steps[at]![1]}</span>
         </p>
