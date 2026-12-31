@@ -1,4 +1,4 @@
-// What the first page promises, and the few files around the page.
+// What the first page promises, the few files around the page, and what only the page itself can show.
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -57,6 +57,31 @@ test('the page may talk to nobody but itself, and its own small script is on the
     assert.equal((await fetch(`${at}/.git/config`)).status, 404);
     assert.equal((await fetch(`${at}/..%2f..%2fetc/passwd`)).status, 404);
   } finally {
+    server.close();
+  }
+});
+
+test('a row that is moved with the keys can be moved on', async (t) => {
+  if (!built()) return t.skip('`npm run build` has not made the page yet');
+  const { chromium } = await import('playwright-core');
+  const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME, args: ['--no-sandbox'] } : { channel: 'chrome' }).catch(() => null);
+  if (!browser) return t.skip('Chrome does not start here');
+  const { server } = await serve(0);
+  try {
+    const tab = await browser.newPage();
+    await tab.goto(`http://127.0.0.1:${server.address().port}/#inside/2`);
+    // In this list, each row has a second button before the handle: "Take away".
+    await tab.locator('[data-row="keys"] > button').focus();
+    const now = () => tab.evaluate(() => ({ focus: document.activeElement.ariaLabel, order: [...document.querySelectorAll('[data-row]')].map((row) => row.dataset.row) }));
+    const { focus, order } = await now();
+    assert.match(focus, /^Move /);
+    assert.deepEqual(order, ['keys', 'roll']);
+    for (const [key, then] of [['ArrowDown', ['roll', 'keys']], ['ArrowUp', ['keys', 'roll']], ['Enter', ['keys', 'roll']]]) {
+      await tab.keyboard.press(key);
+      assert.deepEqual(await now(), { focus, order: then }, key);
+    }
+  } finally {
+    await browser.close();
     server.close();
   }
 });
