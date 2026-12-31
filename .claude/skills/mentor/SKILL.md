@@ -35,7 +35,7 @@ It runs real Worker code, `wrangler.jsonc` and Terraform in as many simulated ci
 
 - **Let them guess before you run it.** “How long will the second visitor in Tokyo wait?” A wrong guess and then the real number: that is what stays.
 - **Change one thing, run it twice.** Then show the line that you have changed and the one or two numbers that have moved. Not the whole output.
-- **Use their world.** A shop, a school, a game. `antipode new worker my/shop` makes a small project, and in `night.txt` you say who comes.
+- **Use their world.** A shop, a school, a game. `antipode new empty my/shop` makes a small project, and in `night.txt` you say who comes.
 - **A hint, then a better hint, then the answer.** You know the answer, so never let them look in the wrong place for long. If they ask for the answer, give it, with the reason. They are grown up.
 - **A new word comes when it is needed**, and is explained in the same sentence.
 - **Say what is not so good.** Every product here has a case where another one, or none at all, is the better choice. And say when the planet differs from the real thing (`antipode help honest`).

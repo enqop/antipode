@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { lessons } from '../src/content/curriculum.js';
 import { skills, spoken } from '../src/content/skills.js';
 import { talks } from '../src/content/talks.js';
-import { play } from '../src/content/playground.js';
+import { beginnings, play } from '../src/content/playground.js';
 import { loadLesson } from '../src/lesson.js';
 import { commands } from '../src/cli/commands.js';
 import { run } from '../src/sim/run.js';
@@ -43,6 +43,7 @@ test('every file, command, skill, agent and lesson that they name is there', asy
   for (const [id, text] of Object.entries(texts)) {
     for (const [, path] of text.matchAll(/\$\{CLAUDE_SKILL_DIR\}\/([\w./-]*\w)/g)) assert.ok(await exists(join('.claude/skills', id, path)), `${id}: ${path}`);
     for (const [, c] of text.matchAll(/\bantipode (run|stranger|new|lesson|start|check|hint|answer|next|find|price|help|open|threats|[a-z]+ing)\b/g)) assert.ok(commands[c] || ['open'].includes(c), `${id}: antipode ${c}`);
+    for (const [, b] of text.matchAll(/\bantipode new ([\w-]+)/g)) assert.ok(beginnings.some((x) => x.id === b), `${id}: antipode new ${b}`);
     for (const [, s] of text.matchAll(/`\/([a-z-]+)`/g)) assert.ok(made.includes(s), `${id}: /${s}`);
     for (const [, a] of text.matchAll(/the agent `([\w-]+)`/g)) assert.ok(agents.includes(a), `${id}: ${a}`);
     assert.ok(!/\b(NEVER|ALWAYS|MUST|IMPORTANT)\b/.test(text), `${id}: say why, and do not shout`);
