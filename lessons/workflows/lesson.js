@@ -21,11 +21,13 @@ function mountain({ clouds } = {}) {
     did, log,
     internet: {
       'dome.example': { at: 'SCL', ms: MIN, handle: handle('dome') },
-      'camera.example': { at: 'SCL', ms: (planet) => (clouds && planet.now > clouds[0] - MIN && planet.now < clouds[1] ? 2000 : 8 * MIN), handle: handle('camera') },
+      'camera.example': { at: 'SCL', ms: (planet) => (clouds && planet.now > clouds[0] && planet.now < clouds[1] ? 2000 : 8 * MIN), handle: handle('camera') },
     },
   };
 }
 const times = (r, what) => count(r.extra.did, (d) => (what instanceof RegExp ? what.test(d) : d === what));
+/** From 03:05 to 03:50. */
+const CLOUDS = [27 * MIN, 72 * MIN];
 const crash = { at: 22 * MIN, do: (w) => { w.say('03:00, the power goes out'); w.crash(); } };
 const night = (m, more = {}) => ({ zone, start, resources: { internet: m.internet }, people: [{ from: 'santiago', name: 'the observer', browser: false }], collect: () => ({ did: m.did, log: m.log }), ...more });
 /** When the dome was open. In the rain, too. */
@@ -107,7 +109,9 @@ And there is something worse. Look at what happens to the dome.`,
         test: (r) => {
           const w = r.workflows[0];
           if (w?.status !== 'complete') return `${w?.error?.message ?? 'The night has not ended.'}. The workflow gave up${times(r, 'close') ? '' : ', and the dome is still open. It will be open when the sun rises'}.`;
-          return times(r, 'close') === 1 || 'Nobody closed the dome.';
+          const n = new Set(r.extra.did.filter((d) => /picture/.test(d))).size;
+          if (n < 5 || r.end < CLOUDS[1]) return `The night ended at ${clock(r.end)} with ${n} of 5 pictures. The sky was clear again at ${clock(CLOUDS[1])}.`;
+          return r.extra.did.at(-1) === 'close' || (times(r, 'close') ? 'The dome was closed, but not at the end.' : 'Nobody closed the dome.');
         },
         met: 'Patience belongs to the thing you are waiting for. A server needs seconds, clouds need an hour, and a person needs days. You say it for each step.',
       },
@@ -118,7 +122,7 @@ And there is something worse. Look at what happens to the dome.`,
       ],
       answer: { 'src/index.js': [["      await step.do(`picture of ${target}`, () => ask(`camera.example/${target}`));\n", "      await step.do(\n        `picture of ${target}`,\n        { retries: { limit: 12, delay: '10 minutes', backoff: 'constant' } },\n        () => ask(`camera.example/${target}`),\n      );\n"]] },
       views: ['lanes', 'logs'], ...onTheMountain,
-      scene: () => night(mountain({ clouds: [27 * MIN, 72 * MIN] })),
+      scene: () => night(mountain({ clouds: CLOUDS })),
       read: (r) => [...read(r).slice(1), ['The dome is', times(r, 'close') ? 'closed' : 'open!']],
     },
     {

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
-import { filesAt, loadLesson } from '../src/lesson.js';
+import { filesAt, loadLesson, patch, perform } from '../src/lesson.js';
 import { go, scene } from './help.mjs';
 
 const text = (path) => readFile(new URL(`../lessons/${path}`, import.meta.url), 'utf8');
@@ -48,4 +48,25 @@ test('the number of a login in the log does not open the door', async () => {
   const lesson = await loadLesson('quiet');
   const { resources } = await lesson.steps[0].scene({ k: { by: 'ip' } });
   assert.match(JSON.stringify(resources), /secret TEXT UNIQUE/);
+});
+
+test('a night waits for the clouds, takes all five pictures, and then closes the dome', async () => {
+  const lesson = await loadLesson('workflows');
+  const goal = async (files, ...changes) => (await perform({ id: 'workflows', step: 2, files: { ...files, 'src/index.js': patch(files['src/index.js'], changes) } })).goal;
+  const [files, solved] = [await filesAt(lesson, 2), await filesAt(lesson, 2, true)];
+  const loop = '    for (const target of event.payload.targets) {\n';
+  const picture = 'await step.do(`picture of ${target}`, () => ask(`camera.example/${target}`));';
+  const close = "    await step.do('close the dome', () => ask('dome.example/close'));\n";
+
+  const early = (at, n) => ({ met: false, why: `The night ended at ${at} with ${n} of 5 pictures. The sky was clear again at 03:50.` });
+  assert.deepEqual(await goal(files, [picture, `try { ${picture} } catch {}`]), early('03:22', 3), 'two pictures are given up');
+  assert.deepEqual(await goal(files, [loop, '    await Promise.all(event.payload.targets.map(async (target) => {\n'], ['    }\n\n    await step.do(\'close', '    }));\n\n    await step.do(\'close']), early('02:48', 5), 'one camera, and all pictures at once');
+  assert.deepEqual(await goal(solved, ["'Saturn', 'Carina', 'Orion', 'Comet'", "'Moon', 'Moon', 'Moon', 'Moon'"]), early('04:08', 1), 'five times the same picture');
+  // The fourth picture begins in the last minute before the clouds. It is not finished in time.
+  const minute = [loop, `    await step.sleep('look at the sky', '1 minute');\n${loop}`];
+  assert.equal((await goal(files, minute)).met, false);
+  assert.deepEqual(await goal(solved, minute), { met: true });
+  assert.deepEqual(await goal(solved, [close, ''], [loop, close + loop]), { met: false, why: 'The dome was closed, but not at the end.' });
+  assert.deepEqual(await goal(solved, [close, '']), { met: false, why: 'Nobody closed the dome.' });
+  assert.deepEqual(await goal(solved, [loop, `    try {\n${loop}`], [close, `    } finally {\n${close}    }\n    await step.do('close it once more', () => ask('dome.example/close'));\n`]), { met: true }, 'closed twice is closed');
 });
