@@ -71,6 +71,11 @@ const one = (l) =>
           if (s.goal) assert.equal(start.goal.met, false, 'the goal is reached before anybody did anything');
           if (s.break) assert.equal(start.broken, false, 'the claim is broken from the start');
         }
+        // The page shows the files and sends them along. They have to say the same as the knobs.
+        if (s.knobs?.some((k) => k.file)) {
+          const shown = await perform({ id: l.id, step: i, files: await filesAt(lesson, i) });
+          for (const what of ['read', 'after', 'goal', 'broken']) assert.deepEqual(shown[what], start[what], `${what}: the files say something else than the knobs`);
+        }
         const tried = [];
         if (s.knobs) {
           for (const knobs of settings(s)) {

@@ -182,7 +182,8 @@ export function Step({ lesson, i, heading, to, end, memory = lesson.id, solvedIt
     filesAt(lesson, i).then((files) => {
       if (!alive.current) return;
       base.current = files;
-      desk.put({ ...files, ...progress.of(memory).work?.[i] });
+      // The knobs stand where somebody has left them, and the files have to say the same.
+      desk.put({ ...turnKnobs(s, files, knobs.current), ...progress.of(memory).work?.[i] });
       begin(true);
       if (s.goal && s.auto === false && progress.of(memory).solved?.[i]) say({ met: true, say: 'You have solved this one.', and: s.because });
       if (s.scene && s.auto !== false && !s.guess) run({ quick: true });
@@ -197,7 +198,11 @@ export function Step({ lesson, i, heading, to, end, memory = lesson.id, solvedIt
   const set = (k: any, v: any) => {
     turn((knobs.current = { ...knobs.current, [k.id]: v }));
     keepKnobs();
-    if (k.file) desk.replace(turnKnobs(s, desk.now, knobs.current), paths);
+    if (k.file) {
+      desk.replace(turnKnobs(s, desk.now, knobs.current), paths);
+      // A file that somebody has changed is kept as a whole, with the old position of the knob in it.
+      if (progress.of(memory).work?.[i]?.[k.file] !== undefined) keep(k.file, desk.now[k.file]);
+    }
     clearTimeout(wait.current);
     wait.current = setTimeout(() => run({ quick: true, still: k.still }), k.options ? 0 : 220);
     tries.current++;

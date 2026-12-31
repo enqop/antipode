@@ -56,7 +56,7 @@ With `goal`, there is also `hints` (each one says more than the one before) and 
 answer: { 'src/index.js': [['the old text, which is there exactly once', 'the new text']] }
 ```
 
-**Knobs** turn a number: `{ id: 'pause', label: 'Greta comes after Kenji by', values: [1, 5, 9, 15], value: 1, unit: 's' }`. In the scene it is `k.pause`. With `file` and `at` (a regular expression), a knob changes a line in a file, and people see which one. If a goal is reached with knobs, `best` says how.
+**Knobs** turn a number: `{ id: 'pause', label: 'Greta comes after Kenji by', values: [1, 5, 9, 15], value: 1, unit: 's' }`. In the scene it is `k.pause`. With `file` and `at` (a regular expression), a knob changes a line in a file, and people see which one. The step begins with the `value` of the knob in this line. If a goal is reached with knobs, `best` says how.
 
 ## The test of a goal
 

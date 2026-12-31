@@ -40,10 +40,11 @@ export function patch(source, changes) {
 
 /**
  * The files as they are when a step begins: as they came, with the solutions of
- * the steps before. With `solved`, with the solution of this step too.
+ * the steps before, and with what the knobs say. With `solved`, with the solution
+ * of this step too.
  */
 export async function filesAt(lesson, step, solved = false) {
-  const files = {};
+  let files = {};
   for (const [path, name] of Object.entries(lesson.files ?? {})) files[path] = await text(lesson.id, name);
   for (let i = 0; i <= step; i++) {
     const s = lesson.steps[i];
@@ -51,6 +52,7 @@ export async function filesAt(lesson, step, solved = false) {
       if (name === null) delete files[path];
       else files[path] = await text(lesson.id, name);
     }
+    if (i === step) files = turnKnobs(s, files, knobsOf(s));
     if (i < step || solved) for (const [path, changes] of Object.entries(s.answer ?? {})) files[path] = patch(files[path], changes);
   }
   return files;
