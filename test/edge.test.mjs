@@ -132,3 +132,20 @@ test('Access lets in who the policy names', async () => {
   ] });
   assert.deepEqual(r.visits.sort((a, b) => a.id - b.id).map((v) => v.status), [200, 403, 403, 200]);
 });
+
+test('Access without a login: a bypass is only for those who fit all of its lines', async () => {
+  const at = async (policy) => {
+    const zone = { access: [{ domain: 'quieto.example', policies: [{ name: 'No login', decision: 'bypass', include: [{ everyone: {} }], ...policy }] }] };
+    const r = await go({ zone, people: [{ from: 'santiago', ip: '198.51.100.20' }, { from: 'santiago' }, { from: 'newyork' }] });
+    return r.visits.sort((a, b) => a.id - b.id).map((v) => v.status);
+  };
+  const office = { ip: { ip: '198.51.100.20' } };
+  const range = { ip: { ip: '198.51.100.0/24' } };
+  assert.deepEqual(await at({}), [200, 200, 200]);
+  assert.deepEqual(await at({ require: [office] }), [200, 403, 403]);
+  assert.deepEqual(await at({ require: [range] }), [200, 403, 403]);
+  assert.deepEqual(await at({ exclude: [range] }), [403, 200, 200]);
+  assert.deepEqual(await at({ exclude: [{ geo: { country_code: 'US' } }] }), [200, 200, 403]);
+  assert.deepEqual(await at({ include: [office], require: [{ everyone: {} }] }), [200, 403, 403]);
+  assert.deepEqual(await at({ exclude: [{ everyone: {} }] }), [403, 403, 403]);
+});

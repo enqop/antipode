@@ -10,7 +10,7 @@ import { nearest, roundTrip, km, place as placeOf } from '../geo.js';
 import { Request, Response, arrived } from '../http.js';
 import { page } from '../runtime.js';
 import { ColoCache, decide, isStatic } from './cache.js';
-import { compile, RuleError } from './rules.js';
+import { compile, covers, RuleError } from './rules.js';
 
 const PHASES = [
   ['http_request_dynamic_redirect', 'Redirect rules'],
@@ -365,7 +365,7 @@ export class Edge {
       rule.email ? who?.email === rule.email.email || [rule.email].flat().includes(who?.email) :
       rule.email_domain ? who?.email?.endsWith(`@${rule.email_domain.domain ?? rule.email_domain}`) :
       rule.group ? who?.groups?.includes(rule.group.id ?? rule.group) :
-      rule.ip ? visitor.ip === (rule.ip.ip ?? rule.ip) :
+      rule.ip ? covers(rule.ip.ip ?? rule.ip, visitor.ip) :
       rule.geo ? visitor.city.country === (rule.geo.country_code ?? rule.geo) :
       rule.auth_method ? who?.methods?.includes(rule.auth_method.auth_method ?? rule.auth_method) :
       rule.service_token ? Boolean(token) && token === tokenOf(rule.service_token.token_id ?? rule.service_token) :
@@ -375,10 +375,11 @@ export class Edge {
     const list = [...(app.policies ?? [])].sort((a, b) => first(a) - first(b) || (a.precedence ?? 0) - (b.precedence ?? 0));
     const aud = `aud-of-${(app.name ?? 'app').toLowerCase().replace(/\W+/g, '-')}`;
     for (const p of list) {
-      const everybody = p.decision === 'bypass' && (p.include ?? []).some((r) => r.everyone);
-      const known = (p.include ?? []).some(is) && (p.require ?? []).every(is) && !(p.exclude ?? []).some(is);
-      if (everybody || (known && p.decision === 'bypass')) return { ok: true, open: true, why: p.name };
+      // Nobody signs in at a "bypass". So everyone means everyone there, also without a name.
+      const holds = (rule) => (rule.everyone && p.decision === 'bypass') || is(rule);
+      const known = (p.include ?? []).some(holds) && (p.require ?? []).every(holds) && !(p.exclude ?? []).some(holds);
       if (!known) continue;
+      if (p.decision === 'bypass') return { ok: true, open: true, why: p.name };
       if (p.decision === 'deny') return { ok: false, why: p.name };
       if (p.decision === 'non_identity' && !token) continue;
       // "allow" is for people. A machine that knocks there is sent to the login page.
