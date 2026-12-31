@@ -66,6 +66,8 @@ function layout(d: any, way: any, width: number, small: boolean) {
 
   const moves = way.steps.filter((s: any) => s.from).map((s: any) => [d.at[s.from], d.at[s.to]]);
   const slants = (p: any) => moves.some(([a, b]: any) => (a === p || b === p) && a.x !== b.x && a.y !== b.y);
+  /** In a sketch, a slanted arrow runs between the rows, like a straight one. Does one of them go to the right of this straight one? */
+  const bends = (a: any, b: any) => small && moves.some(([c, e]: any) => c.x !== e.x && Math.min(c.x, e.x) === a.x && (c.y === a.y ? e.y === b.y : c.y === b.y && e.y === a.y));
   /** Do two arrows run side by side in this row, between these columns? */
   const pair = (row: number, x1: number, x2: number) => moves.some(([a, b]: any) => a.y === row && b.y === row && Math.min(a.x, b.x) === Math.min(x1, x2) && b.x < a.x);
 
@@ -110,8 +112,9 @@ function layout(d: any, way: any, width: number, small: boolean) {
       const x = a[0] + dy * off;
       const [p, q]: P[] = [[x, a[1] + dy * (hh + 4)], [x, b[1] - dy * (hh + 8)]];
       whole = [p, mix(p, q, 1 / 3), mix(p, q, 2 / 3), q];
-      side = off && dy < 0 ? 'left' : 'right';
-      room = (side === 'right' && Math.round((a[0] - left) / px + 0.5) >= cols) || side === 'left' ? px / 2 - 16 - off : slants(pa) || slants(pb) ? px / 2 - (px < 260 ? 70 : 44) - off : px * (small ? 0.72 : 0.6);
+      const bend = bends(pa, pb);
+      side = (off ? dy < 0 : bend) ? 'left' : 'right';
+      room = (side === 'right' && Math.round((a[0] - left) / px + 0.5) >= cols) || side === 'left' || bend ? px / 2 - (bend ? 28 : 16) - off : !small && (slants(pa) || slants(pb)) ? px / 2 - (px < 260 ? 70 : 44) - off : px * (small ? 0.72 : 0.6);
     } else if (turned || small) {
       const [p, q]: P[] = [[a[0] + dy * off, a[1] + dy * (hh + 4)], [b[0] + dy * off, b[1] - dy * (hh + 8)]];
       const m = (p[1] + q[1]) / 2;

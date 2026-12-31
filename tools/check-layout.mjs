@@ -1,5 +1,6 @@
 // Opens every page at four widths, opens everything that can be opened, and fails when text is cut off,
-// spills out of its box, stands in a column that is too narrow to read, or lies on top of something in a diagram.
+// spills out of its box, stands in a column that is too narrow to read, or lies on top of something in a diagram,
+// and when a sketch has an arrow without words.
 //
 //   npm run build && npm run layout            all pages
 //   npm run layout -- atlas request            only these
@@ -86,6 +87,19 @@ function look() {
       const [x, y] = [Math.min(A.right, B.right) - Math.max(A.left, B.left), Math.min(A.bottom, B.bottom) - Math.max(A.top, B.top)];
       if (x > 4 && y > 4 && !(k === 'number' && m === 'number' && x < 8)) problems.add(`${a} lies on ${b}${where(d)}`);
     }));
+    // A sketch has no list of steps. What an arrow means stands beside it, and not on another one.
+    if (d.matches('.small')) d.querySelectorAll('.mark').forEach((mark, i) => {
+      const words = mark.querySelector('span');
+      if (!words) return problems.add(`arrow ${i + 1} has no words in ${name(d.getAttribute('aria-label'))}`);
+      const r = box(words);
+      d.querySelectorAll('.arrow path').forEach((arrow, k) => {
+        const m = arrow.getScreenCTM();
+        for (let at = 0; k !== i && at <= arrow.getTotalLength(); at += 2) {
+          const p = arrow.getPointAtLength(at).matrixTransform(m);
+          if (p.x > r.left && p.x < r.right && p.y > r.top && p.y < r.bottom) problems.add(`${name(words.textContent)} lies on another arrow in ${name(d.getAttribute('aria-label'))}`);
+        }
+      });
+    });
     for (const arrow of d.querySelectorAll('.arrow path')) {
       const length = arrow.getTotalLength();
       const m = arrow.getScreenCTM();
