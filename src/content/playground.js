@@ -297,20 +297,23 @@ export const additions = [
 export function commands(files) {
   const out = [];
   let c = null;
+  let make = [];
   try {
     c = files['wrangler.jsonc'] && jsonc(files['wrangler.jsonc']);
-  } catch {
-    out.push(['`wrangler.jsonc` has a mistake at the moment, so this list is not complete.', 'npx wrangler check']);
-  }
-  if (c) {
-    out.push(['Install Wrangler, Cloudflare’s command line tool, and sign in. Then try it at home first.', 'npm install --save-dev wrangler\nnpx wrangler login\nnpx wrangler dev']);
-    const make = [
+    // Perfect JSON can still be wrong: one database without the [ ] around it is not a list.
+    if (c) make = [
       ...(c.d1_databases ?? []).map((d) => `npx wrangler d1 create ${d.database_name}`),
       ...(c.kv_namespaces ?? []).map((k) => `npx wrangler kv namespace create ${k.binding}`),
       ...(c.r2_buckets ?? []).map((b) => `npx wrangler r2 bucket create ${b.bucket_name}`),
       ...(c.queues?.producers ?? []).map((q) => `npx wrangler queues create ${q.queue}`),
       ...(c.vectorize ?? []).map((v) => `npx wrangler vectorize create ${v.index_name} --dimensions=768 --metric=cosine`),
     ];
+  } catch {
+    c = null;
+    out.push(['`wrangler.jsonc` has a mistake at the moment, so this list is not complete.', 'npx wrangler check']);
+  }
+  if (c) {
+    out.push(['Install Wrangler, Cloudflare’s command line tool, and sign in. Then try it at home first.', 'npm install --save-dev wrangler\nnpx wrangler login\nnpx wrangler dev']);
     if (make.length) out.push([`Make what your Worker uses.${c.d1_databases || c.kv_namespaces ? ' The command prints an id. Put it into `wrangler.jsonc`, in place of the invented one.' : ''}`, make.join('\n')]);
     if (files['schema.sql'] && c.d1_databases?.[0]) out.push(['Build the tables: once at home, once for the world.', `npx wrangler d1 execute ${c.d1_databases[0].database_name} --local --file schema.sql\nnpx wrangler d1 execute ${c.d1_databases[0].database_name} --remote --file schema.sql`]);
     out.push(['Let the world see it. It gets an address at workers.dev.', 'npx wrangler deploy']);
