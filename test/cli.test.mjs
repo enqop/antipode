@@ -6,11 +6,12 @@ import { execFile } from 'node:child_process';
 import { mkdtemp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { runFolder, visit } from '../src/cli/run.js';
 import { readFolder } from '../src/cli/folder.js';
 import { toml } from '../src/cli/toml.js';
 import { search } from '../src/cli/commands.js';
+import { headers } from '../src/cli/serve.js';
 
 const BIN = fileURLToPath(new URL('../bin/antipode.mjs', import.meta.url));
 const COMET = fileURLToPath(new URL('../labs/comet', import.meta.url));
@@ -163,4 +164,25 @@ test('find, price and help say something useful, and mistakes get a sentence', a
     assert.ok(!/ {4}at /.test(r.out + r.err), args.join(' '));
   }
   for (const topic of ['run', 'night', 'stranger', 'price', 'honest']) assert.ok((await cli(['help', topic])).out.length > 300);
+});
+
+test('the page opens from a checkout with Windows line endings, with the same headers', async () => {
+  const windows = async (path) => (await readFile(new URL(`../${path}`, import.meta.url), 'utf8')).replace(/\r?\n/g, '\r\n');
+  const at = await folder({
+    'package.json': await windows('package.json'),
+    'public/_headers': await windows('public/_headers'),
+    'src/cli/serve.js': await windows('src/cli/serve.js'),
+    'dist/index.html': await windows('index.html'),
+  });
+  const there = await import(pathToFileURL(join(at, 'src/cli/serve.js')));
+  const { server } = await there.serve(0);
+  try {
+    const page = await fetch(`http://127.0.0.1:${server.address().port}`);
+    assert.equal(page.status, 200);
+    assert.match(await page.text(), /<title>Antipode<\/title>/);
+    assert.deepEqual(there.headers, headers);
+    assert.equal(page.headers.get('content-security-policy'), headers['Content-Security-Policy']);
+  } finally {
+    server.close();
+  }
 });

@@ -9,8 +9,8 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../../dist', import.meta.url));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.wasm': 'application/wasm' };
 
-// The same headers as on Cloudflare: one file for both.
-export const headers = Object.fromEntries((await readFile(new URL('../../public/_headers', import.meta.url), 'utf8')).split('\n').filter((l) => /^ +[\w-]+: /.test(l)).map((l) => [l.trim().split(': ', 1)[0], l.slice(l.indexOf(': ') + 2)]));
+// The same headers as on Cloudflare: one file for both. On Windows, git may end its lines with \r\n.
+export const headers = Object.fromEntries((await readFile(new URL('../../public/_headers', import.meta.url), 'utf8')).split(/\r?\n/).filter((l) => /^ +[\w-]+: /.test(l)).map((l) => [l.trim().split(': ', 1)[0], l.slice(l.indexOf(': ') + 2)]));
 
 /** Is there a page to show? */
 export const built = () => existsSync(join(root, 'index.html'));
