@@ -1,3 +1,14 @@
+import address from './worker.js?worker&url';
+
+/**
+ * A thread that comes from an address follows the rules that the server sends with it, and some servers send none.
+ * A thread that the page makes itself has the rules of the page. So the page makes one, and it gets the rest.
+ */
+function start() {
+  const first = URL.createObjectURL(new Blob([`import ${JSON.stringify(new URL(address, location.href).href)};`], { type: 'text/javascript' }));
+  return new Worker(first, { type: 'module' });
+}
+
 let thread = null;
 let turn = 0;
 let open = null;
@@ -12,7 +23,7 @@ export function perform(job) {
     thread = null;
     open.resolve({ ok: false, cancelled: true });
   }
-  thread ??= new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
+  thread ??= start();
   const id = ++turn;
   return new Promise((resolve) => {
     const done = (result) => {

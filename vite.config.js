@@ -11,10 +11,23 @@ const output = {
   },
 };
 
+/**
+ * Not every server sends the rules in public/_headers. GitHub Pages sends none of them. So the built page also
+ * brings along what a page can say itself. Who may show it in a frame is only heard from a server.
+ */
+const rules = () => ({
+  name: 'rules',
+  apply: 'build',
+  transformIndexHtml: () => [
+    { tag: 'meta', injectTo: 'head-prepend', attrs: { 'http-equiv': 'Content-Security-Policy', content: headers['Content-Security-Policy'].replace(/; frame-ancestors [^;]+/, '') } },
+    { tag: 'meta', injectTo: 'head-prepend', attrs: { name: 'referrer', content: headers['Referrer-Policy'] } },
+  ],
+});
+
 export default defineConfig(({ command }) => ({
   base: './', // so that the built page also works in a folder
   resolve: { alias: { '@': new URL('./src/ui', import.meta.url).pathname } },
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), rules()],
   worker: { format: 'es', rolldownOptions: { output } },
   build: { assetsInlineLimit: 0, chunkSizeWarningLimit: 1500, target: 'es2023', rolldownOptions: { output } },
   server: { host: '127.0.0.1' },

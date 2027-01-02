@@ -52,6 +52,11 @@ test('the page may talk to nobody but itself, and its own small script is on the
     const policy = page.headers.get('content-security-policy');
     assert.match(policy, /default-src 'none'/);
     assert.match(policy, /connect-src 'self';/);
+    // On GitHub Pages nobody sends these headers, so the page has to say it itself, before its first script.
+    const html = await page.text();
+    const own = /<meta http-equiv="Content-Security-Policy" content="([^"]+)">/.exec(html);
+    assert.equal(own?.[1].replaceAll('&#39;', "'"), policy.replace("; frame-ancestors 'none'", ''), 'the built page brings its rules along');
+    assert.ok(own.index < html.indexOf('<script'));
     const worker = `/assets/${readdirSync(new URL('../dist/assets/', import.meta.url)).find((f) => f.startsWith('worker-'))}`;
     assert.equal((await fetch(`${at}${worker}`)).headers.get('content-security-policy'), policy, 'the thread in which code runs has the same rules');
     assert.equal((await fetch(`${at}/.git/config`)).status, 404);

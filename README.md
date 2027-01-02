@@ -197,7 +197,7 @@ A simulator that is wrong teaches wrong things. So:
 
 ## What leaves your computer
 
-Nothing. The page has no analytics, no cookies and no account. Your code runs in your browser, your progress stays in your browser, and a link to a night in the playground contains the night itself. The page is not allowed to talk to any other address, not even by mistake: that is in [`_headers`](public/_headers).
+Nothing. The page has no analytics, no cookies and no account. Your code runs in your browser, your progress stays in your browser, and a link to a night in the playground contains the night itself. The page is not allowed to talk to any other address, not even by mistake: that is in [`_headers`](public/_headers), and the built page says it too.
 
 Three things around it do talk to others, and only if you use them. `npm run facts` reads Cloudflare's documentation on GitHub. Claude Code sends your conversation to Anthropic, as it always does, and its questions about the documentation to Cloudflare's documentation server. And in `labs/comet`, `npm install` and Wrangler are the real tools.
 
@@ -209,6 +209,8 @@ The page is a folder of files, so it can live anywhere. On Cloudflare it costs n
 npm run build
 npx wrangler deploy
 ```
+
+On GitHub Pages it costs nothing either. In the settings of your repository, under Pages, choose GitHub Actions as the source. From then on, [every change on `main`](.github/workflows/pages.yml) is tested and put online. GitHub does not send the rules in `_headers`, so the page brings them along. One is missing there: another site can show the page in a frame.
 
 What that does is the lesson “The parts that never change”.
 
