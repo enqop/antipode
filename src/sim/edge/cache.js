@@ -14,12 +14,15 @@ const ENDINGS = new Set(
 export const isStatic = (path) => ENDINGS.has(/\.([a-z0-9]+)$/i.exec(path)?.[1]?.toLowerCase());
 
 /** May this be kept, for how long, and what do we call it if not? */
-export function decide(planet, path, response, { eligible, edgeTtl, statusTtl } = {}) {
+export function decide(planet, path, response, { eligible, edgeTtl, statusTtl, pass, rule } = {}) {
   if (!(eligible ?? isStatic(path))) return { status: 'DYNAMIC' };
   if (edgeTtl != null && response.status < 400) return { keep: edgeTtl };
   const cc = directives(response.headers.get('cloudflare-cdn-cache-control') ?? response.headers.get('cdn-cache-control') ?? response.headers.get('cache-control'));
   if (cc['no-store'] || cc.private || cc['no-cache']) return { status: 'BYPASS' };
-  if (response.headers.has('set-cookie')) return { status: 'BYPASS' };
+  // A cookie is meant for one person. Only a rule that names a time says: keep the page anyway, without the cookie.
+  if (response.headers.has('set-cookie')) return statusTtl?.[response.status] != null ? { keep: statusTtl[response.status] } : { status: rule ? 'MISS' : 'BYPASS' };
+  // The same for an answer to somebody who has shown a pass, unless the server says that it is for everybody.
+  if (pass && !cc.public && !cc['must-revalidate'] && cc['s-maxage'] == null) return { status: 'BYPASS' };
   const said = cc['s-maxage'] ?? cc['max-age'];
   if (said != null) {
     return said > 0
@@ -112,7 +115,10 @@ export class ColoCache {
     try {
       const { response } = await next(trace);
       const verdict = response.kept === false ? { status: response.verdict } : decide(this.planet, new URL(key).pathname, response, rules);
-      if (verdict.keep) this.put(key, response, verdict);
+      if (verdict.keep) {
+        response.headers.delete('set-cookie');
+        this.put(key, response, verdict);
+      }
       response.kept = Boolean(verdict.keep);
       response.verdict = verdict.status;
       return response;

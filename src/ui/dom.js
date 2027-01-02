@@ -42,6 +42,9 @@ export const icon = (name, label) =>
 const KEY = 'antipode';
 /** Progress and answers, kept in this browser and nowhere else. */
 export const store = {
+  refused: false,
+  ears: new Set(),
+  listen: (f) => (store.ears.add(f), () => store.ears.delete(f)),
   read() {
     if (this.refused) return this.memory;
     try {
@@ -63,6 +66,7 @@ export const store = {
     } catch {
       // Private windows may refuse, and storage can be full. Then it lasts as long as the page does.
       this.refused = true;
+      for (const f of this.ears) f();
     }
   },
 };

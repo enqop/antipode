@@ -4,6 +4,11 @@
   "compatibility_date": "2026-12-01",
   "routes": ["quieto.example/api/*"],
 
+  // The list of all keys, and who has them.
+  "kv_namespaces": [
+    { "binding": "KEYS", "id": "5e0b7d1c9a3f4e8b8c2d6f1a0b9e7d43" }
+  ],
+
   // A counter that the code can ask. "period" is 10 or 60 seconds.
   // "namespace_id" is a number you choose. It names this counter.
   "ratelimits": [

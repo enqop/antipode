@@ -3,7 +3,7 @@
 import { h, onMode, time } from '../dom.js';
 import { PlanetMap } from '../planet.js';
 import { place, colos, MOUNTAIN } from '../../sim/geo.js';
-import { WHO } from './common.js';
+import { broke, WHO } from './common.js';
 
 const GLYPH = { database: 'D1', replica: 'copy', bucket: 'R2', object: 'object', postgres: 'database' };
 
@@ -26,7 +26,7 @@ export function mapView(host, report, { center, camera, proxied = true } = {}) {
       legs.forEach(([a, b], i) => moves.push({ from: place(a), to: place(b), start: v.start + each * i, end: v.start + each * (i + 1), color: 'code' }));
       continue;
     }
-    const color = v.failed || v.by === 'nobody' ? 'ink' : v.by === 'edge' ? 'label' : { origin: 'far', cache: 'near', browser: 'near', assets: 'near', bucket: 'code', worker: 'code' }[v.by] ?? 'code';
+    const color = broke(v) ? 'bad' : v.by === 'nobody' ? 'ink' : v.by === 'edge' ? 'label' : { origin: 'far', cache: 'near', browser: 'near', assets: 'near', bucket: 'code', worker: 'code' }[v.by] ?? 'code';
     for (const s of v.spans) {
       if (!s.to || !s.at || s.to === s.at || s.end == null) continue;
       const a = place(s.at);
@@ -51,9 +51,14 @@ export function mapView(host, report, { center, camera, proxied = true } = {}) {
 
   // Say in words what the picture shows.
   const by = new Map();
-  for (const v of report.visits) by.set(v.failed ? 'nobody' : v.by, (by.get(v.failed ? 'nobody' : v.by) ?? 0) + 1);
-  legend.append(...[...by].map(([k, n]) => h('li', h('span.swatch', { style: { background: WHO[k]?.color ?? 'var(--soft)' } }), `${n.toLocaleString('en')} answered by ${WHO[k]?.word ?? k}`)));
-  canvas.setAttribute('aria-label', `Map of the world. ${[...by].map(([k, n]) => `${n} of ${report.visits.length} visits were answered by ${WHO[k]?.word ?? k}`).join('. ')}.`);
+  const count = (words, color) => by.set(words, { n: (by.get(words)?.n ?? 0) + 1, color });
+  for (const v of report.visits) {
+    if (v.failed) count('got no answer', 'var(--ember)');
+    else if (broke(v)) count(`got an error from ${WHO[v.by]?.word ?? v.by}`, 'var(--ember)');
+    else count(`answered by ${WHO[v.by]?.word ?? v.by}`, WHO[v.by]?.color ?? 'var(--soft)');
+  }
+  legend.append(...[...by].map(([words, { n, color }]) => h('li', h('span.swatch', { style: { background: color } }), `${n.toLocaleString('en')} ${words}`)));
+  canvas.setAttribute('aria-label', `Map of the world. ${[...by].map(([words, { n }]) => `${n} of ${report.visits.length} visits ${/^got/.test(words) ? '' : 'were '}${words}`).join('. ')}.`);
 
   // And who waited how long, for everybody who does not see it.
   if (few) table.append(h('p', 'How long each city waited:'), h('ul', [...cities].map(([id, list]) => {
@@ -97,11 +102,13 @@ export function mapView(host, report, { center, camera, proxied = true } = {}) {
       const last = list.filter((v) => v.end <= t).at(-1);
       if (now) map.dot(p, (3.4 + Math.min(9, (show - now.start) / 90)) * s, now.by === 'origin' ? c.far : c.label, { ring: true, alpha: 0.75 });
       map.dot(p, 3.2 * s, c.sea);
-      map.dot(p, 2.4 * s, last ? (last.failed ? c.ink : { origin: c.far, worker: c.code, bucket: c.code, edge: c.label }[last.by] ?? c.near) : c.label);
+      // An error is a cross, so that nobody has to tell it by its color.
+      if (last && broke(last)) map.cross(p, 3.6 * s, c.bad);
+      else map.dot(p, 2.4 * s, last ? ({ origin: c.far, worker: c.code, bucket: c.code, edge: c.label }[last.by] ?? c.near) : c.label);
       if (last && few && map.w > 340) {
         const [x, y] = map.xy(p.lon, p.lat);
-        const words = last.failed ? 'no answer' : time(last.ms);
-        const more = { size: camera ? 14 : 12.5, bold: true, color: last.failed ? c.ink : c.label, polite: true };
+        const words = last.failed ? 'no answer' : broke(last) ? String(last.status) : time(last.ms);
+        const more = { size: camera ? 14 : 12.5, bold: true, color: broke(last) ? c.bad : c.label, polite: true };
         // Next to the mountain there is no room above.
         if (Math.abs(p.lon - MOUNTAIN.lon) < 9 && Math.abs(p.lat - MOUNTAIN.lat) < 15) map.label(words, x - 8 * s, y + 7, { ...more, align: 'right' });
         else map.label(words, x, y - 6 * s, more);

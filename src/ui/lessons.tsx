@@ -1,10 +1,11 @@
+import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button, ButtonLink } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { PageHeader } from '@/components/ui/page-header';
 import { ArrowRight, Activity, BrickWallShield, Check, Clock, CodeXml, Copy, Database, Mountain, Sparkles, VenetianMask, type LucideIcon } from 'lucide-react';
 import { cn } from '@/components/lib/cn';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { lesson as about, lessons, parts } from '../content/curriculum.js';
 import { chapters } from '../content/diagrams.js';
 import { calls } from '../content/shift.js';
@@ -14,9 +15,16 @@ import { Sketch } from './diagram';
 import { Answer, Flat, Question, useLoaded, Why } from './parts';
 import { progress } from './progress.js';
 
-export function LessonsPage() {
+export function LessonsPage({ at }: { at?: string }) {
+  const [, again] = useState(0);
+  useEffect(() => {
+    if (!at) return;
+    const to = document.getElementById(`part-${at}`);
+    to?.scrollIntoView({ block: 'start' });
+    to?.focus({ preventScroll: true });
+  }, [at]);
   const [due] = useState(() => progress.due().slice(0, 5)); // more than five at once is an exam
-  const done = lessons.filter((l) => progress.of(l.id).finished).length;
+  const done = progress.done();
   const next = progress.next();
   const hours = Math.round(lessons.reduce((n, l) => n + l.minutes, 0) / 60);
   const begun = next && progress.part(next.id) > 0;
@@ -49,7 +57,7 @@ export function LessonsPage() {
           const { icon: Icon, tone } = SIGNS[p.id]!;
           return (
             <li key={p.id}>
-              <a href={`#part-${p.id}`} onClick={(e) => (e.preventDefault(), document.getElementById(`part-${p.id}`)?.scrollIntoView({ block: 'start' }), document.getElementById(`part-${p.id}`)?.focus({ preventScroll: true }))} className="stop surface pressable h-full flex-row! items-center! gap-4! p-4! hover:bg-accent">
+              <a href={`#part-${p.id}`} className="stop surface pressable h-full flex-row! items-center! gap-4! p-4! hover:bg-accent">
                 <span aria-hidden="true" className={cn('tile', tone)}><Icon /></span>
                 <span className="about"><strong className="type-label">{i + 1}. {p.title}</strong><span className={cn('type-small', ready ? 'text-success-text' : 'text-muted-foreground')}>{ready ? `${ready} of ${mine.length} lessons done` : `${mine.length} lessons, ${mine.reduce((n, l) => n + l.minutes, 0)} minutes`}</span></span>
               </a>
@@ -72,7 +80,28 @@ export function LessonsPage() {
           </section>
         );
       })}
+      <Forget done={() => again((n) => n + 1)} />
     </div>
+  );
+}
+
+/** Begin again from zero. It cannot be taken back, so it asks. */
+function Forget({ done }: { done: () => void }) {
+  const [state, set] = useState<'' | 'asks' | 'gone'>('');
+  const ask = useRef<HTMLButtonElement>(null);
+  const said = useRef<HTMLParagraphElement>(null);
+  useEffect(() => (state === 'asks' ? ask.current : state === 'gone' ? said.current : null)?.focus(), [state]);
+  if (!Object.keys(progress.all()).length && state !== 'gone') return null;
+  return (
+    <section aria-label="Your progress" className="border-separator border-t py-8">
+      {state === 'gone' ? <p ref={said} tabIndex={-1} className="text-muted-foreground">Your progress is erased. Everything is new again.</p>
+        : state === 'asks' ? (
+          <Alert tone="warning" className="max-w-3xl" title="Erase your progress in all lessons and calls?" action={<>
+            <Button ref={ask} size="sm" variant="outline" onClick={() => set('')}>Keep it</Button>
+            <Button size="sm" variant="destructive" onClick={() => (progress.forget(), set('gone'), done())}>Erase it</Button>
+          </>}>What is done, your answers and the code that you wrote in the steps will be gone. This cannot be taken back. The playground keeps its files.</Alert>
+        ) : <p className="text-muted-foreground">Your progress is kept in this browser and nowhere else. <Button variant="link" onClick={() => set('asks')}>Erase it and begin again</Button></p>}
+    </section>
   );
 }
 
@@ -176,6 +205,7 @@ export function Recall({ q, chosen, choose }: { q: any; chosen?: number; choose:
         <Answer key={n} pressed={said ? n === chosen : undefined} mark={!said ? 'open' : n === q.answer ? 'right' : n === chosen ? 'wrong' : 'rest'} onClick={() => said || choose(n)}><Flat>{o}</Flat></Answer>
       ))}
       <Why first={chosen === q.answer ? 'Yes.' : 'No.'}>{said ? q.why : undefined}</Why>
+      {said && chosen !== q.answer && <p className="type-small text-muted-foreground">This question comes back tomorrow, on the page with all lessons. So there is no second try today.</p>}
     </Question>
   );
 }

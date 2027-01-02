@@ -103,7 +103,7 @@ function Wall({ first = '' }: { first?: string }) {
           {others.map((o: any) => <Other key={o.codes[0]} o={o} />)}
           {found.length > 0 && <ul className={WALL}>{found.map((e: any) => <Tag key={e.id} e={e} />)}</ul>}
         </div>
-      ) : <Empty title="Nothing here about this one" description="Try only the number, or one word from the page." action={<a className="link" href="https://developers.cloudflare.com/support/troubleshooting/http-status-codes/" target="_blank" rel="noopener">All numbers in Cloudflare’s documentation</a>} />}
+      ) : <Empty title="Nothing here about this one" description="Try only the number, or one word from the page." action={<a className="link touch-target" href="https://developers.cloudflare.com/support/troubleshooting/http-status-codes/" target="_blank" rel="noopener">All numbers in Cloudflare’s documentation</a>} />}
     </div>
   );
 }
@@ -170,7 +170,7 @@ function Exhibit({ e }: { e: any }) {
     <div className="page grid grid-cols-1 items-start gap-x-10 gap-y-7 py-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)]">
       <div className="flex min-w-0 flex-col items-start gap-5 *:max-w-full">
         <header>
-          <p className="type-small mb-5"><a className="link" href="#errors">All errors</a></p>
+          <p className="type-small mb-5"><a className="link touch-target" href="#errors">All errors</a></p>
           <p><Code large>{e.code}</Code></p>
           <h1 className="type-title">{e.name}</h1>
         </header>

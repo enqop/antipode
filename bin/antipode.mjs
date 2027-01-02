@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { readFile } from 'node:fs/promises';
 import { commands, help, Usage } from '../src/cli/commands.js';
 
 const [name, ...args] = process.argv.slice(2);
@@ -14,6 +15,9 @@ if (!name || name === 'open') {
     process.exit(1);
   });
   console.log(`Antipode is open: ${url}${args[0] ? `/#${args[0].replace(/^#/, '')}` : ''}`);
+} else if (['-v', '--version', 'version'].includes(name)) {
+  const { version } = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
+  console.log(version);
 } else if (['-h', '--help'].includes(name) || args.includes('--help')) {
   await help([name.replace(/^-+(h|help)$/, '')]);
 } else if (commands[name]) {

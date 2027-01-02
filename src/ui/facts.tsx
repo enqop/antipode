@@ -33,7 +33,7 @@ export function FactsPage() {
       <PageHeader title="Where the numbers come from"
         description={`${Object.keys(facts).length} prices, limits and rules about Cloudflare, and ${Object.keys(elsewhere).length} things that others have seen. The simulator calculates with the same list that you read here. When a number changes, it changes in one file, and the lessons follow.`} />
       <div className="flex max-w-2xl flex-col gap-3">
-        <p><a className="link" href="#facts" onClick={(e) => {
+        <p><a className="link touch-target" href="#facts" onClick={(e) => {
           e.preventDefault();
           const to = document.getElementById('honest')!;
           to.scrollIntoView();

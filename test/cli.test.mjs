@@ -11,6 +11,7 @@ import { runFolder, visit } from '../src/cli/run.js';
 import { readFolder } from '../src/cli/folder.js';
 import { toml } from '../src/cli/toml.js';
 import { search } from '../src/cli/commands.js';
+import { wrap } from '../src/cli/print.js';
 
 const BIN = fileURLToPath(new URL('../bin/antipode.mjs', import.meta.url));
 const COMET = fileURLToPath(new URL('../labs/comet', import.meta.url));
@@ -149,7 +150,17 @@ test('a lesson can be done in an editor: start, check, hint, answer, next', asyn
   await writeFile(file, source.replace(/^.*Write here:.*$/m, lines.join('\n')));
   const yes = await cli(['check', '--json', work]);
   assert.deepEqual([yes.code, JSON.parse(yes.out).goal.met], [0, true]);
-  assert.equal((await cli(['next', work])).code, 0);
+  const mine = await readFile(file, 'utf8');
+  const on = await cli(['next', work]);
+  assert.equal(on.code, 0);
+  assert.match(on.out, /index\.js\.step-1\.mine/);
+  assert.equal(await readFile(`${file}.step-1.mine`, 'utf8'), mine);
+  await writeFile(file, 'something of my own');
+  await cli(['next', work]);
+  assert.equal(await readFile(`${file}.step-1.mine`, 'utf8'), mine); // still there
+  // A step without work is for reading. Nothing is made, and nothing breaks.
+  const read = await cli(['start', 'objects', 'other', '--step', '0'], at);
+  assert.deepEqual([read.code, /nothing to write/.test(read.err)], [2, true]);
 });
 
 test('find, price and help say something useful, and mistakes get a sentence', async () => {
@@ -162,5 +173,20 @@ test('find, price and help say something useful, and mistakes get a sentence', a
     assert.notEqual(r.code, 0);
     assert.ok(!/ {4}at /.test(r.out + r.err), args.join(' '));
   }
+  // Thirty and a half in one country is three hundred and five in another.
+  for (const n of ['30,5B', '1.2.3', '1,00', ',']) {
+    const r = await cli(['price', `workers.requests=${n}`]);
+    assert.deepEqual([r.code, r.out], [2, ''], n);
+  }
+  assert.equal(JSON.parse((await cli(['price', 'workers.requests=110,000,000', '--json'])).out).total, 5 + 30);
+  assert.equal((await cli(['--version'])).out.trim(), JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8')).version);
   for (const topic of ['run', 'night', 'stranger', 'price', 'honest']) assert.ok((await cli(['help', topic])).out.length > 300);
+});
+
+test('long lines are broken at a space, and stay under the column they belong to', () => {
+  assert.equal(wrap('  run   puts a project of yours on the planet', 30), '  run   puts a project of\n        yours on the planet');
+  assert.equal(wrap('- one two three four five six seven', 30), '- one two three four five six\n  seven');
+  assert.equal(wrap('short', 40), 'short');
+  assert.equal(wrap(`https://${'x'.repeat(60)}`, 40), `https://${'x'.repeat(60)}`); // an address stays whole
+  assert.ok(wrap('\x1b[1mbold words\x1b[0m '.repeat(9).trim(), 40).split('\n').every((l) => l.replace(/\x1b\[\d+m/g, '').length <= 40));
 });

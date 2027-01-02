@@ -2,6 +2,8 @@
 //   http.request.uri.path contains "/admin" and not ip.src in {203.0.113.0/24}
 // Turns an expression into a function, and says where it is wrong.
 
+import { REAL_FIELDS, REAL_FUNCTIONS } from './real.js';
+
 const TOKEN = /\s*(?:(#[^\n]*)|(r"[^"]*"|"(?:[^"\\]|\\.)*")|(\d+\.\d+\.\d+\.\d+(?:\/\d+)?|[\da-f]*:[\da-f:]+(?:\/\d+)?)|(-?\d+(?:\.\.-?\d+)?)|(\$[\w.]+)|([a-z][\w.]*)|(==|!=|<=|>=|&&|\|\||\^\^|[~<>!(){}[\],*]))/iy;
 
 export class RuleError extends Error {
@@ -82,6 +84,9 @@ export const FIELDS = {
   'cf.colo.id': (r) => r.colo,
   'http.response.code': (r) => r.status,
 };
+
+/** The fields that hold a number. */
+const NUMBERS = new Set(['ip.src.asnum', 'http.request.body.size', 'http.response.code', 'cf.bot_management.score', 'cf.waf.score', 'cf.threat_score']);
 
 /** Some questions cost more: from which plan on they can be asked. 1 is Pro, 3 is Enterprise. */
 const FROM = {
@@ -182,10 +187,16 @@ export function compile(src, { regex = true, fields = null, level = 3 } = {}) {
       return v === NIL ? NIL : Array.isArray(v) ? v : Boolean(v);
     };
     i++;
-    if (op === 'in') return within(left);
+    // Cloudflare does not compare an address or a number with a text.
+    const bare = (x) => {
+      if (x?.t !== 'text' || !left.kind) return;
+      throw new RuleError(left.kind === 'ip' ? `An address stands without quotes: write ${x.v}, and not "${x.v}".` : `A number stands without quotes: write ${x.v}, and not "${x.v}".`, x.at);
+    };
+    if (op === 'in') return within(left, bare);
     if (op === 'wildcard') return wild(left, false);
     const start = T[i];
     const right = value();
+    bare(start);
     if (op === 'matches') {
       if (!regex) {
         i--;
@@ -216,7 +227,7 @@ export function compile(src, { regex = true, fields = null, level = 3 } = {}) {
     const re = new RegExp(`^${pattern.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')}$`, strict ? 's' : 'is');
     return lift(left, (v) => re.test(v));
   };
-  const within = (left) => {
+  const within = (left, bare) => {
     if (T[i]?.t === 'list') {
       const name = T[i++].v;
       return (r) => (r.lists?.[name.slice(1)] ?? []).some((x) => covers(x, left(r)));
@@ -225,6 +236,7 @@ export function compile(src, { regex = true, fields = null, level = 3 } = {}) {
     const items = [];
     while (T[i] && !peek('}')) {
       if (!['text', 'number', 'range', 'ip'].includes(T[i].t)) fail('Inside { } there can be texts, numbers and addresses, separated by spaces');
+      bare(T[i]);
       items.push(T[i++]);
     }
     want('}');
@@ -248,6 +260,7 @@ export function compile(src, { regex = true, fields = null, level = 3 } = {}) {
       if (t.v === 'false') return () => false;
       if (peek('(')) {
         const fn = FUNCTIONS[t.v];
+        if (!fn && REAL_FUNCTIONS.has(t.v)) throw new RuleError(`${t.v}() is a real function of Cloudflare, but it is not in this simulator. On a real site, this rule may be fine.`, t.at);
         if (!fn) throw new RuleError(`There is no function called ${t.v}().`, t.at);
         i++;
         const args = [];
@@ -263,6 +276,7 @@ export function compile(src, { regex = true, fields = null, level = 3 } = {}) {
         };
       }
       const field = FIELDS[t.v];
+      if (!field && REAL_FIELDS.has(t.v)) throw new RuleError(`${t.v} is a real field of Cloudflare, but it is not in this simulator. On a real site, this rule may be fine.`, t.at);
       if (!field) {
         const close = Object.keys(FIELDS).filter((f) => f.split('.').at(-1) === t.v.split('.').at(-1))[0];
         throw new RuleError(`There is no field called ${t.v}.${close ? ` Did you mean ${close}?` : ''}`, t.at);
@@ -275,11 +289,12 @@ export function compile(src, { regex = true, fields = null, level = 3 } = {}) {
         path.push(k?.v === '*' ? '*' : k?.v);
         want(']');
       }
-      return (r) => {
+      const read = (r) => {
         let v = field(r);
         for (const k of path) v = k === '*' ? (v == null ? NIL : [v].flat()) : v?.[k];
         return v ?? '';
       };
+      return Object.assign(read, { kind: t.v === 'ip.src' ? 'ip' : NUMBERS.has(t.v) ? 'number' : null });
     }
     i--;
     return fail('Expected a field, a text or a number');

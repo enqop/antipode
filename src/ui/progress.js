@@ -41,7 +41,15 @@ export const progress = {
   },
   due: (now = Date.now()) => lessons.filter((l) => {
     const p = progress.of(l.id);
-    return p.finished && now - (p.seen ?? p.finished) > wait(p);
+    return (p.finished || p.missed != null) && now - (p.seen ?? p.finished) > wait(p);
   }),
-  next: () => lessons.find((l) => progress.part(l.id) > 0 && progress.part(l.id) < 1) ?? lessons.find((l) => !progress.of(l.id).finished),
+  /** Where to go on: the lesson that was open last and is not done, and otherwise the first one that is new. */
+  next() {
+    const begun = lessons.filter((l) => progress.part(l.id) > 0 && progress.part(l.id) < 1);
+    const opened = (l) => Number(progress.of(l.id).opened) || 0; // older notes do not know
+    return begun.reduce((a, b) => (a && opened(a) >= opened(b) ? a : b), undefined) ?? lessons.find((l) => !progress.of(l.id).finished);
+  },
+  done: () => lessons.filter((l) => progress.of(l.id).finished).length,
+  /** Everything about lessons and calls, and nothing else. The playground stays. */
+  forget: () => store.set('lessons', {}),
 };

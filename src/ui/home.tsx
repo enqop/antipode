@@ -41,6 +41,8 @@ function Planet() {
   const name = race.from.name ?? 'this spot';
   const next = progress.next();
   const begun = next && lessons.some((l) => progress.part(l.id));
+  const open = calls.length - progress.calls();
+  const [to, label] = begun ? [`#${next.id}`, `Go on with “${next.title}”`] : next ? ['#request', 'Start lesson 1'] : open ? ['#shift', 'Take a call of the night shift'] : ['#security', 'Look at the night with eight walls'];
 
   useEffect(() => {
     const globe: any = new Globe(canvas.current!);
@@ -137,9 +139,10 @@ function Planet() {
           <h1 className="type-display">Learn Cloudflare on a planet you can break</h1>
           <p className="type-lead mt-5 max-w-[44ch] text-muted-foreground">You run a small observatory in Chile, and the whole world opens its site. You write the code. The planet shows you who waits, what it costs, and who gets in.</p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <ButtonLink size="lg" href={begun ? `#${next.id}` : '#request'}>{begun ? `Go on with “${next.title}”` : 'Start lesson 1'}<ArrowRight /></ButtonLink>
+            <ButtonLink size="lg" href={to} className="h-auto min-h-[calc(var(--control-height)*1.2)] shrink whitespace-normal py-2">{label}<ArrowRight /></ButtonLink>
             <ButtonLink size="lg" variant="outline" href="#lessons">See all {lessons.length} lessons</ButtonLink>
           </div>
+          <Welcome next={begun ? next : undefined} />
         </div>
         <div className="ball"><canvas ref={canvas} role="img" aria-label="A globe. Two lines lead from a visitor: a long one to the observatory in Chile, and a short one to the nearest data center." /></div>
       </div>
@@ -159,6 +162,25 @@ function Planet() {
         </Card>
       </div>
     </section>
+  );
+}
+
+/** For somebody who was here before: where they were, and what wants to be asked again. */
+function Welcome({ next }: { next?: any }) {
+  const [due] = useState(() => progress.due().length);
+  const done = progress.done();
+  if (!next && !done) return null;
+  const p = next && progress.of(next.id);
+  const step = next && Math.min((p.at ?? p.reached ?? 0) + 1, p.steps ?? 1);
+  return (
+    <div className="mt-6 max-w-[44ch] border-separator border-t pt-4">
+      <p className="type-label">Welcome back</p>
+      <p className="mt-1 text-muted-foreground">
+        {done > 0 && <>{done} of {lessons.length} lessons are done. </>}
+        {next && <>You were at <a className="link" href={`#${next.id}/${step - 1}`}>step {step} of {p.steps ?? 1}</a>. </>}
+        {due > 0 && <><a className="link" href="#lessons">{due === 1 ? 'One question' : `${due} questions`} from earlier</a> {due === 1 ? 'waits' : 'wait'} for you.</>}
+      </p>
+    </div>
   );
 }
 

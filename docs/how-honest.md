@@ -4,7 +4,7 @@ A simulator that is wrong teaches wrong things, and it does so with nice picture
 
 ## What is the real thing
 
-**Your code runs.** Worker code is executed, by the JavaScript of your browser or of Node.js, with `Request`, `Response`, `HTMLRewriter`, `crypto` and the bindings around it. We have written those bindings ourselves, so the question is whether they do the same as Cloudflare's. `tools/real/compare.mjs` gives 146 small programs to [workerd](https://github.com/cloudflare/workerd), the open runtime of Cloudflare, and to the planet, and compares each answer. 143 are the same. The other three are listed in `tools/real/different.mjs`, with the reasons.
+**Your code runs.** Worker code is executed, by the JavaScript of your browser or of Node.js, with `Request`, `Response`, `HTMLRewriter`, `crypto` and the bindings around it. We have written those bindings ourselves, so the question is whether they do the same as Cloudflare's. `tools/real/compare.mjs` gives 161 small programs to [workerd](https://github.com/cloudflare/workerd), the open runtime of Cloudflare, and to the planet, and compares each answer. 158 are the same. The other three are listed in `tools/real/different.mjs`, with the reasons.
 
 **The settings are real.** Every `wrangler.jsonc` in the lessons went through `wrangler deploy --dry-run`, and every Terraform file through `terraform validate` with Cloudflare's own provider.
 

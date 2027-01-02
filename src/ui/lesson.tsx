@@ -25,9 +25,9 @@ import { Before, Recall } from './lessons';
 import { Answer, Flat, Listing, meteor, Numbers, OneOf, Outcome, Prose, Question, Say, useLoaded, Why, type Mark, type Verdict } from './parts';
 import { progress } from './progress.js';
 import { perform } from './runner.js';
-import { Stage, useStage } from './stage';
+import { RunButton, Stage, useStage } from './stage';
 
-const GRID = 'grid grid-cols-1 items-start gap-x-10 gap-y-6 pb-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)]';
+const GRID = 'grid grid-cols-1 items-start gap-x-10 gap-y-6 pb-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:grid-rows-[auto_1fr]';
 
 export function LessonPage({ at: id, step }: { at: string; step?: number }) {
   const info = about(id)!;
@@ -35,7 +35,7 @@ export function LessonPage({ at: id, step }: { at: string; step?: number }) {
   const last = lesson?.steps.length ?? 0; // the page after the last step
   const [begin] = useState(() => {
     const p = progress.of(id);
-    return p.finished ? 0 : p.reached ?? 0;
+    return p.finished ? 0 : p.at ?? p.reached ?? 0;
   });
   const at = Math.min(step ?? begin, last);
   const shown = useRef<number>(undefined);
@@ -44,12 +44,13 @@ export function LessonPage({ at: id, step }: { at: string; step?: number }) {
   if (lesson && shown.current !== at) {
     const p = progress.of(id);
     const visited = [...new Set([...progress.visited(id), at])];
-    progress.save(id, { reached: Math.max(p.reached ?? 0, at), visited, steps: last });
+    progress.save(id, { reached: Math.max(p.reached ?? 0, at), visited, steps: last, at, opened: Date.now() });
     // Whoever only looks at the last page has not done the lesson.
     if (at === last && !p.finished && visited.length > last) progress.finish(id);
   }
   useEffect(() => {
     if (!lesson) return;
+    document.title = `${at === last ? 'What to keep' : lesson.steps[at].title} · ${info.title} · Antipode`;
     if (shown.current !== undefined && shown.current !== at) {
       scrollTo({ top: 0, behavior: 'instant' });
       heading.current?.focus({ preventScroll: true });
@@ -126,6 +127,11 @@ export function Step({ lesson, i, heading, to, end, memory = lesson.id, solvedIt
   const [open, unlock] = useState(() => !s.gate || Boolean(progress.of(memory).solved?.[i]));
   const [lost, lose] = useState<{ files: Record<string, string>; knobs: any } | null>(null);
   const word = useRef<HTMLDivElement>(null);
+  const [change, compare] = useState<string>();
+  /** What a screen reader says. One place for the whole step, so that nothing is said twice and nothing is lost. */
+  const [heard, hear] = useState('');
+  const figures = useRef<any[]>([]);
+  const result_ = useRef<HTMLDivElement>(null);
   // Nobody should wait ten seconds to hear if a guess was right.
   const stage = useStage({ ...s, idle: s.guess ? 'First say what you think will happen.' : s.idle, ...(s.guess ? { most: 4 } : {}) });
 
@@ -143,11 +149,18 @@ export function Step({ lesson, i, heading, to, end, memory = lesson.id, solvedIt
     if (!s.scene) return;
     stage.busy(true);
     desk.fail(null);
+    // The page keeps its height while the night goes on, so that nothing jumps under a finger.
+    if (result_.current) result_.current.style.minHeight = quick && !tries.current ? '' : `${result_.current.offsetHeight}px`;
     say(null);
+    compare(undefined);
+    if (!quick) hear(edits ? 'Deploying. The night begins.' : 'The night begins.');
     const result = await perform({ kind: 'step', lesson: id, step: i, files: desk.now, knobs: knobs.current });
     if (!alive.current || result.cancelled) return;
     stage.busy(false);
     if (!result.ok) {
+      stage.fail();
+      if (result_.current) result_.current.style.minHeight = '';
+      hear('');
       if (code || Object.keys(desk.now).length) desk.fail(result.mistake);
       else say({ mistake: result.mistake.message });
       if (result.mistake.stack) console.error(result.mistake.stack);
@@ -167,6 +180,12 @@ export function Step({ lesson, i, heading, to, end, memory = lesson.id, solvedIt
     stage.show(result, {
       still, loud: !silent,
       done: () => {
+        const read: any[] = result.read ?? [];
+        if (result_.current) result_.current.style.minHeight = '';
+        if (edits && !silent) compare(changes(figures.current, read));
+        figures.current = read;
+        const word = result.goal ? (result.goal.met ? s.goal.met ?? 'The goal is reached.' : result.goal.why) : s.break ? (result.broken ? s.break.because : 'It still holds.') : result.after;
+        if (!silent || s.knobs) hear(plainly([result.goal && (result.goal.met ? 'Goal reached.' : 'Not yet.'), word, ...read.map(([a, b]) => `${a}: ${b}.`)].filter(Boolean).join(' ')));
         if (s.guess) tell({ right: result.right, why: result.why });
         if (result.goal?.met) {
           say({ met: true, say: s.goal.met ?? 'That works. The goal is reached.', and: s.because });
@@ -237,13 +256,20 @@ export function Step({ lesson, i, heading, to, end, memory = lesson.id, solvedIt
     lose(null);
     solve(false);
     run();
+    // This button is gone, too.
+    editor.current?.querySelector('textarea')?.focus({ preventScroll: true });
   };
 
   const markOf = (n: number): Mark => (told ? (n === told.right ? 'right' : n === guess ? 'wrong' : 'open') : n === guess ? 'picked' : 'open');
   const choice = s.choose && <Judge {...s.choose} found={() => unlock(true)} />;
   const met = verdict?.met;
+  const editor = useRef<HTMLDivElement>(null);
+  const deploy = (more?: object) => (
+    <RunButton {...more} busy={stage.state.busy} variant={edits && !met ? 'default' : 'outline'} onRun={() => run()}><Play />{s.run ?? (edits ? 'Deploy to the planet' : 'Play it again')}</RunButton>
+  );
   return (
     <>
+    <div role="status" className="sr-only">{heard}</div>
     <div className={cn(GRID, !s.scene && 'lg:grid-cols-[minmax(0,47.5rem)]')}>
       <article className="enter flex min-w-0 flex-col gap-5 lg:col-start-1">
         {i === 0 && to && <><Aim id={id} className="border-separator border-b pb-5" /><Before id={id} /></>}
@@ -275,13 +301,13 @@ export function Step({ lesson, i, heading, to, end, memory = lesson.id, solvedIt
         )}
         {s.break && <Alert tone="warning" icon={<Zap />} title="Prove this wrong"><Say>{s.break.claim}</Say></Alert>}
         {s.goal && open && <Alert icon={<Target />} title="Your goal"><Say>{s.goal.say}</Say></Alert>}
-        {code && <CodeEditor desk={desk} show={paths} open={edits ? s.open ?? paths : []} onEdit={(p, t) => (desk.edit(p, t), keep(p, t), lose(null))} onRun={() => run()} />}
+        {code && <div ref={editor} className="contents"><CodeEditor desk={desk} show={paths} open={edits ? s.open ?? paths : []} onEdit={(p, t) => (desk.edit(p, t), keep(p, t), lose(null))} onRun={() => run()} action={edits ? deploy({ size: 'sm' }) : undefined} /></div>}
         {/* A question about a file comes after the file. */}
         {s.show && !s.gate && choice}
         {open && (s.goal || (s.scene && !s.guess && !s.knobs)) && (
           <>
             <div className="flex flex-wrap items-center gap-2" data-actions>
-              <Button variant={edits && !met ? 'default' : 'outline'} onClick={() => run()}><Play />{s.run ?? (edits ? 'Deploy to the planet' : 'Play it again')}</Button>
+              {!edits && deploy()}
               {edits && <Button variant="ghost" onClick={again}>Start over</Button>}
               {edits && lost && <Button variant="ghost" onClick={back}><Undo2 />Bring my code back</Button>}
               {!met && (hinted < (s.hints?.length ?? 0) ? <Button variant="ghost" onClick={() => hint(hinted + 1)}>Give me a hint</Button>
@@ -293,15 +319,29 @@ export function Step({ lesson, i, heading, to, end, memory = lesson.id, solvedIt
             </div>
           </>
         )}
-        <Outcome of={open ? verdict : null} />
+        <div ref={result_} className="flex flex-col gap-3 empty:hidden">
+          {change && <p className="type-small text-muted-foreground"><strong className="font-medium text-foreground">Since the run before. </strong>{change}</p>}
+          {open && verdict && <Outcome quiet of={verdict} />}
+        </div>
         {s.more && <Accordion items={[{ title: s.more.title, content: <div className="flex flex-col gap-4 text-foreground"><Prose>{s.more.text}</Prose>{s.more.code && <Listing path={s.more.file ?? ''} title={s.more.file ?? null} code={s.more.code} />}</div> }]} />}
       </article>
-      {s.scene && <Stage of={stage.state} className="lg:sticky lg:top-20 lg:col-start-2 lg:row-span-2" />}
+      {s.scene && <Stage quiet of={stage.state} className="lg:sticky lg:top-20 lg:col-start-2 lg:row-span-2" />}
       {end ?? (to && <Turn back={i ? to(i - 1) : undefined} next={to(i + 1)} label={s.goal && !met ? 'Skip this for now' : 'Next'} quiet={Boolean((s.goal && !met) || (s.guess && !told))} className="lg:col-start-1" />)}
     </div>
     </>
   );
 }
+
+/** What is different now, in one line: the numbers before and after. */
+function changes(before: any[], now: any[]) {
+  const all = now.flatMap(([label, value]) => {
+    const was = before.find(([l]) => l === label)?.[1];
+    return was === undefined || String(was) === String(value) ? [] : [`${label}: ${was} before, ${value} now.`];
+  });
+  return !before.length ? undefined : all.length ? all.slice(0, 3).join(' ') : 'The numbers are the same as before.';
+}
+/** Text from a lesson without its marks. */
+const plainly = (s: string) => s.replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, '$1').replace(/\[\[([^\]]+)\]\]/g, '$1').replace(/ ?\[\^[\w.-]+\]/g, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/[*`]/g, '');
 
 /** A question of judgement. Every answer gets a reason, also the good one. */
 function Judge({ ask, options, note, found }: { ask: string; options: any[]; note?: string; found?: () => void }) {
@@ -414,6 +454,7 @@ function Ending({ lesson, heading, back }: { lesson: any; heading: React.RefObje
   const next = nextTo(lesson.id);
   const [passed, pass] = useState(() => Boolean(progress.of(lesson.id).finished));
   const seen = progress.visited(lesson.id);
+  const number = lessons.findIndex((l) => l.id === lesson.id) + 1;
   const goals = lesson.steps.flatMap((s: any, n: number) => (s.goal ? [n] : []));
   const open = goals.filter((n: number) => !progress.of(lesson.id).solved?.[n]);
   const answer = (i: number, n: number) => {
@@ -436,8 +477,11 @@ function Ending({ lesson, heading, back }: { lesson: any; heading: React.RefObje
         <Prose className="type-lead">{e.keep}</Prose>
       </div>
       {!passed ? (
-        <Alert icon={<ListOrdered />} title={`You have seen ${seen.filter((n) => n < lesson.steps.length).length} of ${lesson.steps.length} steps`} action={<Button size="sm" variant="outline" onClick={() => (progress.finish(lesson.id), pass(true))}>I know this already</Button>}>This lesson is not marked as done yet. Answer the questions below, or go back to the steps that you have not seen.</Alert>
-      ) : open.length > 0 && (
+        <Alert icon={<ListOrdered />} title={`You have seen ${seen.filter((n) => n < lesson.steps.length).length} of ${lesson.steps.length} steps`} action={<Button size="sm" variant="outline" onClick={() => (progress.finish(lesson.id), pass(true), heading.current?.focus({ preventScroll: true }))}>I know this already</Button>}>This lesson is not marked as done yet. Answer the questions below, or go back to the steps that you have not seen.</Alert>
+      ) : (
+        <Alert tone="success" title={`Lesson ${number} is done. ${progress.done()} of ${lessons.length}`} action={<ButtonLink size="sm" variant="outline" href={next ? `#${next.id}` : '#shift'}>{next ? `Next: ${next.title}` : 'To the night shift'}<ArrowRight /></ButtonLink>}>{recall.length > 0 ? 'The questions below show if it stays with you.' : null}</Alert>
+      )}
+      {passed && open.length > 0 && (
         <p className="text-muted-foreground">{goals.length - open.length} of {goals.length} goals reached. Still open: {open.map((n: number, k: number) => <span key={n}>{k > 0 && ', '}<a className="link" href={`#${lesson.id}/${n}`}>{lesson.steps[n].title}</a></span>)}.</p>
       )}
       <Diagram as="h3" of={(diagrams as any)[lesson.id]} title="How it works" />

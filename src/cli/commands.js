@@ -17,10 +17,13 @@ import { bill, dollars } from '../sim/bill.js';
 import { loadLesson, filesAt, perform, patch } from '../lesson.js';
 import { diffText } from '../diff.js';
 import { runFolder, visit } from './run.js';
-import { bold, dim, green, red, plain, table, mistake, night, notebook, data, money } from './print.js';
+import { bold, dim, green, red, plain, table, mistake, night, notebook, data, money, wrap } from './print.js';
 
 export class Usage extends Error {}
-const say = (...lines) => console.log(lines.join('\n'));
+/** For people: lines that fit into the window. */
+const say = (...lines) => console.log(process.stdout.isTTY ? wrap(lines.join('\n'), process.stdout.columns) : lines.join('\n'));
+/** For programs, and for code: exactly as it is. */
+const raw = (text) => console.log(text);
 const fail = (text) => {
   throw new Usage(text);
 };
@@ -76,7 +79,7 @@ export async function stranger(args) {
 
 function result(r, o, text) {
   if (o.json) {
-    say(JSON.stringify(r.ok ? data(r, o.full) : r, null, 1));
+    raw(JSON.stringify(r.ok ? data(r, o.full) : r, null, 1));
     return r.ok ? 0 : 1;
   }
   if (!r.ok) {
@@ -120,20 +123,20 @@ export async function lesson(args) {
   const o = only(parse(args, { flags: ['json', 'solution'] }), ['json', 'solution']);
   const [id, step] = o._;
   if (!id) {
-    if (o.json) return say(JSON.stringify(parts.map((p) => ({ ...p, lessons: lessons.filter((l) => l.part === p.id) })), null, 1)), 0;
+    if (o.json) return raw(JSON.stringify(parts.map((p) => ({ ...p, lessons: lessons.filter((l) => l.part === p.id) })), null, 1)), 0;
     for (const p of parts) say(bold(p.title), ...table(lessons.filter((l) => l.part === p.id).map((l) => [l.id, l.title, dim(l.line)])), '');
     say('Read one: antipode lesson cache. Work on one in your own editor: antipode start cache');
     return 0;
   }
   if (!about(id)) fail(`There is no lesson called ${id}. “antipode lesson” shows all of them, and “antipode find ${id}” looks for the word.`);
   const l = await loadLesson(id);
-  if (o.json) return say(JSON.stringify({ ...about(id), part: partOf(id).title, steps: l.steps.map((s, i) => ({ step: i, title: s.title, text: s.text, guess: s.guess && { ask: s.guess.ask, options: s.guess.options }, goal: s.goal?.say, hints: s.hints, because: s.because, knobs: s.knobs?.map((k) => k.label), solution: o.solution ? s.answer : s.answer && 'with --solution' })), ends: l.ends, recall: l.recall }, null, 1)), 0;
+  if (o.json) return raw(JSON.stringify({ ...about(id), part: partOf(id).title, steps: l.steps.map((s, i) => ({ step: i, title: s.title, text: s.text, guess: s.guess && { ask: s.guess.ask, options: s.guess.options }, goal: s.goal?.say, hints: s.hints, because: s.because, knobs: s.knobs?.map((k) => k.label), solution: o.solution ? s.answer : s.answer && 'with --solution' })), ends: l.ends, recall: l.recall }, null, 1)), 0;
   if (step === undefined) say(bold(about(id).title), about(id).line, '', ...table(l.steps.map((s, i) => [String(i), s.title, dim(s.goal ? plain(s.goal.say) : s.guess ? plain(s.guess.ask) : '')])), '', `A step in full: antipode lesson ${id} 0. On the page: #${id}`);
   else {
     const i = Number(step);
     if (!l.steps[i]) fail(`${id} has the steps 0 to ${l.steps.length - 1}.`);
     say(await text(l, i));
-    if (o.solution && l.steps[i].answer) say('', await solution(l, i));
+    if (o.solution && l.steps[i].answer) raw(`\n${await solution(l, i)}`);
   }
   return 0;
 }
@@ -152,6 +155,10 @@ export async function start(args) {
   const step = o.step === undefined ? l.steps.findIndex(isWork) : Number(o.step);
   if (step < 0) return say(`${about(id).title} has nothing to write. It is for the page: antipode open, and then #${id}`), 0;
   if (!l.steps[step]) fail(`${id} has the steps 0 to ${l.steps.length - 1}.`);
+  if (!isWork(l.steps[step])) {
+    const work = l.steps.flatMap((s, i) => (isWork(s) ? [i] : []));
+    fail(`Step ${step} has nothing to write. Read it with: antipode lesson ${id} ${step}. ${work.length ? `There is something to write in step ${work.join(', ')}.` : `The whole lesson is for the page: antipode open, and then #${id}`}`);
+  }
   await put(folder, { ...(await filesAt(l, step)), [STATE]: `${JSON.stringify({ lesson: id, step, hints: 0 })}\n` });
   say(await text(l, step), '', `The files are in ${bold(folder)}. Change them, and then: ${bold(`antipode check ${folder}`)}`);
   return 0;
@@ -172,7 +179,7 @@ export async function check(args) {
   const d = await desk(o._[0]);
   const s = d.l.steps[d.step];
   const r = await perform({ id: d.lesson, step: d.step, files: d.files });
-  if (o.json) return say(JSON.stringify({ lesson: d.lesson, step: d.step, ok: r.ok, mistake: r.mistake, read: r.read && Object.fromEntries(r.read), goal: r.goal, after: r.after }, null, 1)), r.goal?.met ? 0 : 1;
+  if (o.json) return raw(JSON.stringify({ lesson: d.lesson, step: d.step, ok: r.ok, mistake: r.mistake, read: r.read && Object.fromEntries(r.read), goal: r.goal, after: r.after }, null, 1)), r.goal?.met ? 0 : 1;
   if (!r.ok) return say(`${red('It did not run.')} ${mistake(r.mistake)}`), 1;
   if (r.read.length) say(...table(r.read), '');
   if (r.after) say(plain(r.after), '');
@@ -184,7 +191,7 @@ export async function check(args) {
 export async function hint(args) {
   const d = await desk(args[0]);
   const all = d.l.steps[d.step].hints ?? [];
-  if (!all.length) return say('This step has no hints. Read the goal again: ', plain(d.l.steps[d.step].goal.say)), 0;
+  if (!all.length) return say('This step has no hints.', ...(d.l.steps[d.step].goal ? [`${bold('Your goal.')} ${plain(d.l.steps[d.step].goal.say)}`] : [`Go on: antipode next ${d.folder}`])), 0;
   const i = Math.min(d.hints, all.length - 1);
   await d.keep({ hints: i + 1 });
   say(`${bold(`Hint ${i + 1} of ${all.length}.`)} ${plain(all[i])}`);
@@ -193,8 +200,21 @@ export async function hint(args) {
 
 export async function answer(args) {
   const d = await desk(args[0]);
-  say(await solution(d.l, d.step), '', plain(d.l.steps[d.step].because ?? ''));
+  raw(await solution(d.l, d.step));
+  if (d.l.steps[d.step].because) say('', plain(d.l.steps[d.step].because));
   return 0;
+}
+
+/** Write it down without covering anything: when the name is taken, the next one gets a number. */
+async function keep(folder, path, text) {
+  for (let n = 1; ; n++) {
+    const name = n === 1 ? path : path.replace(/mine$/, `mine-${n}`);
+    const there = await readFile(join(folder, name), 'utf8').catch(() => null);
+    if (there === text) return name;
+    if (there !== null) continue;
+    await writeFile(join(folder, name), text);
+    return name;
+  }
 }
 
 export async function next(args) {
@@ -213,15 +233,16 @@ export async function next(args) {
   }
   // The files of the next step, with what was right before. What they wrote stays next to it.
   const files = await filesAt(d.l, i);
+  const kept = [];
   for (const [path, now] of Object.entries(files)) {
     const mine = d.files[path];
     if (mine === now) continue;
-    if (mine !== undefined) await writeFile(join(d.folder, `${path}.mine`), mine);
+    if (mine !== undefined) kept.push(await keep(d.folder, `${path}.step-${d.step}.mine`, mine));
     await mkdir(join(d.folder, path, '..'), { recursive: true });
     await writeFile(join(d.folder, path), now);
   }
   await d.keep({ step: i, hints: 0 });
-  say(await text(d.l, i), '', dim('The files are those of this step now. Yours are next to them, with .mine at the end.'));
+  say(await text(d.l, i), '', dim(`The files are those of this step now.${kept.length ? ` What you wrote is still there: ${kept.join(', ')}.` : ''}`));
   return 0;
 }
 
@@ -253,7 +274,7 @@ export async function find(args) {
   const o = only(parse(args, { flags: ['json'] }), ['json']);
   const query = o._.join(' ') || fail('What are you looking for? For example: antipode find 1101, or: antipode find d1 rows');
   const r = search(query);
-  if (o.json) return say(JSON.stringify(r, null, 1)), 0;
+  if (o.json) return raw(JSON.stringify(r, null, 1)), 0;
   if (!Object.values(r).some((l) => l.length)) return say(`Nothing here knows “${query}”. Try one word, or ask Cloudflare’s documentation: https://developers.cloudflare.com/search/?q=${encodeURIComponent(query)}`), 1;
   const part = (title, list, show) => list.length && say(bold(title), ...list.flatMap((x) => show(x).filter(Boolean).map((l, i) => (i ? `    ${l}` : `  ${l}`))), '');
   part('Errors', r.errors, (e) => [`${bold(e.code)}  ${e.name}`, plain(e.means), `Repair: ${plain(e.repair)}`, dim(`${e.docs}  lesson ${e.lesson}`)]);
@@ -272,16 +293,16 @@ export async function threatList(args) {
   const [id] = o._;
   if (id) {
     const t = threat(id) ?? fail(`There is no threat called ${id}. “antipode threats” shows all of them.`);
-    if (o.json) return say(JSON.stringify(t, null, 1)), 0;
+    if (o.json) return raw(JSON.stringify(t, null, 1)), 0;
     say(bold(`${t.name}. ${t.short}`), '', plain(t.what), '', `${bold('What is new.')} ${plain(t.now)}`, '', bold('How you notice it'), ...t.signs.map((s) => `  ${plain(s)}`), '', bold('What stands in its way'),
       ...table(LAYERS.filter((l) => t.walls[l.id]).map((l) => [`  ${l.name}`, t.walls[l.id][0] === 2 ? green('stops it') : 'helps', plain(t.walls[l.id][1])])), '', `${bold('Do.')} ${plain(t.do)}`, '', dim([t.owasp.length && `OWASP ${t.owasp.join(', ')}`, `lessons ${t.lessons.join(', ')}`, `page #security-${t.id}`].filter(Boolean).join('  ')));
     return 0;
   }
   const have = o.have ? o.have.split(',') : null;
   for (const h of have ?? []) if (!HAVE.some((x) => x.id === h)) fail(`I do not know “${h}”. A project can have: ${HAVE.map((x) => x.id).join(', ')}.`);
-  if (o.file) return say(threatsFile(have ?? [], { name: o.name })), 0;
+  if (o.file) return raw(threatsFile(have ?? [], { name: o.name })), 0;
   const list = have ? mine(have) : threats;
-  if (o.json) return say(JSON.stringify({ layers: LAYERS, threats: list }, null, 1)), 0;
+  if (o.json) return raw(JSON.stringify({ layers: LAYERS, threats: list }, null, 1)), 0;
   for (const [group, title, about] of GROUPS) {
     const l = list.filter((t) => t.group === group);
     if (l.length) say(`${bold(title)}  ${dim(about)}`, ...table(l.map((t) => [`  ${t.id}`, t.name, dim(t.short)])), '');
@@ -309,13 +330,15 @@ export async function price(args) {
   for (const a of o._) {
     const m = /^([\w.]+)=([\d.,_]+) ?(k|m|b|thousand|million|billion)?$/i.exec(a) ?? fail(`I do not understand ${a}. It should look like workers.requests=10M.`);
     if (!METERS[m[1]]) fail(`There is no meter called ${m[1]}. There is ${Object.keys(METERS).join(', ')}.`);
+    // In half of the world, 30,5 is thirty and a half. Better ask than be wrong by a factor of ten.
+    if (!/^(\d+|\d{1,3}([,_]\d{3})+)(\.\d+)?$/.test(m[2])) fail(`I cannot read the number ${m[2]} in ${a}. Write it with a point for the part behind it, such as 30.5M, and with commas only between thousands, such as 1,000,000.`);
     const n = Number(m[2].replace(/[,_]/g, '')) * (SIZE[m[3]?.toLowerCase()] ?? 1);
     const gb = /^(r2|kv|d1)\.gb$/.exec(m[1]);
     if (gb) stored[gb[1]] = n;
     else usage[NAMES[m[1]] ?? m[1]] = n;
   }
   const b = bill(usage, { stored });
-  if (o.json) return say(JSON.stringify({ ...b, lines: b.lines.map((l) => ({ ...l, source: l.fact && link(fact(l.fact)) })), checked: CHECKED }, null, 1)), 0;
+  if (o.json) return raw(JSON.stringify({ ...b, lines: b.lines.map((l) => ({ ...l, source: l.fact && link(fact(l.fact)) })), checked: CHECKED }, null, 1)), 0;
   say(bold(`${dollars(b.total)} a month`), ...money(b), '', `Prices of the paid plan, checked on ${CHECKED}:`, ...[...new Set(b.lines.filter((l) => l.fact).map((l) => link(fact(l.fact))))].map((u) => `  ${u}`), 'Without the zone’s own plan (Free, Pro, Business), taxes, and whatever others charge you.');
   return 0;
 }
@@ -330,7 +353,8 @@ const HELP = {
 Learn
   antipode lesson                 all lessons
   antipode start objects          work on a lesson in your own editor, in the folder my/objects
-  antipode check my/objects       is the goal reached? Then: next. Stuck? hint, or answer
+  antipode check my/objects       is the goal reached? Stuck? hint my/objects, or answer my/objects
+  antipode next my/objects        the next step. What you wrote stays, under another name
   antipode find 1101              look up an error, a product, a number, a word
   antipode threats                what can happen to a site today, and what stops it
 
@@ -341,7 +365,10 @@ Try things out
   antipode price d1.read=2B       what a month costs
 
 More about one of them: antipode help run, help night, help stranger, help honest
-Every command that shows data also takes --json.`,
+Every command that shows data also takes --json. antipode --version says which one this is.
+
+If your terminal does not know the word antipode, type this instead, in the folder of Antipode:
+node bin/antipode.mjs lesson. Or type npm link there, once, and the word works everywhere.`,
   run: `antipode run [folder] [--say "…"]… [--night file] [--env name] [--seed file.sql] [--domain name] [--all] [--json]
 
 Reads the project in a folder: wrangler.jsonc, .json or .toml, the code with its packages and TypeScript, static files, migrations or schema.sql, and Terraform files. Then it runs the code in as many cities as the visitors need, with their distances, caches, databases and limits, and says what happened. No account, no network, no cost. The same input always gives the same output.

@@ -38,6 +38,6 @@ export function Line({ text }: { text: string }) {
 export const AskLine = ({ text }: { text: string }) => (
   <>
     <Line text={spoken(text, useOwn())} />
-    <div className="flex flex-wrap items-center gap-x-5 gap-y-2"><Where /><a className="link py-1.5" href="#mentor">How does this work?</a></div>
+    <div className="flex flex-wrap items-center gap-x-5 gap-y-2"><Where /><a className="link touch-target py-1.5" href="#mentor">How does this work?</a></div>
   </>
 );

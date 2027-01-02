@@ -5,3 +5,8 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+
+# Every file in here has a part of its content in its name. So a browser may keep it for a year without asking again:
+# a new version has a new name.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

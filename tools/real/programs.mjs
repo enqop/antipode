@@ -38,6 +38,10 @@ export const programs = [
     headersMissing: () => new Headers().get('x'),
     cookies: () => { const h = new Headers(); h.append('set-cookie', 'a=1'); h.append('set-cookie', 'b=2'); return [h.getSetCookie(), h.get('set-cookie')]; },
     headersOrder: () => [...new Headers({ b: '2', a: '1', c: '3' }).keys()],
+    changeIncoming: (env, request) => request.headers.set('x-user', 'ana'),
+    dropIncoming: (env, request) => request.headers.delete('x-user'),
+    changeCopy: (env, request) => { const r = new Request(request); r.headers.set('x-user', 'ana'); return r.headers.get('x-user'); },
+    changeClone: (env, request) => { const r = request.clone(); r.headers.set('x-user', 'ana'); return r.headers.get('x-user'); },
     immutable: async () => { const r = new Response('x', { headers: { a: '1' } }); const s = new Response(r.body, r); s.headers.set('a', '2'); return s.headers.get('a'); },
     copyWith: async () => { const r = new Response('x', { status: 201, headers: { a: '1' } }); const s = new Response('y', r); return [s.status, s.headers.get('a'), await s.text()]; },
     method: (env, request) => [request.method, new URL(request.url).pathname],
@@ -117,6 +121,12 @@ export const programs = [
     upsert: async (env) => (await env.DB.prepare("INSERT INTO tickets (owner, seats) VALUES ('ana', 5) ON CONFLICT (owner) DO UPDATE SET seats = excluded.seats RETURNING seats").first()),
     types: (env) => env.DB.prepare("SELECT 1.5 AS f, 'x' AS t, NULL AS n, 1 = 1 AS b").first(),
     changesOfNone: async (env) => (await env.DB.prepare("UPDATE tickets SET seats = 9 WHERE owner = 'nobody'").run()).meta.changes,
+    begin: (env) => env.DB.prepare('BEGIN TRANSACTION').run(),
+    beginExec: (env) => env.DB.exec('BEGIN TRANSACTION'),
+    commit: (env) => env.DB.prepare('COMMIT').run(),
+    savepoint: (env) => env.DB.batch([env.DB.prepare('SAVEPOINT one'), env.DB.prepare('SELECT 1')]),
+    hundred: async (env) => (await env.DB.prepare(`SELECT 1 AS n WHERE 1 IN (${Array(100).fill('?').join()})`).bind(...Array(100).fill(1)).all()).results,
+    hundredAndOne: async (env) => (await env.DB.prepare(`SELECT 1 AS n WHERE 1 IN (${Array(101).fill('?').join()})`).bind(...Array(101).fill(1)).all()).results,
     session: async (env) => { const s = env.DB.withSession('first-primary'); const n = await s.prepare('SELECT count(*) AS n FROM tickets').first('n'); return [n, typeof s.getBookmark()]; },
   }, { d1: ['DB'] }),
   group('R2', {
@@ -141,6 +151,11 @@ export const programs = [
     another: (env) => env.ROOM.getByName('b').add(1),
     byId: async (env) => { const id = env.ROOM.idFromName('a'); return [await env.ROOM.get(id).add(0), id.toString().length, id.equals(env.ROOM.idFromName('a')), id.name]; },
     fetch: async (env) => { const r = await env.ROOM.getByName('a').fetch('https://room/x', { method: 'POST', body: 'hi' }); return [r.status, await r.text()]; },
+    fetchChange: async (env) => (await env.ROOM.getByName('a').fetch('https://room/change')).text(),
+    changeArrived: async (env) => (await env.ROOM.getByName('a').fetch('https://room/x')).headers.set('a', '1'),
+    changeArrivedClone: async (env) => (await env.ROOM.getByName('a').fetch('https://room/x')).clone().headers.set('a', '1'),
+    begin: (env) => env.ROOM.getByName('s').ask('BEGIN'),
+    hundredAndOne: (env) => env.ROOM.getByName('s').ask(`SELECT 1 AS n WHERE 1 IN (${Array(101).fill('?').join()})`, 101),
     throws: (env) => env.ROOM.getByName('a').fail(),
     noMethod: (env) => env.ROOM.getByName('a').nothing(),
     sql: (env) => env.ROOM.getByName('s').rows(),
@@ -161,7 +176,8 @@ export const programs = [
     extra: `export class Room extends DurableObject {
   async add(n) { const now = ((await this.ctx.storage.get('n')) ?? 0) + n; await this.ctx.storage.put('n', now); return now; }
   async slowAdd() { const now = ((await this.ctx.storage.get('n')) ?? 0) + 1; await this.ctx.storage.put('n', now); return now; }
-  async fetch(request) { return new Response(request.method + ' ' + new URL(request.url).pathname + ' ' + (await request.text()), { status: 201 }); }
+  ask(sql, n = 0) { return this.ctx.storage.sql.exec(sql, ...Array(n).fill(1)).toArray(); }
+  async fetch(request) { if (request.url.endsWith('/change')) request.headers.set('a', '1'); return new Response(request.method + ' ' + new URL(request.url).pathname + ' ' + (await request.text()), { status: 201 }); }
   fail() { throw new TypeError('no more seats'); }
   rows() { const { sql } = this.ctx.storage; sql.exec('CREATE TABLE IF NOT EXISTS t (id INTEGER PRIMARY KEY, w TEXT)'); sql.exec('INSERT INTO t (w) VALUES (?), (?)', 'a', 'b'); const c = sql.exec('SELECT * FROM t ORDER BY id'); return [c.columnNames, c.toArray(), [...sql.exec('SELECT w FROM t').raw()]]; }
   one() { return this.ctx.storage.sql.exec('SELECT count(*) AS n FROM t').one(); }

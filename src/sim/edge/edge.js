@@ -5,6 +5,7 @@
 // server that the site had all along. The order of the gates is Cloudflare's:
 // developers.cloudflare.com/ruleset-engine/reference/phases-list
 
+import { fact } from '../../../facts/facts.js';
 import { MODEL } from '../numbers.js';
 import { nearest, roundTrip, km, place as placeOf } from '../geo.js';
 import { Request, Response, arrived } from '../http.js';
@@ -28,6 +29,8 @@ const ATTACKS = [
 /** The Cloudflare Free Managed Ruleset. */
 const FREE_RULES = '77454fe2d30c4220b5701f6fdfb893ba';
 const PLANS = ['free', 'pro', 'business', 'enterprise'];
+/** The longest period of a rate limit, in seconds, on each plan. */
+const LONGEST = fact('ratelimit.longest').v;
 /** Programs that say who they are in a way that Cloudflare does not let in on workers.dev. */
 const LAZY = /^python-urllib/i;
 
@@ -44,6 +47,9 @@ export class Edge {
     this.level = PLANS.indexOf(this.plan);
     this.rules = {};
     for (const { phase, rules } of zone.rulesets ?? []) {
+      // Terraform has read the numbers before. What a plan allows is only known here.
+      const patient = phase === 'http_ratelimit' && rules.find((r) => r.ratelimit?.period > LONGEST[this.level]);
+      if (patient) throw new RuleError(`On the ${PLANS[this.level]} plan, a rate limit can count for ${LONGEST[this.level]} seconds at most, and this one says ${patient.ratelimit.period}.`, 0);
       if (phase === 'http_request_firewall_managed' && this.level < 1 && rules.some((r) => r.action === 'execute' && r.action_parameters?.id !== FREE_RULES)) {
         throw new RuleError('The big set of managed rules comes with the Pro plan. The free plan has a small one, which is always on.', 0);
       }
@@ -488,14 +494,15 @@ export class Edge {
 
   /** What the cache rules say about this request. */
   #cacheRules(facts, cf) {
-    const out = {};
+    // A request with a pass is about one person. That matters when the answer is kept.
+    const out = { pass: Boolean(facts?.request.headers.has('authorization')) };
     for (const rule of this.rules.http_request_cache_settings ?? []) {
       if (!facts || !rule.test(facts)) continue;
       const p = rule.action_parameters ?? {};
-      if (p.cache != null) out.eligible = p.cache;
+      if (p.cache != null) Object.assign(out, { eligible: p.cache, rule: true });
       if (p.edge_ttl?.mode === 'override_origin') out.edgeTtl = p.edge_ttl.default;
       for (const s of p.edge_ttl?.status_code_ttl ?? []) (out.statusTtl ??= {})[s.status_code] = s.value;
-      if (p.cache_key?.custom_key?.query_string?.exclude) out.ignoreQuery = p.cache_key.custom_key.query_string.exclude;
+      if (p.cache_key?.custom_key?.query_string) out.query = p.cache_key.custom_key.query_string;
     }
     if (cf?.cacheEverything) out.eligible = true;
     if (cf?.cacheTtl != null) Object.assign(out, { eligible: true, edgeTtl: cf.cacheTtl });
@@ -559,8 +566,15 @@ export class Edge {
       // cloudflared looks through its list from the top and takes the first line that fits.
       const line = t.ingress.find((l) => !l.hostname || l.hostname === url.hostname || (l.hostname.startsWith('*.') && url.hostname.endsWith(l.hostname.slice(1))));
       const status = /^http_status:(\d+)/.exec(line?.service ?? 'http_status:503')?.[1];
-      const port = Number(/:(\d+)\/?$/.exec(line?.service ?? '')?.[1] ?? 80);
-      return { tunnel: t, status: status && Number(status), service: line?.service, server: this.servers.find((s) => s.port === port) };
+      const scheme = /^(\w+):\/\//.exec(line?.service ?? '')?.[1];
+      const port = Number(/:(\d+)\/?$/.exec(line?.service ?? '')?.[1] ?? (scheme === 'https' ? 443 : 80));
+      const server = this.servers.find((s) => s.port === port);
+      // The line and the program have to speak the same language.
+      const deaf = !server || status ? null
+        : scheme === 'https' && !server.https ? `cloudflared speaks https with ${server.name}, and that only understands http`
+        : scheme && !/^https?$/.test(scheme) ? `the line for this name carries ${scheme}, and a browser asks for a page`
+        : null;
+      return { tunnel: t, status: status && Number(status), service: line?.service, server, deaf };
     }
     // An address where nobody is, or a name that leads nowhere: two different errors.
     return this.servers.find((s) => s.ip === record.content || s.hostname === record.content) ?? (record.type === 'CNAME' ? null : { missing: record.content });
@@ -626,6 +640,7 @@ export class Edge {
     if (tunnel && !tunnel.connected) return fail(1033, 30, 'the tunnel is not connected', 530);
     if (tunnel && found.status) return { response: new Response(`${found.status} from cloudflared`, { status: found.status }) };
     if (tunnel && !server) return fail(502, roundTrip(at, planet.home), `cloudflared finds nothing at ${found.service}`);
+    if (tunnel && found.deaf) return fail(502, roundTrip(at, planet.home), found.deaf);
     if (!tunnel) {
       if (server.dark) return fail(522, planet.fact('error.522').v, `${server.name} is silent`);
       if (server.firewall === 'closed') return fail(522, planet.fact('error.522').v, 'the firewall of the server drops every packet');
@@ -715,7 +730,13 @@ export class Edge {
         return arrived(response, url.href);
       }
       const there = runtime.resources.internet?.[url.hostname] ?? this.zone.elsewhere?.[url.hostname];
-      if (!there) return arrived(page(1016, 530, 'edge'), url.href);
+      if (!there) {
+        // Nobody has this name here. To find that out takes a moment too, and in this moment others can come in.
+        const look = inv.trace.open('wait', `nobody is called ${url.hostname}`, { at: inv.at.id });
+        await planet.sleep(20);
+        inv.trace.close(look, { failed: 'error 1016' });
+        return arrived(page(1016, 530, 'edge'), url.href);
+      }
       const to = there.at === 'edge' ? inv.at : placeOf(there.at ?? 'IAD');
       const r = await inv.trip('fetch', `${url.hostname}${url.pathname.length > 1 && url.pathname.length < 24 ? url.pathname : ''}`, to, async () => {
         await planet.sleep((typeof there.ms === 'function' ? there.ms(planet) : there.ms) ?? 50);
@@ -788,11 +809,22 @@ const compileValue = (field, facts) => {
   return field === 'http.request.uri.path' ? facts.url.pathname : field === 'http.host' ? facts.url.hostname : '';
 };
 
-function keyOf(url, { ignoreQuery } = {}) {
-  if (!ignoreQuery) return url.href;
+/**
+ * Under which name is this kept? A cache rule can leave out parts of the question
+ * after the "?", or name the only parts that count.
+ */
+export function keyOf(url, { query } = {}) {
+  const { include, exclude } = query ?? {};
+  const all = (x) => x === '*' || x?.all === true || x?.list?.includes('*');
+  const list = (x) => [x?.list ?? (typeof x === 'object' && !Array.isArray(x) ? [] : x)].flat();
+  if ((!include && !exclude) || all(include)) return url.href;
   const u = new URL(url);
-  if (ignoreQuery.all || ignoreQuery === '*' || ignoreQuery.list?.includes('*')) u.search = '';
-  else for (const k of ignoreQuery.list ?? ignoreQuery) u.searchParams.delete(k);
+  if (all(exclude)) u.search = '';
+  else if (exclude) for (const k of list(exclude)) u.searchParams.delete(k);
+  else {
+    const counts = new Set(list(include));
+    for (const k of new Set(u.searchParams.keys())) if (!counts.has(k)) u.searchParams.delete(k);
+  }
   return u.href;
 }
 

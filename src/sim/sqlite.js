@@ -1,6 +1,7 @@
 // A real SQLite, the same database D1 and Durable Objects are built on, plus an
 // answer to the question the bill depends on: how many rows did it look at?
 
+import { fact } from '../../facts/facts.js';
 import make from '../../vendor/sqlite.js';
 import { tokenize } from './code.js';
 
@@ -16,9 +17,15 @@ async function wasm() {
   return WebAssembly.compile(await (await fetch(url)).arrayBuffer());
 }
 
+/** Get it now, for a place that has no network later. After a failure, the next one tries again. */
+export const warm = () => (compiled ??= wasm().catch((e) => {
+  compiled = undefined;
+  throw e;
+}));
+
 /** A SQLite that lives in simulated time. */
 export async function sqlite(Date, dice) {
-  const module = await (compiled ??= wasm());
+  const module = await warm();
   const crypto = { getRandomValues: (a) => a.fill(0).map(() => Math.floor(dice() * 256)) };
   const SQL = await make(Date, crypto)({
     instantiateWasm(imports, done) {
@@ -28,6 +35,11 @@ export async function sqlite(Date, dice) {
   });
   return () => new Database(SQL);
 }
+
+/** How many values one question can have. */
+const PARAMETERS = fact('d1.parameters').v;
+/** Cloudflare's own words. In D1, the way to do several things as one is env.DB.batch(). */
+const NO_TRANSACTION = "To execute a transaction, please use the state.storage.transaction() or state.storage.transactionSync() APIs instead of the SQL BEGIN TRANSACTION or SAVEPOINT statements. The JavaScript API is safer because it will automatically roll back on exceptions, and because it interacts correctly with Durable Objects' automatic atomic write coalescing.";
 
 class Database {
   #db;
@@ -43,6 +55,22 @@ class Database {
     let n = 0;
     for (const s of statements(sql)) (this.run(s), n++);
     return n;
+  }
+
+  /** The same, for a question that comes from a Worker. There, two things are not allowed. */
+  ask(sql, params = []) {
+    if (/^(?:\s|--.*\n|\/\*[\s\S]*?\*\/)*(begin|commit|end|rollback|savepoint|release)\b/i.test(sql)) throw Object.assign(new Error(NO_TRANSACTION), { plain: true });
+    if (wants(sql) > PARAMETERS) {
+      // The place of the first one that is too many.
+      let at = 0;
+      let n = 0;
+      for (const t of words(sql)) {
+        if (t.type !== 'string' && t.type !== 'comment' && t.text.startsWith('?') && ++n > PARAMETERS) break;
+        at += new TextEncoder().encode(t.text).length;
+      }
+      throw new Error(`too many SQL variables at offset ${at}`);
+    }
+    return this.run(sql, params);
   }
 
   /** One statement. Returns its rows and what they cost. */

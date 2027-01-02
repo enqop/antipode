@@ -74,7 +74,7 @@ export class Planet {
     if (++this.turns.n > this.turns.max) {
       const who = this.clock.owner;
       if (who) who.outOfTime = true;
-      throw new OutOfTime(who?.limit ?? 0);
+      throw new OutOfTime(who ? who.limit : null);
     }
     return true;
   };

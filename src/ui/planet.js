@@ -51,7 +51,7 @@ export class PlanetMap {
     };
     return (this.c = {
       sea: v('--map-sea'), land: v('--map-land'), night: v('--map-night'), rim: v('--map-rim'), plate: v('--map-plate'), plate2: v('--map-plate-2'),
-      far: v('--far'), near: v('--near'), code: v('--code'), ink: v('--ink'), paper: v('--card'), dot: v('--map-dot'), label: v('--map-label'), halo: v('--map-sea'), good: v('--good'),
+      far: v('--far'), near: v('--near'), code: v('--code'), ink: v('--ink'), paper: v('--card'), dot: v('--map-dot'), label: v('--map-label'), halo: v('--map-sea'), good: v('--good'), bad: v('--ember'),
     });
   }
 
@@ -332,6 +332,21 @@ export class PlanetMap {
       ctx.fill();
     }
     ctx.globalAlpha = 1;
+  }
+
+  cross(p, r, color) {
+    const { ctx } = this;
+    const [x, y] = this.xy(p.lon, p.lat);
+    for (const [width, ink] of [[4.5, this.c.sea], [2, color]]) {
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      ctx.moveTo(x - r, y - r);
+      ctx.lineTo(x + r, y + r);
+      ctx.moveTo(x + r, y - r);
+      ctx.lineTo(x - r, y + r);
+      ctx.stroke();
+    }
   }
 
   label(text, x, y, { below = false, color = this.c.label, size = 12, bold = false, align = 'center', polite = false } = {}) {

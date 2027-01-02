@@ -19,6 +19,8 @@ export const nameOf = (id) => {
     return id;
   }
 };
+/** Nothing came, or an error of the site. A 404 or a "no" is an answer. */
+export const broke = (v) => Boolean(v.failed) || v.status >= 500;
 /** A short name for a visit: who it was, or where from. */
 export const caller = (v) => v.who ?? nameOf(v.from);
 export const good = (v) => !v.failed && v.status < 400;

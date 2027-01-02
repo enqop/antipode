@@ -8,7 +8,7 @@
 import { told } from '../sqlite.js';
 import { MODEL } from '../numbers.js';
 import { nearest, place, REGIONS, HOMES } from '../geo.js';
-import { Request, Response } from '../http.js';
+import { Request, Response, arrived, knocked } from '../http.js';
 import { Invocation, Trace } from '../trace.js';
 
 const PATIENCE = 10_000;
@@ -59,10 +59,10 @@ export class ObjectNamespace {
         if (method === 'fetch') {
           return (input, init) => call(`${this.className} "${name}" fetch`, async (o, object) => {
             if (typeof o.fetch !== 'function') throw new TypeError('Handler does not export a fetch() function.');
-            const r = await o.fetch(new Request(input, init));
+            const r = await o.fetch(knocked(new Request(input, init)));
             if (!(r instanceof Response)) throw new TypeError('Incorrect type for Promise: the Promise did not resolve to \'Response\'.');
             if (r.webSocket) r.webSocket.wire.object = object;
-            return r;
+            return arrived(r, String(input.url ?? input));
           });
         }
         return (...args) => {
@@ -269,7 +269,7 @@ class DurableThing {
       exec(query, ...params) {
         let r;
         try {
-          r = open().run(query, params);
+          r = open().ask(query, params);
         } catch (e) {
           throw new Error(told(e));
         }

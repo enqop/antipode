@@ -75,13 +75,16 @@
 
   /* The editor: a text field with a colored copy of its text behind it */
   .paper-roll { display: flex; overflow: auto; font: 400 .89rem/1.6 var(--mono); position: relative; }
-  .gutter { position: sticky; left: 0; z-index: 1; background: var(--card); padding: .6em .5em .6em .7em; text-align: right; color: var(--soft); user-select: none; flex: none; }
-  .gutter span { display: block; opacity: .92; }
-  .gutter .bad { background: var(--ember-fill); color: var(--on-ember); opacity: 1; border-radius: 3px; padding-inline: .3em; margin-inline: -.3em; }
-  .gutter .hot { background: var(--good-wash); color: var(--good); opacity: 1; border-radius: 3px; padding-inline: .3em; margin-inline: -.3em; font-weight: 700; }
   .paper { position: relative; flex: 1; min-width: 0; }
-  .paper pre, .paper textarea { font: inherit; tab-size: 2; margin: 0; padding: .6em .8em .6em .4em; white-space: pre; border: 0; display: block; }
+  .paper pre, .paper textarea { font: inherit; tab-size: 2; margin: 0; padding: .6em .8em .6em 3.4em; white-space: pre-wrap; overflow-wrap: anywhere; border: 0; display: block; width: 100%; font-variant-ligatures: none; }
   .paper pre { pointer-events: none; }
+  /* The number stands at the first row of its line, and the rows below it have none. */
+  .paper pre > div { position: relative; min-height: 1.6em; }
+  .paper pre > div::before { content: attr(data-n); position: absolute; right: calc(100% + .5em); min-width: 1.6em; padding-inline: .3em; text-align: right; color: var(--soft); border-radius: 3px; white-space: nowrap; overflow-wrap: normal; }
+  .paper pre > .bad::before { background: var(--ember-fill); color: var(--on-ember); }
+  .paper pre > .hot::before { background: var(--good-wash); color: var(--good); font-weight: 700; }
+  .paper pre > .hot { background: color-mix(in oklab, var(--good-wash) 60%, transparent); }
+  .keys { display: none; }
   .paper textarea { position: absolute; inset: 0; resize: none; background: none; color: transparent; caret-color: var(--ink); overflow: hidden; }
   .paper textarea:focus-visible { outline-offset: -2px; box-shadow: none; }
   .paper textarea::selection { background: color-mix(in srgb, var(--blue) 28%, transparent); color: transparent; }
@@ -90,6 +93,8 @@
 /* A finger is wider than an arrow, and a phone enlarges the page when a text field has small letters. */
 @media (pointer: coarse) {
   .paper-roll { font-size: 1rem; }
+  .paper pre, .paper textarea { padding-inline: 2.7em .4em; }
+  .keys { display: flex; }
   [data-slot="toggle-group"] > button, main [role="group"] > button[aria-pressed], main [role="radiogroup"] > button { min-height: 2.6rem; }
 }
 /* A phone on its side: the menu does not stay. */

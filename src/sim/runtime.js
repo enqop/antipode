@@ -6,7 +6,7 @@ import { HTMLRewriter } from './rewriter.js';
 import { MODEL } from './numbers.js';
 import { place, REGIONS, nearest } from './geo.js';
 import { load, whereIn, CodeError } from './code.js';
-import { Request, Response, arrived, textOf, tidy } from './http.js';
+import { Request, Response, arrived, knocked, textOf, tidy } from './http.js';
 import { Invocation } from './trace.js';
 import { KV } from './services/kv.js';
 import { R2 } from './services/r2.js';
@@ -391,7 +391,7 @@ export class Runtime {
       iso.running++;
       own.use(MODEL.workerCpu);
       await own.pay();
-      const response = await planet.clock.call(own, () => run(iso.module, 'fetch', request, iso.env, this.context(own)));
+      const response = await planet.clock.call(own, () => run(iso.module, 'fetch', knocked(request), iso.env, this.context(own)));
       if (own.outOfTime) throw Object.assign(new Error('Too much.'), { code: 1102 });
       if (!(response instanceof Response)) {
         throw new TypeError(`Incorrect type for Promise: the Promise did not resolve to 'Response'. ${response === undefined ? 'Your function returned nothing. Is a `return` missing?' : `It returned ${typeof response === 'string' ? 'a text' : 'something else'}. Wrap it: \`new Response(…)\`${typeof response === 'string' ? '' : ' or `Response.json(…)`'}.`}`);

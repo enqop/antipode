@@ -29,7 +29,9 @@
 .diagram .part svg { width: 24px; height: 24px; color: var(--tone); flex: none; } .diagram .part span { overflow-wrap: anywhere; text-wrap: balance; }
 .diagram.small .part { font-size: .8rem; } .diagram.small .part svg { width: 20px; height: 20px; }
 .diagram .part.live { border-color: var(--signal); box-shadow: 0 0 0 2px var(--signal); }
-.diagram .part.unused { opacity: .4; } .diagram .part.unused:is(:hover, :focus-visible) { opacity: 1; }
+/* What this way does not touch steps back: its edge, its sign and its color. Its name can still be read. */
+.diagram .part.unused { background: var(--card); box-shadow: none; border-color: color-mix(in oklab, var(--line) 55%, transparent); color: var(--soft); } .diagram .part.unused svg { opacity: .4; }
+.diagram .part.unused:is(:hover, :focus-visible) { color: var(--ink); } .diagram .part.unused:is(:hover, :focus-visible) svg { opacity: 1; }
 .diagram .stay { z-index: 3; }
 .diagram-legend { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; } .diagram-legend li { display: flex; align-items: center; gap: .45rem; } .diagram-legend i { width: 12px; height: 12px; border-radius: 4px; background: color-mix(in oklab, var(--tone) 25%, var(--card)); border: 1.5px solid var(--tone); }
 @keyframes runner { from { offset-distance: 0%; } to { offset-distance: 100%; } }

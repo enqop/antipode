@@ -46,8 +46,9 @@ export class Trace {
 
 /** Thrown inside a Worker whose processor time is used up. */
 export class OutOfTime extends Error {
+  /** Without a number, it was not a visit but the top of the file, which runs before anybody comes. */
   constructor(ms) {
-    super(`Worker exceeded CPU time limit of ${ms} ms.`);
+    super(ms === null ? 'Script startup exceeded CPU time limit. The code outside of all functions runs once, before the first visitor, and it has to end quickly. Is there a loop that never ends?' : `Worker exceeded CPU time limit${ms === undefined ? '' : ` of ${ms} ms`}.`);
     this.code = 1102;
   }
 }

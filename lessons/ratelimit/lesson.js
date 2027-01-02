@@ -10,6 +10,9 @@ const SCHOOL = '198.51.100.9';
 const script = (n, perSecond, more = {}) => Array.from({ length: n }, (_, i) => ({ from: 'stockholm', name: 'the script', ip: STUDENT, agent: 'python-requests/2.32', path: '/api/sky', at: (i * 1000) / perSecond, browser: false, ...more }));
 const others = [['lisbon', 'Rui'], ['tokyo', 'Kenji'], ['mumbai', 'Priya'], ['newyork', 'Omar'], ['lima', 'Lucía'], ['berlin', 'Greta'], ['lagos', 'Ada'], ['santiago', 'Ana']]
   .map(([from, name], i) => ({ from, name, path: '/api/sky', at: 1500 + i * 700, browser: false }));
+/** Who has a key, and somebody who has none and makes one up each time. */
+const keys = { 'stockholm-7': 'a student in Stockholm', ...Object.fromEntries(Array.from({ length: 30 }, (_, i) => [`porto-${i}`, 'a school in Porto'])) };
+const invented = Array.from({ length: 12 }, (_, i) => ({ from: 'london', name: 'a guesser', at: 700 + i * 400, browser: false, do: (v) => v.get('/api/sky', { headers: { 'x-api-key': `my-key-${i}` } }) }));
 const isScript = (v) => v.who === 'the script';
 const rest = (r) => r.visits.filter((v) => !isScript(v));
 
@@ -111,7 +114,7 @@ Can they get more than 100 answers in ten seconds?`,
     {
       title: 'Count people, not addresses',
       text: `
-The observatory now gives a free key to everybody who asks. The key comes with each request, and a Worker looks at it. So the Worker knows who is asking.
+The observatory now gives a free key to everybody who asks. The key comes with each request, and a Worker looks it up in a list, the [[KV]] store with the name \`KEYS\`. A key that nobody has given out gets the answer 401. So the Worker knows who is asking.
 
 In \`wrangler.jsonc\` there is a counter with the name \`FAIR\`. The code can ask it:
 
@@ -125,20 +128,22 @@ It counts one more for this text, and says if that is still within the limit.`,
         test: (r) => {
           const lost = count(r.visits, (v) => v.who === 'a child' && v.status !== 200);
           if (lost) return `${lost} questions from the school got no answer. Do they share one counter?`;
+          const invented = r.visits.filter((v) => v.who === 'a guesser' && v.status !== 401);
+          if (invented.length) return `Somebody invents a new key for every request, and gets ${invented[0].status}. A key that is not in KEYS should hear 401.`;
           const got = count(r.visits, (v) => isScript(v) && v.status === 200);
           if (got > 20) return `The script got ${got} answers.`;
           return count(r.visits, (v) => isScript(v) && v.status === 429) > 0 || `The script should hear 429, and not ${r.visits.find((v) => isScript(v) && v.status !== 200)?.status}.`;
         },
-        met: 'The same school, the same address, and a much lower limit. It works because you count the right thing.',
+        met: 'The same school, the same address, and a much lower limit. It works because you count the right thing. And it only works because the Worker looks the key up first. **A counter for each key is no limit at all if anybody can invent a new key.**',
       },
       hints: [
-        'Ask the counter before you pass the request on: `const { success } = await env.FAIR.limit({ key });`',
+        'Ask the counter after the key was found, and before you pass the request on: `const { success } = await env.FAIR.limit({ key });`',
         'If `success` is false, answer yourself: `new Response(\'…\', { status: 429 })`.',
       ],
       answer: { 'src/index.js': [["    return fetch(request);", "    const { success } = await env.FAIR.limit({ key });\n    if (!success) {\n      return new Response('Slow down, please. Try again in ten seconds.', {\n        status: 429,\n        headers: { 'retry-after': '10' },\n      });\n    }\n\n    return fetch(request);"]] },
       because: 'An answer that says how long to wait is a kindness, and it is also useful. Programs that read `retry-after` stop knocking.',
       views: ['answers', 'load', 'logs'],
-      scene: () => ({ server, people: [...script(300, 40).map((p) => ({ ...p, path: undefined, do: (v) => v.get('/api/sky', { headers: { 'x-api-key': 'stockholm-7' } }) })), ...Array.from({ length: 90 }, (_, i) => ({ from: 'lisbon', name: 'a child', ip: SCHOOL, at: 500 + i * 75, browser: false, do: (v) => v.get('/api/sky', { headers: { 'x-api-key': `porto-${i % 30}` } }) }))] }),
+      scene: () => ({ server, resources: { kv: { KEYS: keys } }, people: [...invented, ...script(300, 40).map((p) => ({ ...p, path: undefined, do: (v) => v.get('/api/sky', { headers: { 'x-api-key': 'stockholm-7' } }) })), ...Array.from({ length: 90 }, (_, i) => ({ from: 'lisbon', name: 'a child', ip: SCHOOL, at: 500 + i * 75, browser: false, do: (v) => v.get('/api/sky', { headers: { 'x-api-key': `porto-${i % 30}` } }) }))] }),
       read: (r) => [['Children without an answer', num(count(r.visits, (v) => v.who === 'a child' && v.status !== 200))], ['Script: answers', num(count(r.visits, (v) => isScript(v) && v.status === 200))], ['Script: 429', num(count(r.visits, (v) => isScript(v) && v.status === 429))]],
     },
   ],

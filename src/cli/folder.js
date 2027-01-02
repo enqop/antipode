@@ -9,7 +9,7 @@ import { createRequire } from 'node:module';
 import * as nodeModule from 'node:module';
 import { extname, join, posix, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { jsonc, terraform, ConfigError } from '../sim/config.js';
+import { about, jsonc, shapes, terraform, ConfigError } from '../sim/config.js';
 import { hcl, wanted } from '../sim/hcl.js';
 import { tokenize } from '../sim/code.js';
 import { toml } from './toml.js';
@@ -51,6 +51,7 @@ export async function readFolder(folder, { env, seed, domain } = {}) {
     if (!(await exists(join(root, name)))) continue;
     const source = await text(join(root, name));
     config = name.endsWith('.toml') ? toml(source, name) : jsonc(source, name);
+    sound(config, name, source);
     out.configFile = name;
     break;
   }
@@ -60,6 +61,7 @@ export async function readFolder(folder, { env, seed, domain } = {}) {
   }
 
   if (config) {
+    if (env) sound(config, out.configFile);
     await code(root, config, out);
     await stores(root, config, out, seed);
     config = tidy(config, out);
@@ -76,6 +78,12 @@ export async function readFolder(folder, { env, seed, domain } = {}) {
   if (own && !domain && own !== out.zone.name) out.zone.front = own;
   out.config = config;
   return out;
+}
+
+/** A text where a list should be would break everything that comes later. */
+function sound(config, file, source = '') {
+  const [wrong] = shapes(config);
+  if (wrong) throw new ConfigError(wrong.replaceAll('wrangler.jsonc', file), file, about(source, wrong));
 }
 
 // -------------------------------------------------------------------- code ---

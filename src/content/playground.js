@@ -1,7 +1,7 @@
 // The playground: a few beginnings, and what happens when somebody presses the button.
 
 import { night } from '../sim/night.js';
-import { ConfigError, jsonc } from '../sim/config.js';
+import { about, ConfigError, jsonc, shapes } from '../sim/config.js';
 import { dollars } from '../sim/bill.js';
 
 const conf = (more = '') => `{
@@ -296,23 +296,28 @@ export const additions = [
 /** How the same files go to a real account. */
 export function commands(files) {
   const out = [];
+  const text = files['wrangler.jsonc'];
   let c = null;
   try {
-    c = files['wrangler.jsonc'] && jsonc(files['wrangler.jsonc']);
+    const read = text && jsonc(text);
+    if (text && !shapes(read).length) c = read;
   } catch {
-    out.push(['`wrangler.jsonc` has a mistake at the moment, so this list is not complete.', 'npx wrangler check']);
+    // Said below: it is the same for a comma too few and for a text in place of a list.
+  }
+  if (text !== undefined && !c) {
+    out.push(['`wrangler.jsonc` has a mistake at the moment, so this list is not complete.', 'npx wrangler deploy --dry-run']);
   }
   if (c) {
     out.push(['Install Wrangler, Cloudflare’s command line tool, and sign in. Then try it at home first.', 'npm install --save-dev wrangler\nnpx wrangler login\nnpx wrangler dev']);
     const make = [
-      ...(c.d1_databases ?? []).map((d) => `npx wrangler d1 create ${d.database_name}`),
+      ...(c.d1_databases ?? []).map((d) => `npx wrangler d1 create ${d.database_name ?? d.binding}`),
       ...(c.kv_namespaces ?? []).map((k) => `npx wrangler kv namespace create ${k.binding}`),
       ...(c.r2_buckets ?? []).map((b) => `npx wrangler r2 bucket create ${b.bucket_name}`),
       ...(c.queues?.producers ?? []).map((q) => `npx wrangler queues create ${q.queue}`),
       ...(c.vectorize ?? []).map((v) => `npx wrangler vectorize create ${v.index_name} --dimensions=768 --metric=cosine`),
     ];
     if (make.length) out.push([`Make what your Worker uses.${c.d1_databases || c.kv_namespaces ? ' The command prints an id. Put it into `wrangler.jsonc`, in place of the invented one.' : ''}`, make.join('\n')]);
-    if (files['schema.sql'] && c.d1_databases?.[0]) out.push(['Build the tables: once at home, once for the world.', `npx wrangler d1 execute ${c.d1_databases[0].database_name} --local --file schema.sql\nnpx wrangler d1 execute ${c.d1_databases[0].database_name} --remote --file schema.sql`]);
+    if (files['schema.sql'] && c.d1_databases?.[0]) out.push(['Build the tables: once at home, once for the world.', `npx wrangler d1 execute ${c.d1_databases[0].database_name ?? c.d1_databases[0].binding} --local --file schema.sql\nnpx wrangler d1 execute ${c.d1_databases[0].database_name ?? c.d1_databases[0].binding} --remote --file schema.sql`]);
     out.push(['Let the world see it. It gets an address at workers.dev.', 'npx wrangler deploy']);
   }
   if (files['zone.tf']) out.push(['For the rules you need a domain at Cloudflare, an API token, and one more file that names the provider and the variable `zone_id`. Look at the plan before you say yes.', 'terraform init\nterraform plan\nterraform apply']);
@@ -327,7 +332,10 @@ export async function play({ files }, run) {
     scene = night(files['night.txt'] ?? '10 people from everywhere open /');
     const worker = files['wrangler.jsonc'];
     if (worker && files['schema.sql']) {
-      const { d1_databases: list = [] } = jsonc(worker);
+      const config = jsonc(worker);
+      const [wrong] = shapes(config);
+      if (wrong) throw new ConfigError(wrong, 'wrangler.jsonc', about(worker, wrong));
+      const { d1_databases: list = [] } = config;
       for (const d of list) (scene.resources.d1 ??= {})[d.database_name ?? d.binding] = { schema: files['schema.sql'], location: scene.database ?? 'enam' };
     }
   } catch (e) {

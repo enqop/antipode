@@ -20,6 +20,30 @@ export const table = (rows, gap = 2) => {
 };
 const list = table;
 
+/**
+ * Break lines that are wider than the window, at a space. What comes after stands
+ * under the text it belongs to: under the last column of a table, or behind the "- ".
+ */
+export function wrap(text, width = 80) {
+  const wide = (s) => s.replace(COLORS, '').length;
+  return text.split('\n').flatMap((line) => {
+    if (width < 30 || wide(line) <= width) return [line];
+    const bare = line.replace(COLORS, '');
+    let indent = /^\s*(?:[-#] )?/.exec(bare)[0].length;
+    for (const m of bare.matchAll(/\S {2,}(?=\S)/g)) if (m.index + m[0].length <= width * 0.6) indent = m.index + m[0].length;
+    const out = [];
+    let now = '';
+    for (const part of line.split(/(?<=\S) (?=\S)/)) {
+      if (now && wide(now) + 1 + wide(part) > width) {
+        out.push(now);
+        now = ' '.repeat(indent) + part;
+      } else now += now ? ` ${part}` : part;
+    }
+    return [...out, now];
+  }).join('\n');
+}
+const COLORS = /\x1b\[\d+m/g;
+
 /** Markdown from the lessons, without the marks that only a page needs. */
 export const plain = (s) => s
   .replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, '$2').replace(/\[\[([^\]]+)\]\]/g, '$1')

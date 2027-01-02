@@ -180,7 +180,7 @@ function Threat({ t }: { t: any }) {
     <div className={cn('page grid grid-cols-1 items-start gap-x-10 gap-y-7 py-6', t.see ? 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)]' : 'lg:grid-cols-[minmax(0,47.5rem)]')}>
       <div className="flex min-w-0 flex-col gap-6">
         <header>
-          <p className="type-small mb-5 text-muted-foreground"><a className="link" href="#security">Security</a> · {GROUPS.find(([id]: string[]) => id === t.group)![1]}</p>
+          <p className="type-small mb-5 text-muted-foreground"><a className="link touch-target" href="#security">Security</a> · {GROUPS.find(([id]: string[]) => id === t.group)![1]}</p>
           <h1 className="type-title">{t.name}</h1>
           <p className="type-lead mt-3">{t.short}</p>
         </header>
@@ -206,7 +206,7 @@ function Threat({ t }: { t: any }) {
         {t.from.length > 0 && <Part title="Who has seen it"><ul className="flex flex-col gap-2.5">{t.from.map((n: string) => <li key={n}>{fact(n).say} <Source f={fact(n)} /></li>)}</ul></Part>}
         {t.owasp.length > 0 && <Part title="What others call it"><ul className="flex flex-col gap-2.5">{t.owasp.map((id: string) => {
           const [name, url] = listOf(id);
-          return <li key={id}><a className="link" href={url} target="_blank" rel="noopener"><b>{id}</b> {OWASP[id]}</a><small className="type-small block text-muted-foreground">OWASP {name}</small></li>;
+          return <li key={id}><a className="link touch-target" href={url} target="_blank" rel="noopener"><b>{id}</b> {OWASP[id]}</a><small className="type-small block text-muted-foreground">OWASP {name}</small></li>;
         })}</ul></Part>}
         <div className="flex flex-wrap gap-2">
           <ButtonLink href={`#${own.id}`} className={WRAP}><Play />The lesson about it: {own.title}</ButtonLink>

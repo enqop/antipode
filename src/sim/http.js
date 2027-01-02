@@ -127,9 +127,12 @@ class Body {
   }
 }
 
-/** Headers of a response that came from somewhere else can be read, not changed. */
+/** Headers of something that came from somewhere else can be read, not changed. */
 class FixedHeaders extends Headers {
   #fixed = false;
+  get fixed() {
+    return this.#fixed;
+  }
   fix() {
     this.#fixed = true;
     return this;
@@ -169,7 +172,8 @@ export class Request extends Body {
     if (this.payload?.type && !this.headers.has('content-type')) this.headers.set('content-type', this.payload.type);
   }
   clone() {
-    return new Request(this);
+    const twin = new Request(this);
+    return this.headers.fixed ? knocked(twin) : twin;
   }
 }
 
@@ -200,6 +204,7 @@ export class Response extends Body {
     if (this.bodyUsed) throw new TypeError('Cannot clone a response whose body has already been used.');
     const twin = new Response(null, this);
     twin.payload = this.payload;
+    if (this.headers.fixed) twin.headers = new FixedHeaders(twin.headers).fix();
     return twin;
   }
   static json(value, init = {}) {
@@ -214,6 +219,12 @@ export class Response extends Body {
   static error() {
     return new Response(null, { status: 500 });
   }
+}
+
+/** A request as it arrives at a Worker: headers fixed. Whoever wants to change them makes a new Request(request). */
+export function knocked(request) {
+  request.headers = new FixedHeaders(request.headers).fix();
+  return request;
 }
 
 /** A response as it arrives from fetch(): same content, headers fixed. */

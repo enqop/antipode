@@ -60,7 +60,8 @@ export function Listing({ path, code, title = path, className }: { path: string;
   const lines = paintLines(path, code);
   return <CodeBlock code={code} title={title ?? undefined} lineNumbers={false} renderLine={(_, i) => line(lines[i] ?? [])} className={className} aria-label={title ?? 'Code'} />;
 }
-export const Painted = ({ path, code }: { path: string; code: string }) => paintLines(path, code).map((l, i) => <Fragment key={i}>{line(l)}{'\n'}</Fragment>);
+/** The same line by line, each with its number, so that a long line can go on below without a lie about where it is. */
+export const PaintedLines = ({ path, code, mark }: { path: string; code: string; mark: (i: number) => string | undefined }) => paintLines(path, code).map((l, i) => <div key={i} data-n={i + 1} className={mark(i)}>{line(l)}{'\n'}</div>);
 
 // ---------------------------------------------------------------- answers ---
 
@@ -98,12 +99,13 @@ export const Why = ({ first, children }: { first?: string; children?: string }) 
 );
 
 export interface Verdict { met?: boolean; say?: string | null; and?: string | null; mistake?: string }
-/** What came of it: reached, or not yet. */
-export function Outcome({ of }: { of: Verdict | null }) {
-  if (!of || (!of.say && !of.mistake)) return <div role="status" className="hidden" />;
+/** What came of it: reached, or not yet. `quiet`: the page says it aloud in another place. */
+export function Outcome({ of, quiet }: { of: Verdict | null; quiet?: boolean }) {
+  const role = quiet ? undefined : 'status';
+  if (!of || (!of.say && !of.mistake)) return quiet ? null : <div role="status" className="hidden" />;
   if (of.mistake) return <Alert tone="destructive" title="Something in the simulator broke">{of.mistake}</Alert>;
-  if (of.met) return <Alert tone="success" className="enter" data-met title={<span className="font-normal"><Say>{of.say}</Say></span>}>{of.and ? <Say>{of.and}</Say> : null}</Alert>;
-  return <p role="status"><Say>{of.say}</Say></p>;
+  if (of.met) return <Alert role={role} tone="success" className="enter" data-met title={<span className="font-normal"><Say>{of.say}</Say></span>}>{of.and ? <Say>{of.and}</Say> : null}</Alert>;
+  return <p role={role}><Say>{of.say}</Say></p>;
 }
 
 // ---------------------------------------------------------------- choices ---
@@ -131,14 +133,17 @@ export function meteor() {
   document.body.append(m);
 }
 
-/** Something that has to be loaded. `undefined` until it is there. */
+/** Something that has to be loaded. `undefined` until it is there, and the page for accidents if it never comes. */
 export function useLoaded<T>(load: () => Promise<T>, deps: unknown[]): T | undefined {
   const [value, set] = useState<T>();
+  const [lost, lose] = useState<unknown>();
   useEffect(() => {
     let mine = true;
     set(undefined);
-    load().then((v) => mine && set(() => v));
+    lose(undefined);
+    load().then((v) => mine && set(() => v), (e) => mine && lose(e ?? new Error('Nothing came back.')));
     return () => void (mine = false);
   }, deps);
+  if (lost !== undefined) throw lost; // the net in main.tsx catches it, and offers a way on
   return value;
 }

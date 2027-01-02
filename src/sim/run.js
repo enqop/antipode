@@ -10,7 +10,7 @@ import { Visitor, Dns } from './visitors.js';
 import { Stranger } from './stranger.js';
 import { Trace } from './trace.js';
 import { CodeError } from './code.js';
-import { jsonc, terraform, zoneOf, complaints, ConfigError } from './config.js';
+import { jsonc, terraform, zoneOf, about, complaints, ConfigError } from './config.js';
 import * as tf from './plan.js';
 import { bill } from './bill.js';
 import { place, MOUNTAIN } from './geo.js';
@@ -68,9 +68,10 @@ async function build(scene) {
   workers.push(...(scene.workers ?? []));
   let first = null;
   for (const w of workers) {
-    const config = typeof w.config === 'object' ? w.config : jsonc(w.config ?? w.files['wrangler.jsonc']);
+    const source = w.config ?? w.files['wrangler.jsonc'];
+    const config = typeof source === 'object' ? source : jsonc(source);
     const wrong = complaints(config, w.files, scene.folder);
-    if (wrong.length) throw new ConfigError(wrong[0], 'wrangler.jsonc', 1);
+    if (wrong.length) throw new ConfigError(wrong[0], 'wrangler.jsonc', typeof source === 'object' ? 1 : about(source, wrong[0]));
     runtime.deploy(config.name, { files: w.files, config, assets: w.assets ?? scene.assets, secrets: w.secrets ?? scene.secrets });
     await runtime.check(config.name);
     first ??= config.name;

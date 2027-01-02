@@ -119,6 +119,19 @@ Each of the 51 lessons begins with something that goes wrong there. You **feel**
 
 </details>
 
+Do you prefer your own editor? The lessons also work in a terminal. Type these in the folder of Antipode:
+
+```sh
+node bin/antipode.mjs lesson                 # all lessons, and with a name, one of them: lesson cache
+node bin/antipode.mjs start cache            # puts the files of the first exercise into my/cache
+node bin/antipode.mjs check my/cache         # is the goal reached?
+node bin/antipode.mjs hint my/cache          # a hint, and with each call the next one
+node bin/antipode.mjs answer my/cache        # the solution
+node bin/antipode.mjs next my/cache          # the next step. What you wrote is kept, under another name
+```
+
+If you type `npm link` once, the short form `antipode lesson` works in every folder.
+
 And when you do not need a lesson:
 
 - **The night shift.** 12 people call and say what they see. Nobody tells you which lesson it belongs to. Find out what is wrong, and repair it in the code.
@@ -190,9 +203,9 @@ In your own project, the same comes as a plugin:
 
 A simulator that is wrong teaches wrong things. So:
 
-- **Your code really runs**, against bindings that behave like Cloudflare's. 146 small programs were given to the planet and to [workerd](https://github.com/cloudflare/workerd), the runtime that Cloudflare uses. 143 answers are the same, and the other three are [explained](tools/real/different.mjs).
+- **Your code really runs**, against bindings that behave like Cloudflare's. 161 small programs were given to the planet and to [workerd](https://github.com/cloudflare/workerd), the runtime that Cloudflare uses. 158 answers are the same, and the other three are [explained](tools/real/different.mjs).
 - **The settings are real.** All 161 states of the projects in the lessons went through `wrangler deploy --dry-run`, and all 65 sets of Terraform files through `terraform validate`.
-- **136 prices, limits and rules** have the sentence in Cloudflare's documentation next to them, last compared on 30 December 2026. `npm run facts` compares them again.
+- **139 prices, limits and rules** have the sentence in Cloudflare's documentation next to them, last compared on 30 December 2026. `npm run facts` compares them again.
 - **What is simplified is written down**: [How honest is it?](docs/how-honest.md) Distances are right, but real networks are less regular. The language model is a set of rules, so that a lesson about it is not a matter of luck.
 
 ## What leaves your computer
@@ -212,7 +225,9 @@ npx wrangler deploy
 
 On GitHub Pages it costs nothing either. In the settings of your repository, under Pages, choose GitHub Actions as the source. From then on, [every change on `main`](.github/workflows/pages.yml) is tested and put online. GitHub does not send the rules in `_headers`, so the page brings them along. One is missing there: another site can show the page in a frame.
 
-What that does is the lesson “The parts that never change”.
+If you know the address already, say it when you build: `SITE_URL=https://example.com npm run build`. Then chats and social networks can show a picture next to your link. Without it, everything else works.
+
+What that does is the lesson “The parts that never change”. The licenses of everything that goes out with the page are in `licenses.txt`, next to it.
 
 ## Help
 

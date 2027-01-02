@@ -75,7 +75,7 @@ export class D1 {
       for (const s of list) {
         let r;
         try {
-          r = copy.db.run(s.sql, s.params);
+          r = copy.db.ask(s.sql, s.params);
         } catch (e) {
           if (together) {
             // A batch is one thing: all of it happens, or none of it.
